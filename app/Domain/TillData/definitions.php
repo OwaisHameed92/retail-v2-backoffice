@@ -27,10 +27,26 @@ return [
     // against v1.4.1 too (an older till's rows must keep passing); the 0.1.85 schemas are a superset of it.
     'contract' => 'docs/contracts/portal-api-0.1.85/docs/web-portal-api',
 
-    // Salon / Barber pack (2026-11-08, W2): the till's `feat/salon-barber` branch, NOT released. It only adds to 0.1.85
-    // (41 Salon* tables, new list values, settings keys); its files win over the contract's, every other file is read
-    // from the contract (Generator\ContractFiles). docs/salon.md.
-    'overlay' => 'docs/contracts/salon-barber-2026-11-08/docs/web-portal-api',
+    /*
+     * Packs that only add to the contract, oldest first; a later one's files win over the earlier ones' and the
+     * contract's, every other file is read from the one before (Generator\ContractFiles).
+     * - Salon / Barber (2026-11-08, W2): the till's `feat/salon-barber` branch, NOT released. 41 Salon* tables, new
+     *   list values, settings keys. docs/salon.md.
+     * - Dry Cleaner (2026-12-02, D1): released in till 0.1.89+. 28 DryClean* tables; its ownership.json is a superset
+     *   of the salon pack's. docs/drycleaner.md.
+     */
+    'overlays' => [
+        'docs/contracts/salon-barber-2026-11-08/docs/web-portal-api',
+        'docs/contracts/drycleaner-2026-12-02/docs/web-portal-api',
+    ],
+
+    /*
+     * Ownership the portal keeps although a pack's samples/ownership.json says otherwise. WorkshopOrder: the dry cleaner
+     * pack lists it as `hub` (the BikeBook connector's `hubSent` row, contract proposal workshop-order); the portal keeps
+     * it on the Workshop module's own tables and sends it with WorkshopOrderFeed, so the generated store treats it as
+     * before (never stored here, never in the generic pull).
+     */
+    'ownershipPins' => ['WorkshopOrder' => 'local'],
 
     /*
      * The contract release this run writes migrations for. Migrations are additive: <prefix>00_create_till_<release>
@@ -38,7 +54,7 @@ return [
      * missing columns and indexes. database/till-schema.json records what each release's migrations made (v1.1:
      * the ten 2026_09_27_1100NN group migrations). For the next contract: new name and a later prefix.
      */
-    'release' => ['name' => 'salon-2026-11-08', 'migrationPrefix' => '2026_12_15_1000'],
+    'release' => ['name' => 'drycleaner-2026-12-02', 'migrationPrefix' => '2026_12_21_1000'],
 
     /* Entity groups: the order tables are created in. Every schema entity must be in exactly one group. */
     'groups' => [
@@ -103,6 +119,16 @@ return [
             'SalonConsultationAnswer', 'SalonPatchTest', 'SalonStampCard', 'SalonStampEvent', 'SalonPackageHolding',
             'SalonPackageUse', 'SalonMessageTemplate', 'SalonMessageOutboxItem',
         ],
+        // Dry Cleaner (D1, till 0.1.89+): 7 hub-owned company-wide tables, then the shop's own (tickets and what hangs off them).
+        'drycleaner' => [
+            'DryCleanItemDetail', 'DryCleanUpcharge', 'DryCleanCustomerPrefs', 'DryCleanCompensationBand',
+            'DryCleanAccountPriceList', 'DryCleanAccountPrice', 'DryCleanAccount',
+            'DryCleanTicketCounter', 'DryCleanTicket', 'DryCleanPiece', 'DryCleanPieceEvent', 'DryCleanNotice',
+            'DryCleanTraceEntry', 'DryCleanDisposal', 'DryCleanMessage', 'DryCleanClaim', 'DryCleanClaimEvent',
+            'DryCleanPhoto', 'DryCleanAccountInvoice', 'DryCleanAccountInvoiceLine', 'DryCleanTailor',
+            'DryCleanAlteration', 'DryCleanFitting', 'DryCleanPlant', 'DryCleanSendOut', 'DryCleanSendOutLine',
+            'DryCleanRackAudit', 'DryCleanRackAuditLine',
+        ],
     ],
 
     /*
@@ -152,6 +178,8 @@ return [
         'PromotionRule.type' => 'PromotionType',
         'Account.type' => 'AccountType',
         'ProductRecallBranchState.status' => 'ProductRecallStatus',
+        // Dry Cleaner (D1): the pack's drycleaner/samples/enums.json names (definitions-drycleaner.php).
+        ...(require __DIR__.'/definitions-drycleaner.php')['enumNames'],
     ],
 
     /*
@@ -175,6 +203,8 @@ return [
             'qtyReceived', 'qtyVariance', 'damagedQty',
             // Temperatures (°C) need no more than 4 dp either.
             'safeMinC', 'safeMaxC',
+            // Dry cleaning: kg or units measured on a garment line, an alteration's inches / cm.
+            'DryCleanPiece.measure', 'DryCleanAlteration.measurement',
         ],
         'percent' => [
             'abvPercent', 'changePercent', 'defaultDepreciationRatePercent', 'depreciationRatePercent',
@@ -182,6 +212,8 @@ return [
             'vatPercentage',
             // Salon commission, rent and card-fee rates.
             'sharePercent', 'servicePercent', 'retailPercent', 'rentPercent', 'cardFeePercent', 'commissionPercentAtSale',
+            // Dry cleaning: an agent's commission, an account invoice line's VAT rate.
+            'agentCommissionPercent', 'DryCleanAccountInvoiceLine.vatRate',
         ],
         'rate' => ['exchangeRate', 'ExchangeRate.rate'],
     ],
@@ -206,6 +238,12 @@ return [
         'SalonMessageTemplate.subject', 'SalonMessageTemplate.body', 'SalonOnlineBooking.decisionReason',
         'SalonServiceDetail.onlineDescription', 'SalonStaffProfile.onlineBio', 'SalonTechnicalRecord.formula',
         'SalonTechnicalRecord.productsUsed', 'SalonTechnicalRecord.title', 'SalonPatchTest.productUsed',
+        // Dry Cleaner (D1): letters and messages as sent, snapshots, garment and ticket free text, a list of piece ids.
+        'DryCleanNotice.addressSnapshot', 'DryCleanNotice.bodySnapshot', 'DryCleanClaim.intakeSnapshot',
+        'DryCleanClaim.customerWants', 'DryCleanMessage.subject', 'DryCleanMessage.body', 'DryCleanTicket.preferencesText',
+        'DryCleanTicket.ticketChargesText', 'DryCleanTicket.disputeNote', 'DryCleanTicket.readyOverrideReason',
+        'DryCleanPiece.chips', 'DryCleanPiece.stainWhere', 'DryCleanPiece.upchargesText', 'DryCleanPiece.riskNote',
+        'DryCleanDisposal.pieceIds', 'DryCleanCustomerPrefs.standingNote',
     ],
 
     /* Integers that may exceed 2^31. */
@@ -459,5 +497,8 @@ return [
 
         // Salon / Barber (W2): app/Domain/TillData/definitions-salon.php.
         ...require __DIR__.'/definitions-salon.php',
+
+        // Dry Cleaner (D1): app/Domain/TillData/definitions-drycleaner.php.
+        ...(require __DIR__.'/definitions-drycleaner.php')['entities'],
     ],
 ];

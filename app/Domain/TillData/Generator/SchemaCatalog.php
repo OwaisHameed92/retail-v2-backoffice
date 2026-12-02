@@ -8,8 +8,9 @@ use RuntimeException;
 /**
  * Reads the till contract (schemas/entities, samples/ownership.json, samples/enums.json) and definitions.php and
  * builds one EntitySpec per schema entity, sorted by name. Throws on anything inconsistent so a bad override
- * fails the generator instead of producing a silently wrong store. An `overlay` pack in definitions.php adds to the
- * contract (ContractFiles: its files win).
+ * fails the generator instead of producing a silently wrong store. The `overlays` packs in definitions.php add to the
+ * contract (ContractFiles: the latest one's files win); `ownershipPins` overrides a pack's ownership for an entity the
+ * portal stores another way (e.g. WorkshopOrder, the Workshop module's own tables).
  */
 final class SchemaCatalog
 {
@@ -24,7 +25,7 @@ final class SchemaCatalog
     public function __construct(private readonly string $basePath, ?string $definitionsFile = null)
     {
         $this->definitions = require $definitionsFile ?? $basePath.'/app/Domain/TillData/definitions.php';
-        $this->files = new ContractFiles($basePath, $this->definitions['contract'], $this->definitions['overlay'] ?? null);
+        $this->files = new ContractFiles($basePath, $this->definitions['contract'], $this->definitions['overlays'] ?? []);
     }
 
     public function files(): ContractFiles
@@ -51,11 +52,21 @@ final class SchemaCatalog
     }
 
     /**
-     * @return array<string, string> entity => hub|branch, exactly as samples/ownership.json
+     * @return array<string, string> entity => hub|branch|local, as samples/ownership.json with definitions.php `ownershipPins`
      */
     public function ownership(): array
     {
-        return $this->readJson('samples/ownership.json')['entities'];
+        $ownership = $this->readJson('samples/ownership.json')['entities'];
+
+        foreach ($this->definitions['ownershipPins'] ?? [] as $entity => $owner) {
+            if (! isset($ownership[$entity])) {
+                throw new RuntimeException("definitions.php pins the ownership of {$entity}, which samples/ownership.json does not list.");
+            }
+
+            $ownership[$entity] = $owner;
+        }
+
+        return $ownership;
     }
 
     /**

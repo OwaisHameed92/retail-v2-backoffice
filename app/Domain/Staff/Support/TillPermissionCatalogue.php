@@ -2,6 +2,7 @@
 
 namespace App\Domain\Staff\Support;
 
+use App\Domain\DryCleaning\Support\DryCleanerRights;
 use App\Domain\Salon\Support\SalonRights;
 use App\Domain\TillData\Models\TillRole;
 use App\Domain\TillData\Models\TillRolePermission;
@@ -27,7 +28,8 @@ final class TillPermissionCatalogue
     /**
      * Words for the shop-type permissions (till 0.1.85): only pharmacy tills send `pharmacy.*` and only shops linked to
      * BikeBook send `workshop.*`, so they are labelled when a till sent them and never offered to any other shop
-     * (unlike KNOWN, they are not added to keys()). The salon pack's `salon.*` rights the same way (SalonRights, W2).
+     * (unlike KNOWN, they are not added to keys()). The salon pack's `salon.*` rights the same way (SalonRights, W2), and
+     * the dry cleaner pack's `drycleaner.*` (DryCleanerRights, D1).
      *
      * @var array<string, array{0: string, 1: string}>
      */
@@ -54,7 +56,7 @@ final class TillPermissionCatalogue
     /** @var array<string, string> */
     private const GROUPS = [
         'sale' => 'Selling', 'business' => 'Business', 'stock' => 'Stock', 'cash' => 'Cash', 'report' => 'Reports',
-        'pharmacy' => 'Pharmacy', 'workshop' => 'Bike workshop', 'salon' => 'Salon',
+        'pharmacy' => 'Pharmacy', 'workshop' => 'Bike workshop', 'salon' => 'Salon', 'drycleaner' => 'Dry cleaning',
     ];
 
     /** @return list<string> every key the editor may grant, sorted */
@@ -89,7 +91,7 @@ final class TillPermissionCatalogue
         foreach ($this->keys() as $key) {
             $prefix = Str::before($key, '.');
             $label = self::GROUPS[$prefix] ?? Str::headline($prefix);
-            $words = self::KNOWN[$key] ?? self::SHOP_TYPE[$key] ?? SalonRights::WORDS[$key] ?? null;
+            $words = self::KNOWN[$key] ?? self::SHOP_TYPE[$key] ?? SalonRights::WORDS[$key] ?? DryCleanerRights::WORDS[$key] ?? null;
             $groups[$label][] = [
                 'key' => $key,
                 'label' => $words[0] ?? Str::ucfirst(str_replace(['_', '.'], ' ', Str::after($key, '.'))),

@@ -182,6 +182,14 @@ final class Product extends Model
     }
 
     /**
+     * @return HasMany<DryCleanItemDetail, $this>
+     */
+    public function dryCleanItemDetails(): HasMany
+    {
+        return $this->hasMany(DryCleanItemDetail::class, 'product_id');
+    }
+
+    /**
      * @return HasMany<MedicineClassification, $this>
      */
     public function medicineClassifications(): HasMany

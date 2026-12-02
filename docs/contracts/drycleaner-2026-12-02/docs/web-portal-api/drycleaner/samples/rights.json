@@ -1,0 +1,71 @@
+[
+  {
+    "key": "drycleaner.counter",
+    "defaultRoles": [
+      "Owner",
+      "Manager",
+      "Supervisor",
+      "Cashier"
+    ]
+  },
+  {
+    "key": "drycleaner.collect",
+    "defaultRoles": [
+      "Owner",
+      "Manager",
+      "Supervisor",
+      "Cashier"
+    ]
+  },
+  {
+    "key": "drycleaner.production",
+    "defaultRoles": [
+      "Owner",
+      "Manager",
+      "Supervisor",
+      "Cashier"
+    ]
+  },
+  {
+    "key": "drycleaner.uncollected",
+    "defaultRoles": [
+      "Owner",
+      "Manager",
+      "Supervisor"
+    ]
+  },
+  {
+    "key": "drycleaner.dispose",
+    "defaultRoles": [
+      "Owner"
+    ]
+  },
+  {
+    "key": "drycleaner.claims",
+    "defaultRoles": [
+      "Owner",
+      "Manager"
+    ]
+  },
+  {
+    "key": "drycleaner.price_list",
+    "defaultRoles": [
+      "Owner",
+      "Manager"
+    ]
+  },
+  {
+    "key": "drycleaner.accounts",
+    "defaultRoles": [
+      "Owner",
+      "Manager"
+    ]
+  },
+  {
+    "key": "drycleaner.settings",
+    "defaultRoles": [
+      "Owner",
+      "Manager"
+    ]
+  }
+]

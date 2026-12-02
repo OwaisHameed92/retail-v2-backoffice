@@ -33,9 +33,17 @@ final class ContractSchema
      */
     public const SALON = 'docs/contracts/salon-barber-2026-11-08/docs/web-portal-api';
 
+    /**
+     * The dry cleaner pack (D1, till 0.1.89+): overlays SALON. Its 28 DryClean* entity schemas are used for those
+     * entities; dryCleanerErrors() checks against its own copy.
+     */
+    public const DRYCLEANER = 'docs/contracts/drycleaner-2026-12-02/docs/web-portal-api';
+
     private const PREFIX = 'https://contract.sspos.test/';
 
     private const SALON_PREFIX = 'https://contract-salon.sspos.test/';
+
+    private const DRYCLEANER_PREFIX = 'https://contract-drycleaner.sspos.test/';
 
     private static ?CompliantValidator $validator = null;
 
@@ -54,6 +62,27 @@ final class ContractSchema
     public static function salonDir(string $path = ''): string
     {
         return dirname(__DIR__, 2).'/'.self::SALON.($path === '' ? '' : '/'.$path);
+    }
+
+    public static function dryCleanerDir(string $path = ''): string
+    {
+        return dirname(__DIR__, 2).'/'.self::DRYCLEANER.($path === '' ? '' : '/'.$path);
+    }
+
+    /**
+     * Against the dry cleaner pack's own copy (`schemas/entities/DryCleanTicket.schema.json`).
+     *
+     * @return list<string>
+     */
+    public static function dryCleanerErrors(mixed $data, string $schema): array
+    {
+        if (! is_file(self::dryCleanerDir($schema))) {
+            return ["dry cleaner schema {$schema} does not exist"];
+        }
+
+        $result = self::validator()->validate(self::objects($data), self::DRYCLEANER_PREFIX.$schema);
+
+        return $result->isValid() ? [] : self::format($result->error());
     }
 
     /**
@@ -141,6 +170,7 @@ final class ContractSchema
             && self::entitySchemaFile($entity) !== null) {
             $payloadErrors = match (true) {
                 $derivedOptional => self::withoutDerivedErrors($change->payload, $entity),
+                is_file(self::dryCleanerDir("schemas/entities/{$entity}.schema.json")) => self::dryCleanerErrors($change->payload, "schemas/entities/{$entity}.schema.json"),
                 is_file(self::salonDir("schemas/entities/{$entity}.schema.json")) => self::salonErrors($change->payload, "schemas/entities/{$entity}.schema.json"),
                 default => self::errors($change->payload, "schemas/entities/{$entity}.schema.json"),
             };
@@ -177,10 +207,10 @@ final class ContractSchema
         return $result->isValid() ? [] : self::format($result->error());
     }
 
-    /** An entity's schema file: the salon pack's copy when it has one, else ROOT's; null when neither has it. */
+    /** An entity's schema file: the dry cleaner pack's, else the salon pack's, else ROOT's; null when none has it. */
     public static function entitySchemaFile(string $entity): ?string
     {
-        foreach ([self::salonDir("schemas/entities/{$entity}.schema.json"), self::dir("schemas/entities/{$entity}.schema.json")] as $file) {
+        foreach ([self::dryCleanerDir("schemas/entities/{$entity}.schema.json"), self::salonDir("schemas/entities/{$entity}.schema.json"), self::dir("schemas/entities/{$entity}.schema.json")] as $file) {
             if (is_file($file)) {
                 return $file;
             }
@@ -206,6 +236,7 @@ final class ContractSchema
             self::$validator->setMaxErrors(20)->setStopAtFirstError(false);
             self::$validator->resolver()?->registerPrefix(self::PREFIX, self::dir());
             self::$validator->resolver()?->registerPrefix(self::SALON_PREFIX, self::salonDir());
+            self::$validator->resolver()?->registerPrefix(self::DRYCLEANER_PREFIX, self::dryCleanerDir());
         }
 
         return self::$validator;

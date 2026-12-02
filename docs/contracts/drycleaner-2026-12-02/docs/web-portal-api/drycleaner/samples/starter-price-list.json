@@ -1,0 +1,611 @@
+{
+  "items": [
+    {
+      "name": "Shirt (dry clean)",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 4.50
+    },
+    {
+      "name": "Blouse",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 7.50
+    },
+    {
+      "name": "Blouse (silk)",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 10.50
+    },
+    {
+      "name": "Trousers",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 8.00
+    },
+    {
+      "name": "Jeans",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 8.50
+    },
+    {
+      "name": "Shorts",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 6.00
+    },
+    {
+      "name": "Skirt",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 8.50
+    },
+    {
+      "name": "Skirt (pleated)",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 10.00
+    },
+    {
+      "name": "Jacket / blazer",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 10.50
+    },
+    {
+      "name": "Waistcoat",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 6.00
+    },
+    {
+      "name": "2-piece suit",
+      "service": "dryClean",
+      "pieces": 2,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 15.50
+    },
+    {
+      "name": "3-piece suit",
+      "service": "dryClean",
+      "pieces": 3,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 19.50
+    },
+    {
+      "name": "Dinner suit",
+      "service": "dryClean",
+      "pieces": 2,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 20.00
+    },
+    {
+      "name": "Tie",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 4.50
+    },
+    {
+      "name": "Scarf",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 7.50
+    },
+    {
+      "name": "Jumper / knitwear",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 8.50
+    },
+    {
+      "name": "Dress",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 13.50
+    },
+    {
+      "name": "Evening dress",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 3,
+      "pricedBy": "piece",
+      "examplePrice": 25.00
+    },
+    {
+      "name": "Coat (short)",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 13.50
+    },
+    {
+      "name": "Coat (long)",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 15.50
+    },
+    {
+      "name": "Raincoat",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 15.00
+    },
+    {
+      "name": "Puffer / down coat",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 3,
+      "pricedBy": "piece",
+      "examplePrice": 17.50
+    },
+    {
+      "name": "School blazer",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 8.00
+    },
+    {
+      "name": "Leather / suede jacket",
+      "service": "dryClean",
+      "pieces": 1,
+      "turnaroundDays": 10,
+      "pricedBy": "piece",
+      "examplePrice": 55.00
+    },
+    {
+      "name": "Shirt on hanger",
+      "service": "laundry",
+      "pieces": 1,
+      "turnaroundDays": 1,
+      "pricedBy": "piece",
+      "examplePrice": 3.00
+    },
+    {
+      "name": "Shirt folded",
+      "service": "laundry",
+      "pieces": 1,
+      "turnaroundDays": 1,
+      "pricedBy": "piece",
+      "examplePrice": 3.50
+    },
+    {
+      "name": "Polo / T-shirt",
+      "service": "laundry",
+      "pieces": 1,
+      "turnaroundDays": 1,
+      "pricedBy": "piece",
+      "examplePrice": 3.50
+    },
+    {
+      "name": "Sheet",
+      "service": "laundry",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 6.00
+    },
+    {
+      "name": "Duvet cover",
+      "service": "laundry",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 7.00
+    },
+    {
+      "name": "Pillowcase",
+      "service": "laundry",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 2.30
+    },
+    {
+      "name": "Service wash (per kg)",
+      "service": "laundry",
+      "pieces": 1,
+      "turnaroundDays": 0,
+      "pricedBy": "kg",
+      "examplePrice": 3.50
+    },
+    {
+      "name": "Shirt (press only)",
+      "service": "pressOnly",
+      "pieces": 1,
+      "turnaroundDays": 1,
+      "pricedBy": "piece",
+      "examplePrice": 1.75
+    },
+    {
+      "name": "Trousers (press only)",
+      "service": "pressOnly",
+      "pieces": 1,
+      "turnaroundDays": 1,
+      "pricedBy": "piece",
+      "examplePrice": 4.00
+    },
+    {
+      "name": "Bedding set (press only)",
+      "service": "pressOnly",
+      "pieces": 1,
+      "turnaroundDays": 1,
+      "pricedBy": "piece",
+      "examplePrice": 5.50
+    },
+    {
+      "name": "Duvet single",
+      "service": "household",
+      "pieces": 1,
+      "turnaroundDays": 3,
+      "pricedBy": "piece",
+      "examplePrice": 18.00
+    },
+    {
+      "name": "Duvet double",
+      "service": "household",
+      "pieces": 1,
+      "turnaroundDays": 3,
+      "pricedBy": "piece",
+      "examplePrice": 22.00
+    },
+    {
+      "name": "Duvet king",
+      "service": "household",
+      "pieces": 1,
+      "turnaroundDays": 3,
+      "pricedBy": "piece",
+      "examplePrice": 25.00
+    },
+    {
+      "name": "Duvet super king",
+      "service": "household",
+      "pieces": 1,
+      "turnaroundDays": 3,
+      "pricedBy": "piece",
+      "examplePrice": 30.00
+    },
+    {
+      "name": "Pillow",
+      "service": "household",
+      "pieces": 1,
+      "turnaroundDays": 3,
+      "pricedBy": "piece",
+      "examplePrice": 9.00
+    },
+    {
+      "name": "Blanket",
+      "service": "household",
+      "pieces": 1,
+      "turnaroundDays": 3,
+      "pricedBy": "piece",
+      "examplePrice": 12.00
+    },
+    {
+      "name": "Bedspread",
+      "service": "household",
+      "pieces": 1,
+      "turnaroundDays": 3,
+      "pricedBy": "piece",
+      "examplePrice": 15.00
+    },
+    {
+      "name": "Sleeping bag",
+      "service": "household",
+      "pieces": 1,
+      "turnaroundDays": 3,
+      "pricedBy": "piece",
+      "examplePrice": 18.00
+    },
+    {
+      "name": "Curtains (per kg)",
+      "service": "household",
+      "pieces": 1,
+      "turnaroundDays": 7,
+      "pricedBy": "kg",
+      "examplePrice": 8.00
+    },
+    {
+      "name": "Curtains pair, lined",
+      "service": "household",
+      "pieces": 2,
+      "turnaroundDays": 7,
+      "pricedBy": "piece",
+      "examplePrice": 45.00
+    },
+    {
+      "name": "Cushion cover",
+      "service": "household",
+      "pieces": 1,
+      "turnaroundDays": 7,
+      "pricedBy": "piece",
+      "examplePrice": 5.80
+    },
+    {
+      "name": "Tablecloth",
+      "service": "household",
+      "pieces": 1,
+      "turnaroundDays": 3,
+      "pricedBy": "piece",
+      "examplePrice": 10.00
+    },
+    {
+      "name": "Rug (per m2)",
+      "service": "household",
+      "pieces": 1,
+      "turnaroundDays": 10,
+      "pricedBy": "measure",
+      "examplePrice": 25.00
+    },
+    {
+      "name": "Wedding dress",
+      "service": "bridal",
+      "pieces": 1,
+      "turnaroundDays": 14,
+      "pricedBy": "piece",
+      "examplePrice": 100.00
+    },
+    {
+      "name": "Veil",
+      "service": "bridal",
+      "pieces": 1,
+      "turnaroundDays": 14,
+      "pricedBy": "piece",
+      "examplePrice": 25.00
+    },
+    {
+      "name": "Bridesmaid / prom dress",
+      "service": "bridal",
+      "pieces": 1,
+      "turnaroundDays": 7,
+      "pricedBy": "piece",
+      "examplePrice": 18.00
+    },
+    {
+      "name": "Christening gown",
+      "service": "bridal",
+      "pieces": 1,
+      "turnaroundDays": 7,
+      "pricedBy": "piece",
+      "examplePrice": 18.00
+    },
+    {
+      "name": "Trousers shorten",
+      "service": "alteration",
+      "pieces": 1,
+      "turnaroundDays": 5,
+      "pricedBy": "piece",
+      "examplePrice": 15.00
+    },
+    {
+      "name": "Trousers waist",
+      "service": "alteration",
+      "pieces": 1,
+      "turnaroundDays": 5,
+      "pricedBy": "piece",
+      "examplePrice": 17.00
+    },
+    {
+      "name": "Trousers zip",
+      "service": "alteration",
+      "pieces": 1,
+      "turnaroundDays": 5,
+      "pricedBy": "piece",
+      "examplePrice": 15.00
+    },
+    {
+      "name": "Skirt / dress shorten",
+      "service": "alteration",
+      "pieces": 1,
+      "turnaroundDays": 5,
+      "pricedBy": "piece",
+      "examplePrice": 17.00
+    },
+    {
+      "name": "Skirt / dress zip",
+      "service": "alteration",
+      "pieces": 1,
+      "turnaroundDays": 5,
+      "pricedBy": "piece",
+      "examplePrice": 17.00
+    },
+    {
+      "name": "Jacket sleeves",
+      "service": "alteration",
+      "pieces": 1,
+      "turnaroundDays": 5,
+      "pricedBy": "piece",
+      "examplePrice": 22.00
+    },
+    {
+      "name": "Jacket take in",
+      "service": "alteration",
+      "pieces": 1,
+      "turnaroundDays": 5,
+      "pricedBy": "piece",
+      "examplePrice": 22.00
+    },
+    {
+      "name": "Coat zip",
+      "service": "alteration",
+      "pieces": 1,
+      "turnaroundDays": 5,
+      "pricedBy": "piece",
+      "examplePrice": 25.00
+    },
+    {
+      "name": "Take in / let out",
+      "service": "alteration",
+      "pieces": 1,
+      "turnaroundDays": 5,
+      "pricedBy": "piece",
+      "examplePrice": 18.00
+    },
+    {
+      "name": "Sew on button",
+      "service": "repair",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 4.00
+    },
+    {
+      "name": "Restitch seam / lining",
+      "service": "repair",
+      "pieces": 1,
+      "turnaroundDays": 3,
+      "pricedBy": "piece",
+      "examplePrice": 12.00
+    },
+    {
+      "name": "Patch / tear repair",
+      "service": "repair",
+      "pieces": 1,
+      "turnaroundDays": 5,
+      "pricedBy": "piece",
+      "examplePrice": 15.00
+    },
+    {
+      "name": "Heels",
+      "service": "shoeRepair",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 12.50
+    },
+    {
+      "name": "Soles and heels",
+      "service": "shoeRepair",
+      "pieces": 1,
+      "turnaroundDays": 3,
+      "pricedBy": "piece",
+      "examplePrice": 27.00
+    },
+    {
+      "name": "Shoe stretching",
+      "service": "shoeRepair",
+      "pieces": 1,
+      "turnaroundDays": 2,
+      "pricedBy": "piece",
+      "examplePrice": 11.50
+    }
+  ],
+  "upcharges": [
+    {
+      "name": "Express",
+      "kind": "percent",
+      "exampleAmount": 50.00,
+      "services": "",
+      "isExpress": true
+    },
+    {
+      "name": "Same day",
+      "kind": "perTicket",
+      "exampleAmount": 5.00,
+      "services": "",
+      "isExpress": false
+    },
+    {
+      "name": "Heavy stain",
+      "kind": "perPiece",
+      "exampleAmount": 3.00,
+      "services": "DryClean,Laundry,WetClean,Household",
+      "isExpress": false
+    },
+    {
+      "name": "Pleats",
+      "kind": "perPiece",
+      "exampleAmount": 2.50,
+      "services": "DryClean,PressOnly",
+      "isExpress": false
+    },
+    {
+      "name": "Silk",
+      "kind": "perPiece",
+      "exampleAmount": 2.50,
+      "services": "DryClean,PressOnly,WetClean",
+      "isExpress": false
+    },
+    {
+      "name": "Beaded / sequins",
+      "kind": "perPiece",
+      "exampleAmount": 6.00,
+      "services": "DryClean,Bridal",
+      "isExpress": false
+    },
+    {
+      "name": "Feather / down",
+      "kind": "perPiece",
+      "exampleAmount": 5.50,
+      "services": "DryClean,Household",
+      "isExpress": false
+    },
+    {
+      "name": "Hand finish",
+      "kind": "perPiece",
+      "exampleAmount": 3.00,
+      "services": "DryClean,Laundry,PressOnly",
+      "isExpress": false
+    },
+    {
+      "name": "Permanent crease",
+      "kind": "perPiece",
+      "exampleAmount": 4.95,
+      "services": "DryClean,PressOnly",
+      "isExpress": false
+    },
+    {
+      "name": "Hanger",
+      "kind": "perPiece",
+      "exampleAmount": 0.00,
+      "services": "",
+      "isExpress": false
+    },
+    {
+      "name": "Box (bridal)",
+      "kind": "perPiece",
+      "exampleAmount": 45.00,
+      "services": "Bridal",
+      "isExpress": false
+    }
+  ]
+}

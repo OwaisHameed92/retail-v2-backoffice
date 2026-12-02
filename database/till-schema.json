@@ -7889,6 +7889,1126 @@
                     }
                 }
             }
+        },
+        {
+            "release": "drycleaner-2026-12-02",
+            "migrations": [
+                "2026_12_21_100000_create_till_drycleaner_2026_12_02_tables.php"
+            ],
+            "tables": {
+                "dry_clean_account_invoice_lines": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "invoice_id": "string('invoice_id', 64)->nullable()",
+                        "ticket_id": "string('ticket_id', 64)->nullable()",
+                        "supply_date": "date('supply_date')->nullable()",
+                        "description": "text('description')->nullable()",
+                        "pieces": "integer('pieces')->nullable()",
+                        "net": "decimal('net', 12, 2)->nullable()",
+                        "vat_rate": "decimal('vat_rate', 9, 4)->nullable()",
+                        "vat": "decimal('vat', 12, 2)->nullable()",
+                        "gross": "decimal('gross', 12, 2)->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_account_invoice_lines_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_account_invoice_lines_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_account_invoice_lines_invoice_id_index": [
+                            "invoice_id"
+                        ],
+                        "dry_clean_account_invoice_lines_ticket_id_index": [
+                            "ticket_id"
+                        ]
+                    }
+                },
+                "dry_clean_account_invoices": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "customer_id": "string('customer_id', 64)->nullable()",
+                        "number": "string('number', 255)->nullable()",
+                        "period_from": "date('period_from')->nullable()",
+                        "period_to": "date('period_to')->nullable()",
+                        "issued_at": "dateTime('issued_at')->nullable()",
+                        "due_at": "dateTime('due_at')->nullable()",
+                        "net": "decimal('net', 12, 2)->nullable()",
+                        "vat": "decimal('vat', 12, 2)->nullable()",
+                        "gross": "decimal('gross', 12, 2)->nullable()",
+                        "agent_commission": "decimal('agent_commission', 12, 2)->nullable()",
+                        "status": "string('status', 40)->nullable()",
+                        "sent_at": "dateTime('sent_at')->nullable()",
+                        "paid_at": "dateTime('paid_at')->nullable()",
+                        "note": "text('note')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_account_invoices_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_account_invoices_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_account_invoices_company_id_branch_id_issued_at_index": [
+                            "company_id",
+                            "branch_id",
+                            "issued_at"
+                        ],
+                        "dry_clean_account_invoices_company_id_customer_id_index": [
+                            "company_id",
+                            "customer_id"
+                        ]
+                    }
+                },
+                "dry_clean_account_price_lists": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "name": "string('name', 255)->nullable()",
+                        "notes": "text('notes')->nullable()",
+                        "is_active": "boolean('is_active')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "hub_version": "unsignedBigInteger('hub_version')->nullable()",
+                        "hub_edited_at": "dateTime('hub_edited_at')->nullable()",
+                        "hub_hash": "char('hub_hash', 64)->nullable()",
+                        "origin_branch_id": "string('origin_branch_id', 26)->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_account_price_lists_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ]
+                    }
+                },
+                "dry_clean_account_prices": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "price_list_id": "string('price_list_id', 64)->nullable()",
+                        "product_id": "string('product_id', 64)->nullable()",
+                        "price": "decimal('price', 12, 2)->nullable()",
+                        "express_price": "decimal('express_price', 12, 2)->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "hub_version": "unsignedBigInteger('hub_version')->nullable()",
+                        "hub_edited_at": "dateTime('hub_edited_at')->nullable()",
+                        "hub_hash": "char('hub_hash', 64)->nullable()",
+                        "origin_branch_id": "string('origin_branch_id', 26)->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_account_prices_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_account_prices_price_list_id_index": [
+                            "price_list_id"
+                        ],
+                        "dry_clean_account_prices_company_id_product_id_index": [
+                            "company_id",
+                            "product_id"
+                        ]
+                    }
+                },
+                "dry_clean_accounts": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "customer_id": "string('customer_id', 64)->nullable()",
+                        "kind": "string('kind', 40)->nullable()",
+                        "price_list_id": "string('price_list_id', 64)->nullable()",
+                        "invoice_day_of_month": "integer('invoice_day_of_month')->nullable()",
+                        "payment_terms_days": "integer('payment_terms_days')->nullable()",
+                        "agent_commission_percent": "decimal('agent_commission_percent', 9, 4)->nullable()",
+                        "po_required": "boolean('po_required')->nullable()",
+                        "contact_name": "string('contact_name', 255)->nullable()",
+                        "invoice_email": "string('invoice_email', 255)->nullable()",
+                        "is_active": "boolean('is_active')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "hub_version": "unsignedBigInteger('hub_version')->nullable()",
+                        "hub_edited_at": "dateTime('hub_edited_at')->nullable()",
+                        "hub_hash": "char('hub_hash', 64)->nullable()",
+                        "origin_branch_id": "string('origin_branch_id', 26)->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_accounts_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_accounts_company_id_customer_id_index": [
+                            "company_id",
+                            "customer_id"
+                        ]
+                    }
+                },
+                "dry_clean_alterations": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "ticket_id": "string('ticket_id', 64)->nullable()",
+                        "piece_id": "string('piece_id', 64)->nullable()",
+                        "kind": "string('kind', 40)->nullable()",
+                        "detail": "text('detail')->nullable()",
+                        "measurement": "decimal('measurement', 14, 4)->nullable()",
+                        "unit": "string('unit', 40)->nullable()",
+                        "pinned": "boolean('pinned')->nullable()",
+                        "tailor_id": "string('tailor_id', 64)->nullable()",
+                        "fitting_at": "dateTime('fitting_at')->nullable()",
+                        "status": "string('status', 40)->nullable()",
+                        "price": "decimal('price', 12, 2)->nullable()",
+                        "notes": "text('notes')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_alterations_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_alterations_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_alterations_ticket_id_index": [
+                            "ticket_id"
+                        ],
+                        "dry_clean_alterations_company_id_branch_id_status_index": [
+                            "company_id",
+                            "branch_id",
+                            "status"
+                        ]
+                    }
+                },
+                "dry_clean_claim_events": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "claim_id": "string('claim_id', 64)->nullable()",
+                        "at": "dateTime('at')->nullable()",
+                        "kind": "string('kind', 40)->nullable()",
+                        "note": "text('note')->nullable()",
+                        "amount": "decimal('amount', 12, 2)->nullable()",
+                        "user_id": "string('user_id', 64)->nullable()",
+                        "user_name": "string('user_name', 255)->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_claim_events_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_claim_events_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_claim_events_claim_id_index": [
+                            "claim_id"
+                        ]
+                    }
+                },
+                "dry_clean_claims": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "ticket_id": "string('ticket_id', 64)->nullable()",
+                        "piece_id": "string('piece_id', 64)->nullable()",
+                        "kind": "string('kind', 40)->nullable()",
+                        "opened_at": "dateTime('opened_at')->nullable()",
+                        "description": "text('description')->nullable()",
+                        "customer_wants": "text('customer_wants')->nullable()",
+                        "declared_value": "decimal('declared_value', 12, 2)->nullable()",
+                        "item_age_months": "integer('item_age_months')->nullable()",
+                        "intake_snapshot": "text('intake_snapshot')->nullable()",
+                        "remedy": "string('remedy', 40)->nullable()",
+                        "amount": "decimal('amount', 12, 2)->nullable()",
+                        "status": "string('status', 40)->nullable()",
+                        "deadline_at": "dateTime('deadline_at')->nullable()",
+                        "reclean_ticket_id": "string('reclean_ticket_id', 64)->nullable()",
+                        "refund_sale_id": "string('refund_sale_id', 64)->nullable()",
+                        "closed_at": "dateTime('closed_at')->nullable()",
+                        "opened_by_user_id": "string('opened_by_user_id', 64)->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_claims_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_claims_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_claims_ticket_id_index": [
+                            "ticket_id"
+                        ],
+                        "dry_clean_claims_company_id_branch_id_status_index": [
+                            "company_id",
+                            "branch_id",
+                            "status"
+                        ],
+                        "dry_clean_claims_company_id_branch_id_opened_at_index": [
+                            "company_id",
+                            "branch_id",
+                            "opened_at"
+                        ]
+                    }
+                },
+                "dry_clean_compensation_bands": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "age_from_months": "integer('age_from_months')->nullable()",
+                        "age_to_months": "integer('age_to_months')->nullable()",
+                        "percent": "decimal('percent', 9, 4)->nullable()",
+                        "note": "text('note')->nullable()",
+                        "is_example": "boolean('is_example')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "hub_version": "unsignedBigInteger('hub_version')->nullable()",
+                        "hub_edited_at": "dateTime('hub_edited_at')->nullable()",
+                        "hub_hash": "char('hub_hash', 64)->nullable()",
+                        "origin_branch_id": "string('origin_branch_id', 26)->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_compensation_bands_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ]
+                    }
+                },
+                "dry_clean_customer_prefs": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "customer_id": "string('customer_id', 64)->nullable()",
+                        "starch": "string('starch', 40)->nullable()",
+                        "finish": "string('finish', 40)->nullable()",
+                        "crease": "string('crease', 40)->nullable()",
+                        "standing_note": "text('standing_note')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "hub_version": "unsignedBigInteger('hub_version')->nullable()",
+                        "hub_edited_at": "dateTime('hub_edited_at')->nullable()",
+                        "hub_hash": "char('hub_hash', 64)->nullable()",
+                        "origin_branch_id": "string('origin_branch_id', 26)->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_customer_prefs_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_customer_prefs_company_id_customer_id_index": [
+                            "company_id",
+                            "customer_id"
+                        ]
+                    }
+                },
+                "dry_clean_disposals": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "ticket_id": "string('ticket_id', 64)->nullable()",
+                        "piece_ids": "text('piece_ids')->nullable()",
+                        "kind": "string('kind', 40)->nullable()",
+                        "at": "dateTime('at')->nullable()",
+                        "proceeds": "decimal('proceeds', 12, 2)->nullable()",
+                        "costs": "decimal('costs', 12, 2)->nullable()",
+                        "amount_owed_by_customer": "decimal('amount_owed_by_customer', 12, 2)->nullable()",
+                        "owed_to_customer": "decimal('owed_to_customer', 12, 2)->nullable()",
+                        "paid_out_at": "dateTime('paid_out_at')->nullable()",
+                        "paid_out_sale_id": "string('paid_out_sale_id', 64)->nullable()",
+                        "note": "text('note')->nullable()",
+                        "user_id": "string('user_id', 64)->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_disposals_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_disposals_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_disposals_ticket_id_index": [
+                            "ticket_id"
+                        ],
+                        "dry_clean_disposals_company_id_branch_id_at_index": [
+                            "company_id",
+                            "branch_id",
+                            "at"
+                        ]
+                    }
+                },
+                "dry_clean_fittings": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "alteration_id": "string('alteration_id', 64)->nullable()",
+                        "at": "dateTime('at')->nullable()",
+                        "outcome": "string('outcome', 40)->nullable()",
+                        "note": "text('note')->nullable()",
+                        "user_id": "string('user_id', 64)->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_fittings_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_fittings_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_fittings_alteration_id_index": [
+                            "alteration_id"
+                        ]
+                    }
+                },
+                "dry_clean_item_details": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "product_id": "string('product_id', 64)->nullable()",
+                        "service": "string('service', 40)->nullable()",
+                        "pieces_per_item": "integer('pieces_per_item')->nullable()",
+                        "turnaround_days": "integer('turnaround_days')->nullable()",
+                        "express_price": "decimal('express_price', 12, 2)->nullable()",
+                        "express_turnaround_days": "integer('express_turnaround_days')->nullable()",
+                        "priced_by": "string('priced_by', 40)->nullable()",
+                        "needs_heat_seal": "boolean('needs_heat_seal')->nullable()",
+                        "needs_photo": "boolean('needs_photo')->nullable()",
+                        "sort_order": "integer('sort_order')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "hub_version": "unsignedBigInteger('hub_version')->nullable()",
+                        "hub_edited_at": "dateTime('hub_edited_at')->nullable()",
+                        "hub_hash": "char('hub_hash', 64)->nullable()",
+                        "origin_branch_id": "string('origin_branch_id', 26)->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_item_details_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_item_details_product_id_index": [
+                            "product_id"
+                        ]
+                    }
+                },
+                "dry_clean_messages": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "ticket_id": "string('ticket_id', 64)->nullable()",
+                        "customer_id": "string('customer_id', 64)->nullable()",
+                        "channel": "string('channel', 40)->nullable()",
+                        "to_phone": "string('to_phone', 255)->nullable()",
+                        "to_email": "string('to_email', 255)->nullable()",
+                        "template": "string('template', 255)->nullable()",
+                        "subject": "text('subject')->nullable()",
+                        "body": "text('body')->nullable()",
+                        "due_at": "dateTime('due_at')->nullable()",
+                        "sent_at": "dateTime('sent_at')->nullable()",
+                        "status": "string('status', 40)->nullable()",
+                        "error": "text('error')->nullable()",
+                        "attempts": "integer('attempts')->nullable()",
+                        "idempotency_key": "string('idempotency_key', 255)->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_messages_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_messages_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_messages_ticket_id_index": [
+                            "ticket_id"
+                        ],
+                        "dry_clean_messages_company_id_branch_id_due_at_index": [
+                            "company_id",
+                            "branch_id",
+                            "due_at"
+                        ]
+                    }
+                },
+                "dry_clean_notices": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "ticket_id": "string('ticket_id', 64)->nullable()",
+                        "kind": "string('kind', 40)->nullable()",
+                        "sent_at": "dateTime('sent_at')->nullable()",
+                        "method": "string('method', 40)->nullable()",
+                        "tracking_no": "string('tracking_no', 255)->nullable()",
+                        "sale_date": "date('sale_date')->nullable()",
+                        "amount_owed": "decimal('amount_owed', 12, 2)->nullable()",
+                        "address_snapshot": "text('address_snapshot')->nullable()",
+                        "body_snapshot": "text('body_snapshot')->nullable()",
+                        "created_by_user_id": "string('created_by_user_id', 64)->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_notices_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_notices_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_notices_ticket_id_index": [
+                            "ticket_id"
+                        ],
+                        "dry_clean_notices_company_id_branch_id_sent_at_index": [
+                            "company_id",
+                            "branch_id",
+                            "sent_at"
+                        ]
+                    }
+                },
+                "dry_clean_photos": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "ticket_id": "string('ticket_id', 64)->nullable()",
+                        "piece_id": "string('piece_id', 64)->nullable()",
+                        "claim_id": "string('claim_id', 64)->nullable()",
+                        "kind": "string('kind', 40)->nullable()",
+                        "file_path": "text('file_path')->nullable()",
+                        "sha256": "string('sha256', 255)->nullable()",
+                        "taken_at": "dateTime('taken_at')->nullable()",
+                        "taken_by_user_id": "string('taken_by_user_id', 64)->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_photos_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_photos_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_photos_ticket_id_index": [
+                            "ticket_id"
+                        ],
+                        "dry_clean_photos_claim_id_index": [
+                            "claim_id"
+                        ]
+                    }
+                },
+                "dry_clean_piece_events": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "ticket_id": "string('ticket_id', 64)->nullable()",
+                        "piece_id": "string('piece_id', 64)->nullable()",
+                        "from_stage": "string('from_stage', 40)->nullable()",
+                        "to_stage": "string('to_stage', 40)->nullable()",
+                        "at": "dateTime('at')->nullable()",
+                        "user_id": "string('user_id', 64)->nullable()",
+                        "user_name": "string('user_name', 255)->nullable()",
+                        "note": "text('note')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_piece_events_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_piece_events_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_piece_events_piece_id_index": [
+                            "piece_id"
+                        ],
+                        "dry_clean_piece_events_company_id_branch_id_at_index": [
+                            "company_id",
+                            "branch_id",
+                            "at"
+                        ],
+                        "dry_clean_piece_events_ticket_id_index": [
+                            "ticket_id"
+                        ]
+                    }
+                },
+                "dry_clean_pieces": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "ticket_id": "string('ticket_id', 64)->nullable()",
+                        "piece_no": "integer('piece_no')->nullable()",
+                        "item_no": "integer('item_no')->nullable()",
+                        "piece_in_item": "integer('piece_in_item')->nullable()",
+                        "pieces_in_item": "integer('pieces_in_item')->nullable()",
+                        "product_id": "string('product_id', 64)->nullable()",
+                        "description": "text('description')->nullable()",
+                        "service": "string('service', 40)->nullable()",
+                        "measure": "decimal('measure', 14, 4)->nullable()",
+                        "colour": "string('colour', 255)->nullable()",
+                        "pattern": "string('pattern', 255)->nullable()",
+                        "brand": "string('brand', 255)->nullable()",
+                        "chips": "text('chips')->nullable()",
+                        "stain_where": "text('stain_where')->nullable()",
+                        "note": "text('note')->nullable()",
+                        "upcharges_text": "text('upcharges_text')->nullable()",
+                        "base_price": "decimal('base_price', 12, 2)->nullable()",
+                        "price": "decimal('price', 12, 2)->nullable()",
+                        "vat_rate_id": "string('vat_rate_id', 64)->nullable()",
+                        "vat_percentage": "decimal('vat_percentage', 9, 4)->nullable()",
+                        "declared_value": "decimal('declared_value', 12, 2)->nullable()",
+                        "risk_note": "text('risk_note')->nullable()",
+                        "is_express": "boolean('is_express')->nullable()",
+                        "stage": "string('stage', 40)->nullable()",
+                        "stage_at": "dateTime('stage_at')->nullable()",
+                        "stage_by_user_id": "string('stage_by_user_id', 64)->nullable()",
+                        "stage_by_name": "string('stage_by_name', 255)->nullable()",
+                        "rack_slot": "string('rack_slot', 255)->nullable()",
+                        "tag_barcode": "string('tag_barcode', 255)->nullable()",
+                        "collected_at": "dateTime('collected_at')->nullable()",
+                        "collected_by_user_id": "string('collected_by_user_id', 64)->nullable()",
+                        "collected_sale_id": "string('collected_sale_id', 64)->nullable()",
+                        "disposed_at": "dateTime('disposed_at')->nullable()",
+                        "is_collected": "boolean('is_collected')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_pieces_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_pieces_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_pieces_ticket_id_index": [
+                            "ticket_id"
+                        ],
+                        "dry_clean_pieces_company_id_branch_id_stage_index": [
+                            "company_id",
+                            "branch_id",
+                            "stage"
+                        ],
+                        "dry_clean_pieces_company_id_tag_barcode_index": [
+                            "company_id",
+                            "tag_barcode"
+                        ]
+                    }
+                },
+                "dry_clean_plants": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "name": "string('name', 255)->nullable()",
+                        "address": "text('address')->nullable()",
+                        "phone": "string('phone', 255)->nullable()",
+                        "is_active": "boolean('is_active')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_plants_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_plants_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ]
+                    }
+                },
+                "dry_clean_rack_audit_lines": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "audit_id": "string('audit_id', 64)->nullable()",
+                        "ticket_id": "string('ticket_id', 64)->nullable()",
+                        "found": "boolean('found')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_rack_audit_lines_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_rack_audit_lines_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_rack_audit_lines_audit_id_index": [
+                            "audit_id"
+                        ],
+                        "dry_clean_rack_audit_lines_ticket_id_index": [
+                            "ticket_id"
+                        ]
+                    }
+                },
+                "dry_clean_rack_audits": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "at": "dateTime('at')->nullable()",
+                        "user_id": "string('user_id', 64)->nullable()",
+                        "scanned_count": "integer('scanned_count')->nullable()",
+                        "missing_count": "integer('missing_count')->nullable()",
+                        "missing_value": "decimal('missing_value', 12, 2)->nullable()",
+                        "note": "text('note')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_rack_audits_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_rack_audits_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_rack_audits_company_id_branch_id_at_index": [
+                            "company_id",
+                            "branch_id",
+                            "at"
+                        ]
+                    }
+                },
+                "dry_clean_send_out_lines": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "send_out_id": "string('send_out_id', 64)->nullable()",
+                        "piece_id": "string('piece_id', 64)->nullable()",
+                        "received_at": "dateTime('received_at')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_send_out_lines_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_send_out_lines_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_send_out_lines_send_out_id_index": [
+                            "send_out_id"
+                        ],
+                        "dry_clean_send_out_lines_piece_id_index": [
+                            "piece_id"
+                        ]
+                    }
+                },
+                "dry_clean_send_outs": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "number": "string('number', 255)->nullable()",
+                        "plant_id": "string('plant_id', 64)->nullable()",
+                        "sent_at": "dateTime('sent_at')->nullable()",
+                        "received_at": "dateTime('received_at')->nullable()",
+                        "user_id": "string('user_id', 64)->nullable()",
+                        "note": "text('note')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_send_outs_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_send_outs_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_send_outs_company_id_branch_id_sent_at_index": [
+                            "company_id",
+                            "branch_id",
+                            "sent_at"
+                        ]
+                    }
+                },
+                "dry_clean_tailors": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "name": "string('name', 255)->nullable()",
+                        "phone": "string('phone', 255)->nullable()",
+                        "is_external": "boolean('is_external')->nullable()",
+                        "is_active": "boolean('is_active')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_tailors_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_tailors_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ]
+                    }
+                },
+                "dry_clean_ticket_counters": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "next_number": "integer('next_number')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_ticket_counters_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_ticket_counters_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ]
+                    }
+                },
+                "dry_clean_tickets": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "customer_order_id": "string('customer_order_id', 64)->nullable()",
+                        "customer_id": "string('customer_id', 64)->nullable()",
+                        "customer_name": "string('customer_name', 255)->nullable()",
+                        "customer_phone": "string('customer_phone', 255)->nullable()",
+                        "ticket_no": "integer('ticket_no')->nullable()",
+                        "barcode": "string('barcode', 255)->nullable()",
+                        "status": "string('status', 40)->nullable()",
+                        "dropped_at": "dateTime('dropped_at')->nullable()",
+                        "ready_at": "dateTime('ready_at')->nullable()",
+                        "ready_override_reason": "text('ready_override_reason')->nullable()",
+                        "ready_stamped_at": "dateTime('ready_stamped_at')->nullable()",
+                        "is_express": "boolean('is_express')->nullable()",
+                        "quick_drop_count": "integer('quick_drop_count')->nullable()",
+                        "is_quick_drop": "boolean('is_quick_drop')->nullable()",
+                        "pieces_count": "integer('pieces_count')->nullable()",
+                        "rack_slot": "string('rack_slot', 255)->nullable()",
+                        "preferences_text": "text('preferences_text')->nullable()",
+                        "ticket_charges": "decimal('ticket_charges', 12, 2)->nullable()",
+                        "ticket_charges_text": "text('ticket_charges_text')->nullable()",
+                        "deposit_applied": "decimal('deposit_applied', 12, 2)->nullable()",
+                        "notes": "text('notes')->nullable()",
+                        "created_by_user_id": "string('created_by_user_id', 64)->nullable()",
+                        "collected_at": "dateTime('collected_at')->nullable()",
+                        "idempotency_key": "string('idempotency_key', 255)->nullable()",
+                        "disputed_at": "dateTime('disputed_at')->nullable()",
+                        "dispute_note": "text('dispute_note')->nullable()",
+                        "is_on_account": "boolean('is_on_account')->nullable()",
+                        "account_invoice_id": "string('account_invoice_id', 64)->nullable()",
+                        "po_number": "string('po_number', 255)->nullable()",
+                        "last_reminder_at": "dateTime('last_reminder_at')->nullable()",
+                        "is_open": "boolean('is_open')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_tickets_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_tickets_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_tickets_company_id_branch_id_status_index": [
+                            "company_id",
+                            "branch_id",
+                            "status"
+                        ],
+                        "dry_clean_tickets_company_id_branch_id_ready_at_index": [
+                            "company_id",
+                            "branch_id",
+                            "ready_at"
+                        ],
+                        "dry_clean_tickets_company_id_customer_id_index": [
+                            "company_id",
+                            "customer_id"
+                        ],
+                        "dry_clean_tickets_company_id_barcode_index": [
+                            "company_id",
+                            "barcode"
+                        ],
+                        "dry_clean_tickets_company_id_branch_id_ticket_no_index": [
+                            "company_id",
+                            "branch_id",
+                            "ticket_no"
+                        ]
+                    }
+                },
+                "dry_clean_trace_entries": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "ticket_id": "string('ticket_id', 64)->nullable()",
+                        "at": "dateTime('at')->nullable()",
+                        "kind": "string('kind', 40)->nullable()",
+                        "note": "text('note')->nullable()",
+                        "user_id": "string('user_id', 64)->nullable()",
+                        "user_name": "string('user_name', 255)->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_trace_entries_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_trace_entries_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_trace_entries_ticket_id_index": [
+                            "ticket_id"
+                        ]
+                    }
+                },
+                "dry_clean_upcharges": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "name": "string('name', 255)->nullable()",
+                        "kind": "string('kind', 40)->nullable()",
+                        "amount": "decimal('amount', 12, 2)->nullable()",
+                        "services": "string('services', 255)->nullable()",
+                        "is_active": "boolean('is_active')->nullable()",
+                        "sort_order": "integer('sort_order')->nullable()",
+                        "is_express": "boolean('is_express')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "hub_version": "unsignedBigInteger('hub_version')->nullable()",
+                        "hub_edited_at": "dateTime('hub_edited_at')->nullable()",
+                        "hub_hash": "char('hub_hash', 64)->nullable()",
+                        "origin_branch_id": "string('origin_branch_id', 26)->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_upcharges_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ]
+                    }
+                }
+            }
         }
     ]
 }

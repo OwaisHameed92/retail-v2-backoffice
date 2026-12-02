@@ -38,6 +38,11 @@ final class HubVersions
         'SalonCommissionPlan', 'SalonCommissionTier', 'SalonCommissionCategoryRate', 'SalonCommissionFixedService',
         'SalonLevel', 'SalonResource', 'SalonServiceDetail', 'SalonServiceLevelPrice', 'SalonServiceAddOn',
         'SalonStampCardRule', 'SalonPackageDefinition', 'SalonConsultationFormTemplate', 'SalonOnlineBooking',
+        // Dry Cleaner (D1): an item's detail after its Product (PORTAL-ADMIN §3.1: "send the product before its
+        // detail"); an account price list before its prices, and both before the account naming the list; a
+        // customer's preferences and account after the Customer.
+        'DryCleanItemDetail', 'DryCleanUpcharge', 'DryCleanCompensationBand', 'DryCleanAccountPriceList',
+        'DryCleanAccountPrice', 'DryCleanAccount', 'DryCleanCustomerPrefs',
     ];
 
     /** Tenancy rows the portal edits and sends (§6.1). Register is not sent. */

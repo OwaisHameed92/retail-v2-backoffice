@@ -1,0 +1,15 @@
+{
+  "ageFromMonths": 0,
+  "ageToMonths": 12,
+  "percent": 80.00,
+  "note": "Under a year old",
+  "isExample": false,
+  "id": "01KBDCCB000000000000000001",
+  "companyId": "01K5T0Q8C4000000000000C001",
+  "createdAt": "2026-09-01T08:00:00Z",
+  "updatedAt": "2026-09-01T08:00:00Z",
+  "rowVersion": 1,
+  "deletedAt": null,
+  "isDeleted": false,
+  "domainEvents": []
+}
