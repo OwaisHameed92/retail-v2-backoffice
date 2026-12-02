@@ -91,11 +91,42 @@ portal may change a dry cleaning setting, never the switch; a grocery's pull byt
 sample valid), `tests/Feature/TillData/AdoptParkedTillRowsTest.php`, `tests/Feature/ShopSettings/DryCleanerLabelsTest.php`,
 and the generator tests (`EntityStoreGeneratorTest`: 242 schemas, 213 stored, 32 local).
 
+## D2: the Dry cleaning pages (read only)
+
+`/app/dry-cleaning` (`DryCleaningController`, queries in `app/Domain/DryCleaning/Queries`, pages in
+`resources/js/pages/app/drycleaning`), PORTAL-ADMIN §3.4–§3.9. Every row is the till's (branch-owned), so the pages only
+read: there is no write route under `/app/dry-cleaning` (a test checks it).
+
+- **Who:** portal ability `drycleaning.view` (owner and manager; staff and accountants 403), shared and in the role
+  matrix only for a business with a dry cleaner shop (ServiceModules, RoleMatrix), menu item "Dry cleaning" under
+  Selling. Any other business: 404. A one-shop user is pinned to their shop, and gets 404 when it is not a dry cleaner.
+  Only dry cleaner shops are offered in the shop picker (`DryCleaningFilters`).
+- **Tickets:** count tiles (open, promised for today, overdue, not paid), search by ticket number, customer, phone,
+  barcode or a piece's tag, status (open by default, in progress, ready, overdue, promised today, collected, disposed,
+  every), "still owes", promised From / To. Money is the ticket's CustomerOrder: total `goods_total`, paid
+  `paid_total`, owed the difference (`TicketSql`). Overdue = in progress past `readyAt`; a ticket on the rail never is.
+  Not paid = an open ticket that still owes; a disposed ticket is closed even though its order shows a balance.
+- **Ticket page:** pieces (price on a line's first piece), stage history, payments (deposits are not sales) and the
+  till sales (linked when the user may see sales), messages, alterations with fittings, claims with their history,
+  letters as sent, contact attempts, disposals, and photos listed only (the pictures stay on the till).
+- **Production:** pieces still in the shop by stage (tiles filter the list), plant send-outs with pieces back, the
+  latest rail checks, the shop's plants. **Alterations:** unfinished by default, tailor, fitting day and last outcome,
+  the tailors. **Uncollected:** ready tickets aged from `readyStampedAt` (14+ / 30+ / 60+ / 90+ with what they owe),
+  letters, last contact, disputes, and the disposals. **Claims:** Open · Offered (offered, accepted) · Closed
+  (rejected, closed), and the compensation table read only.
+- **Customer card:** a "Dry cleaning" tab (preferences, business account, latest tickets) for a dry cleaner business
+  and a user with `drycleaning.view`; `dryCleaning` is null otherwise.
+- List values show the till's raw value when the portal does not know it yet (the enum cast would turn it into null).
+
+Tests: `tests/Feature/DryCleaning/DryCleaningPagesTest.php` (access and 404s, counts and filters, search by tag,
+company and one-shop isolation, every section of a ticket, production, uncollected ages, claims groups, alterations,
+the customer tab, no write route). Checked at desktop and 375px, light and dark.
+
 ## What comes next (EPOS answers of 2026-12-02)
 
 | # | Module | Notes |
 |---|---|---|
-| D2 | Read-only screens | Tickets, Production, Alterations, Uncollected, Claims, the customer card's dry cleaning group (PORTAL-ADMIN §3.4–§3.9), per shop with an all-shops view |
+| D2 | Read-only screens | Done (above): Tickets, Production, Alterations, Uncollected, Claims, the customer card's Dry cleaning tab |
 | D3 | Editable master data | Price list items (with their Product, department "Dry cleaning", a category per service) and upcharges (one express), the UK starter list, settings from the pack's `samples/settings.json`, rights, accounts and their price lists, compensation table (no overlapping ages), customer preferences; the §2 hidden list per shop |
 | D4 | Reports | The 11 `drycleaner.*` reports of `samples/reports.json` |
 | D5 | Ticket requests | **Changed by EPOS 2026-12-02:** tickets, claims, invoices, uncollected, alterations, plant send-out and plants / tailors become changeable from the portal through a new request row (like SalonOnlineBooking): the portal writes a request, the till applies it by its own rules and answers applied / refused with a reason; the portal never changes a ticket's rows itself. Counter-only: taking garments in and tags, handing back and taking the money, rack audit, intake photos. Spec, schema and samples come in a new pack; nothing is built until it arrives |

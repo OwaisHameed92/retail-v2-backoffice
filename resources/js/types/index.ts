@@ -65,7 +65,8 @@ export type Ability =
     | 'labels.print'
     | 'store.manage'
     | 'orders.online'
-    | 'salon.manage';
+    | 'salon.manage'
+    | 'drycleaning.view';
 
 /** The company the user is working in (shared by HandleInertiaRequests). */
 export interface CurrentCompany {

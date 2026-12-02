@@ -4,6 +4,7 @@ import { BalanceText, balanceTone, dayLabel, money, number } from '@/components/
 import { LedgerTable } from '@/components/app/customers/ledger-table';
 import { PayDatesCard } from '@/components/app/customers/pay-dates-card';
 import { type CustomerShowProps } from '@/components/app/customers/types';
+import { DryCleaningCustomerPanel } from '@/components/app/drycleaning/customer-panel';
 import { CustomerPrivacyPanel } from '@/components/app/privacy/customer-privacy-panel';
 import { InitialsAvatar } from '@/components/shared/entity-cell';
 import { PageHeader } from '@/components/shared/page-header';
@@ -18,7 +19,7 @@ import { Head, Link } from '@inertiajs/react';
 import { Coins, CreditCard, Eye, FileText, Info, Store, Wallet } from 'lucide-react';
 import { useState } from 'react';
 
-type Tab = 'history' | 'details' | 'consent' | 'privacy';
+type Tab = 'history' | 'details' | 'consent' | 'drycleaning' | 'privacy';
 
 export default function CustomerShow({
     customer,
@@ -30,6 +31,7 @@ export default function CustomerShow({
     consent,
     canEdit,
     privacy,
+    dryCleaning,
     readOnlyReason,
 }: CustomerShowProps) {
     const [tab, setTab] = useState<Tab>('history');
@@ -70,6 +72,7 @@ export default function CustomerShow({
                             { label: 'Account history', value: 'history', count: ledger.meta.total },
                             { label: 'Details', value: 'details' },
                             { label: 'Marketing consent', value: 'consent', count: optedIn },
+                            ...(dryCleaning ? [{ label: 'Dry cleaning', value: 'drycleaning', count: dryCleaning.openTickets }] : []),
                             ...(privacy ? [{ label: 'Privacy', value: 'privacy' }] : []),
                         ]}
                     />
@@ -80,7 +83,13 @@ export default function CustomerShow({
                 <StatCard
                     label={tone === 'credit' ? 'Credit held' : 'Balance owed'}
                     value={money(Math.abs(Number(account.balance)))}
-                    hint={account.overLimit ? 'Over their credit limit' : tone === 'credit' ? 'Paid in advance, taken off their next account sales' : 'Added up from every shop'}
+                    hint={
+                        account.overLimit
+                            ? 'Over their credit limit'
+                            : tone === 'credit'
+                              ? 'Paid in advance, taken off their next account sales'
+                              : 'Added up from every shop'
+                    }
                     icon={Wallet}
                     tone={account.overLimit ? 'danger' : tone === 'owes' ? 'warning' : 'success'}
                 />
@@ -155,6 +164,8 @@ export default function CustomerShow({
                 )}
 
                 {tab === 'consent' && <ConsentPanel consent={consent} name={customer.name || 'The customer'} />}
+
+                {tab === 'drycleaning' && dryCleaning && <DryCleaningCustomerPanel data={dryCleaning} />}
 
                 {tab === 'privacy' && privacy && (
                     <CustomerPrivacyPanel customerId={customer.id} name={customer.name || 'this customer'} privacy={privacy} />

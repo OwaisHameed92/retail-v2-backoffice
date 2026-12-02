@@ -18,6 +18,7 @@ use App\Http\Controllers\App\CatalogueGroupController;
 use App\Http\Controllers\App\ComplianceController;
 use App\Http\Controllers\App\CustomerController;
 use App\Http\Controllers\App\DashboardController;
+use App\Http\Controllers\App\DryCleaningController;
 use App\Http\Controllers\App\HandheldUserController;
 use App\Http\Controllers\App\HeadOfficeOrderController;
 use App\Http\Controllers\App\InvitationAcceptController;
@@ -478,6 +479,17 @@ Route::middleware(['auth:web', 'verified', 'company', 'two-factor:web'])->group(
         });
     });
     Route::get('parcels', [ParcelController::class, 'index'])->name('parcels.index')->middleware('company.can:parcels.view');
+
+    // Dry Cleaner D2 (docs/drycleaner.md): tickets, production, alterations, uncollected goods and claims, read only (the
+    // shops' tills write every row). drycleaning.view; 404 for a business without a dry cleaner shop (DryCleaningController).
+    Route::prefix('dry-cleaning')->name('drycleaning.')->middleware('company.can:drycleaning.view')->group(function () {
+        Route::get('/', [DryCleaningController::class, 'tickets'])->name('tickets');
+        Route::get('tickets/{ticket}', [DryCleaningController::class, 'ticket'])->name('ticket')->whereUlid('ticket');
+        Route::get('production', [DryCleaningController::class, 'production'])->name('production');
+        Route::get('alterations', [DryCleaningController::class, 'alterations'])->name('alterations');
+        Route::get('uncollected', [DryCleaningController::class, 'uncollected'])->name('uncollected');
+        Route::get('claims', [DryCleaningController::class, 'claims'])->name('claims');
+    });
 
     // Salon W3b (docs/salon.md): stylists' calendar feeds and online booking requests (read only). Owner and manager;
     // 404 unless SALON_ONLINE is on and the business has a salon shop (EnsureSalonOnline). Feed changes reply in JSON.

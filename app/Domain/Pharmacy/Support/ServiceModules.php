@@ -2,6 +2,7 @@
 
 namespace App\Domain\Pharmacy\Support;
 
+use App\Domain\DryCleaning\Support\DryCleanerShops;
 use App\Domain\OnlineStore\Support\OnlineOrdersAccess;
 use App\Domain\OnlineStore\Support\OnlineStoreSwitch;
 use App\Domain\Salon\Support\SalonOnline;
@@ -68,6 +69,8 @@ final class ServiceModules
             Ability::OrdersOnline->value => OnlineOrdersAccess::reachable($company),
             // Salon W3b: the "Salon" page only for a business with a salon shop while SALON_ONLINE is on.
             Ability::SalonManage->value => SalonOnline::availableFor($company),
+            // Dry Cleaner D2: the "Dry cleaning" pages only for a business with a dry cleaner shop (its till's switch).
+            Ability::DryCleaningView->value => DryCleanerShops::anyDryCleaner($company->id),
             default => true,
         }));
     }
