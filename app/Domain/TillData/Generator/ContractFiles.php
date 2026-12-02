@@ -5,20 +5,36 @@ namespace App\Domain\TillData\Generator;
 use RuntimeException;
 
 /**
- * The contract folders the generator reads (definitions.php `contract` plus an optional `overlay`).
+ * The contract folders the generator reads (definitions.php `contract` plus its `overlays`, in order).
  *
  * An overlay is a pack that only adds to the released contract (W2: the salon pack from the till's
- * `feat/salon-barber` branch, not released). Its files win over the contract's: a schema or sample it carries replaces
- * the contract's copy (the shared files it changed are supersets), and every file it lacks is read from the contract.
+ * `feat/salon-barber` branch; D1: the dry cleaner pack of till 0.1.89+). Its files win over the contract's and over
+ * earlier overlays': a schema or sample it carries replaces the earlier copy (the shared files it changed are
+ * supersets), and every file it lacks is read from the overlay before it, then the contract.
  */
 final class ContractFiles
 {
-    public function __construct(private readonly string $basePath, private readonly string $contract, private readonly ?string $overlay = null) {}
+    /** @var list<string> */
+    private readonly array $overlays;
 
-    /** The folder a file is read from (relative to the project): the overlay's copy when it has one. */
+    /**
+     * @param  list<string>|string|null  $overlays  folders relative to the project, oldest first (the last one wins)
+     */
+    public function __construct(private readonly string $basePath, private readonly string $contract, array|string|null $overlays = null)
+    {
+        $this->overlays = array_values(array_filter((array) $overlays));
+    }
+
+    /** The folder a file is read from (relative to the project): the latest overlay's copy when one has it. */
     public function sourceOf(string $relative): string
     {
-        return $this->overlay !== null && is_file($this->basePath.'/'.$this->overlay.'/'.$relative) ? $this->overlay : $this->contract;
+        foreach (array_reverse($this->overlays) as $overlay) {
+            if (is_file($this->basePath.'/'.$overlay.'/'.$relative)) {
+                return $overlay;
+            }
+        }
+
+        return $this->contract;
     }
 
     /** The folder an entity's schema is read from. */
@@ -27,14 +43,14 @@ final class ContractFiles
         return $this->sourceOf("schemas/entities/{$entity}.schema.json");
     }
 
-    /** What the generated files say they came from: the contract, plus the overlay when there is one. */
+    /** What the generated files say they came from: the contract, plus each overlay. */
     public function label(): string
     {
-        return $this->overlay === null ? $this->contract : "{$this->contract}\n * + {$this->overlay}";
+        return implode("\n * + ", [$this->contract, ...$this->overlays]);
     }
 
     /**
-     * Entity name => schema file path, sorted by name; the overlay's schema wins.
+     * Entity name => schema file path, sorted by name; the latest overlay's schema wins.
      *
      * @return array<string, string>
      */
@@ -42,7 +58,7 @@ final class ContractFiles
     {
         $files = [];
 
-        foreach (array_filter([$this->contract, $this->overlay]) as $folder) {
+        foreach ([$this->contract, ...$this->overlays] as $folder) {
             foreach (glob($this->basePath.'/'.$folder.'/schemas/entities/*.schema.json') ?: [] as $file) {
                 $files[basename($file, '.schema.json')] = 'schemas/entities/'.basename($file);
             }

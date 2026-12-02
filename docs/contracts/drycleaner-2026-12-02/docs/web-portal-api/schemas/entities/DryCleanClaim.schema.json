@@ -1,0 +1,206 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sspos:web-portal-api:v1:DryCleanClaim",
+  "title": "DryCleanClaim",
+  "description": "Payload of a DryCleanClaim row.",
+  "type": "object",
+  "properties": {
+    "ticketId": {
+      "type": "string"
+    },
+    "pieceId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "kind": {
+      "enum": [
+        "damage",
+        "loss",
+        "notDone",
+        "wrongItem",
+        "other"
+      ]
+    },
+    "openedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "description": {
+      "type": "string"
+    },
+    "customerWants": {
+      "type": "string"
+    },
+    "declaredValue": {
+      "type": [
+        "string",
+        "number",
+        "null"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "itemAgeMonths": {
+      "type": [
+        "string",
+        "integer",
+        "null"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)$"
+    },
+    "intakeSnapshot": {
+      "type": "string"
+    },
+    "remedy": {
+      "enum": [
+        "reclean",
+        "priceReduction",
+        "refund",
+        "compensation",
+        "rejected",
+        null
+      ]
+    },
+    "amount": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "offered",
+        "accepted",
+        "rejected",
+        "closed"
+      ]
+    },
+    "deadlineAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "recleanTicketId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "refundSaleId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "closedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "openedByUserId": {
+      "type": "string"
+    },
+    "branchId": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "companyId": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "rowVersion": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)$"
+    },
+    "deletedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "isDeleted": {
+      "type": "boolean"
+    },
+    "domainEvents": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "pattern": "^-?(?:0|[1-9]\\d*)$"
+          }
+        },
+        "required": [
+          "eventId",
+          "occurredAt",
+          "version"
+        ]
+      }
+    }
+  },
+  "required": [
+    "ticketId",
+    "pieceId",
+    "kind",
+    "openedAt",
+    "description",
+    "customerWants",
+    "declaredValue",
+    "itemAgeMonths",
+    "intakeSnapshot",
+    "remedy",
+    "amount",
+    "status",
+    "deadlineAt",
+    "recleanTicketId",
+    "refundSaleId",
+    "closedAt",
+    "openedByUserId",
+    "branchId",
+    "id",
+    "companyId",
+    "createdAt",
+    "updatedAt",
+    "rowVersion",
+    "deletedAt",
+    "isDeleted",
+    "domainEvents"
+  ]
+}

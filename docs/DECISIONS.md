@@ -1336,6 +1336,19 @@ in v1.4.1. We wrote the contract proposal for the EPOS till team and built the p
 | Renter lines | Not moved out of sales / VAT yet: whether the line's VAT is in `SaleVat`, how a shared line splits and whether renter takings stay in takings cannot be told from the data. Asked of EPOS (docs/salon.md Q-S1); until then reported as sent |
 | Settings, rights, audit | Shared `salon.*` keys read-only in four Salon sections for salon shops only; the portal never writes `salon.*` or `vertical.salon` (TILL_WRITES_ONLY_PREFIXES). Words for 11 `salon.*` rights (when sent) and 39 salon audit actions. Salon error codes recorded in `SalonApiErrors` for W3 |
 
+## Dry Cleaner sync acceptance (D1) (2026-12-02; `docs/drycleaner.md`)
+
+| Topic | Decision |
+|---|---|
+| Contract pack | The EPOS dry cleaner pack (zip of 2026-12-02; till 0.1.89+, released) is copied as sent to `docs/contracts/drycleaner-2026-12-02/` and read as the second overlay (`definitions.php` `overlays`: salon, then dry cleaner; the later one's files win). Its ownership.json lists WorkshopOrder as `hub` (BikeBook connector); `ownershipPins` keeps it `local` in the generated store, as the Workshop module owns it |
+| Tables | 28 `dry_clean_*` tables from the schemas (one additive generated migration, release `drycleaner-2026-12-02`), no change to an existing table or list. 7 hub-owned (company-wide master data), 21 branch-owned (read-only). `DryCleanPieceEvent` (stage history "written once") is historic from the start. The pack's 25 lists are named as its `drycleaner/samples/enums.json` names them |
+| Who is a dry cleaner | Only a live `vertical.drycleaner` = `"true"` at branch scope for that shop (EPOS: "menu sirf vertical.drycleaner dekh kar"). Neither `setup.business_type` alone nor the portal's business type counts, and no licence feature name. Company-wide pages when at least one shop is one (EPOS agreed) |
+| Who gets dry cleaning data | Any other shop's pull carries no DryClean* row, no `drycleaner.*` / `vertical.drycleaner` setting, no `drycleaner.*` right and no `drycleaner.*` entry in a Role's permissions: a business with no dry cleaner pulls byte for byte what it pulled before. The pull's shop types travel as `ShopVerticals` (salon, dry cleaner) instead of a salon flag |
+| Settings and rights | `drycleaner.*` are shared keys the portal may change (unlike `salon.*`); `vertical.drycleaner` is the till's only. Words for the 9 rights (when sent) and 38 audit actions. The D3 settings form reads the pack's `samples/settings.json` directly, noting the pack version (EPOS: it may change every release) |
+| Parked rows | Rows pushed before D1 sit raw in `till_unknown_rows`. `till:unknown:adopt` (count, then `--run`) stores them as each shop's push (seq 0, under its push lock): a newer stored row wins, a refused or redacted row stays parked. Run once after the migration on each environment |
+| Changed by EPOS (2026-12-02) | Master data stays portal-editable directly. Tickets, claims, invoices, uncollected, alterations, plant send-out and plants / tailors will be changeable through a new request row (like SalonOnlineBooking: the portal writes, the till applies and answers applied / refused + reason). Not built until the new pack with its spec, schema and samples arrives (D5). Counter-only: intake and tags, hand-back and payment, rack audit, intake photos |
+| Release | Not merged or deployed without the owner's yes (EPOS and owner, 2026-12-02) |
+
 ## Salon online booking and queue join (W3a) (2026-11-08; `docs/salon.md` "W3a")
 
 | Topic | Decision |

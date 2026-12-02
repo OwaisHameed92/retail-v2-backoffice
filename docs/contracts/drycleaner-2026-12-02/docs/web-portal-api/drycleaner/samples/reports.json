@@ -1,0 +1,110 @@
+[
+  {
+    "key": "drycleaner.pieces_in_store",
+    "title": "Pieces in store",
+    "area": "Dry cleaning",
+    "permission": "reports.daily",
+    "dataPermissions": [],
+    "filters": []
+  },
+  {
+    "key": "drycleaner.due_and_overdue",
+    "title": "Due today and overdue",
+    "area": "Dry cleaning",
+    "permission": "reports.daily",
+    "dataPermissions": [],
+    "filters": []
+  },
+  {
+    "key": "drycleaner.production",
+    "title": "Production",
+    "area": "Dry cleaning",
+    "permission": "reports.daily",
+    "dataPermissions": [],
+    "filters": [
+      "dates"
+    ]
+  },
+  {
+    "key": "drycleaner.takings_by_service",
+    "title": "Takings by service and garment",
+    "area": "Dry cleaning",
+    "permission": "reports.daily",
+    "dataPermissions": [],
+    "filters": [
+      "dates"
+    ]
+  },
+  {
+    "key": "drycleaner.deposits_held",
+    "title": "Deposits held",
+    "area": "Dry cleaning",
+    "permission": "reports.full",
+    "dataPermissions": [],
+    "filters": []
+  },
+  {
+    "key": "drycleaner.uncollected_aging",
+    "title": "Uncollected (by age)",
+    "area": "Dry cleaning",
+    "permission": "reports.daily",
+    "dataPermissions": [],
+    "filters": []
+  },
+  {
+    "key": "drycleaner.disposals",
+    "title": "Disposals",
+    "area": "Dry cleaning",
+    "permission": "reports.full",
+    "dataPermissions": [
+      "drycleaner.uncollected",
+      "drycleaner.dispose"
+    ],
+    "filters": [
+      "dates"
+    ]
+  },
+  {
+    "key": "drycleaner.claims",
+    "title": "Claims",
+    "area": "Dry cleaning",
+    "permission": "reports.full",
+    "dataPermissions": [
+      "drycleaner.claims"
+    ],
+    "filters": [
+      "dates"
+    ]
+  },
+  {
+    "key": "drycleaner.account_invoices",
+    "title": "Account invoices",
+    "area": "Dry cleaning",
+    "permission": "reports.full",
+    "dataPermissions": [
+      "drycleaner.accounts"
+    ],
+    "filters": [
+      "dates"
+    ]
+  },
+  {
+    "key": "drycleaner.tickets_by_staff",
+    "title": "Tickets by staff",
+    "area": "Dry cleaning",
+    "permission": "reports.daily",
+    "dataPermissions": [],
+    "filters": [
+      "dates",
+      "cashier"
+    ]
+  },
+  {
+    "key": "drycleaner.price_list",
+    "title": "Price list",
+    "area": "Dry cleaning",
+    "permission": "reports.daily",
+    "dataPermissions": [],
+    "filters": []
+  }
+]

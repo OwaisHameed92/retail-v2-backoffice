@@ -2,7 +2,6 @@
 
 namespace App\Domain\Sync\Actions;
 
-use App\Domain\Salon\Support\SalonShops;
 use App\Domain\Shared\Exceptions\ApiException;
 use App\Domain\StockDrafts\Support\StockDraftFeed;
 use App\Domain\StockDrafts\Support\StockDraftSwitch;
@@ -10,6 +9,7 @@ use App\Domain\Sync\Data\SyncCaller;
 use App\Domain\Sync\Support\PullEnvelopes;
 use App\Domain\Sync\Support\PullFeed;
 use App\Domain\Sync\Support\PullPayload;
+use App\Domain\Sync\Support\ShopVerticals;
 use App\Domain\Sync\Support\SyncApiErrors;
 use App\Domain\Sync\Support\SyncStatusRecorder;
 use App\Domain\TillData\EntityRegistry;
@@ -33,7 +33,8 @@ use Illuminate\Support\Facades\DB;
  *    version (`since` when nothing is new, as samples/pull-reply.empty.json); `hasMore` when rows are still waiting.
  * 4. Records the pull in `sync_branch_status`.
  *
- * Salon / Barber (W2, SalonPull): a shop that is not a salon gets no Salon* row, `salon.*` setting or right.
+ * Salon / Barber (W2, SalonPull): a shop that is not a salon gets no Salon* row, `salon.*` setting or right. Dry Cleaner
+ * (D1, DryCleanerPull): a shop that is not a dry cleaner gets no DryClean* row, `drycleaner.*` setting or right.
  *
  * Contract proposal pda-stock-drafts (handheld stock drafts, StockDraftFeed): only while `PDA_STOCK_DRAFTS` is on
  * and the till is new enough (StockDraftSwitch) the page also carries this branch's open stock drafts, which are
@@ -86,14 +87,14 @@ final class PullChanges
         }
 
         $reply = DB::transaction(function () use ($caller, $companyId, $since, $max, $withDrafts, $withWorkshop): array {
-            // Salon rows, settings and rights only to a Salon / Barber shop (W2, SalonPull).
-            $salon = SalonShops::isSalonBranch($companyId, $caller->branch->id);
+            // Shop-type rows, settings and rights only to a shop of that type (W2 SalonPull, D1 DryCleanerPull).
+            $shop = ShopVerticals::for($companyId, $caller->branch->id);
             $extra = $withDrafts ? $this->drafts->sources($companyId, $caller->branch->id, $since) : [];
             $extra = $withWorkshop ? [...$extra, ...$this->workshop->sources($companyId, $caller->branch->id, $since)] : $extra;
-            $page = $this->feed->page($companyId, $caller->branch->id, $since, $max + 1, $extra, $salon);
+            $page = $this->feed->page($companyId, $caller->branch->id, $since, $max + 1, $extra, $shop);
             $hasMore = count($page) > $max;
             $page = array_slice($page, 0, $max);
-            $envelopes = new PullEnvelopes($caller->ids, $caller->branch->id, $since, $salon);
+            $envelopes = new PullEnvelopes($caller->ids, $caller->branch->id, $since, $shop);
             $drafted = $withDrafts ? $this->drafts->envelopes(new PullPayload($caller->ids, $caller->branch->id, $since), $companyId, $caller->branch->id, $page) : [];
             $workshopRows = $withWorkshop ? $this->workshop->envelopes(new PullPayload($caller->ids, $caller->branch->id, $since), $companyId, $caller->branch->id, $page) : [];
             $rows = [];

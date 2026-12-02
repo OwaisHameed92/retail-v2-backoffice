@@ -29,11 +29,12 @@ it('has a registry entry, a table with every mapped column, and a final generate
     // (EventSubscription since till 0.1.38) are never synced, never stored, so no registry entry (event_subscriptions
     // stays, additive migrations only). Till 0.1.85 pack: 173 schemas, the 26 new ones all `local` (21 pharmacy, 4
     // workshop, ProductPictureUpload), so still 145 stored entities. Salon pack (W2): 41 more, SalonClientMedical
-    // `local` (health answers stay on the till), so 185 stored.
-    expect($schemas)->toHaveCount(214)
-        ->and(EntityRegistry::LOCAL)->toHaveCount(31)
-        ->toContain('DomainEventRecord', 'EventSubscription', 'ProcessedCommand', 'SyncState', 'PharmacyPatient', 'WorkshopOrder', 'ProductPictureUpload', 'SalonClientMedical')
-        ->and($entities)->toHaveCount(185)
+    // `local` (health answers stay on the till), so 185 stored. Dry cleaner pack (D1): 28 more, all stored, so 213;
+    // its ownership adds UiTextOverride as `local` (no schema) and WorkshopOrder stays local (definitions.php pin).
+    expect($schemas)->toHaveCount(242)
+        ->and(EntityRegistry::LOCAL)->toHaveCount(32)
+        ->toContain('DomainEventRecord', 'EventSubscription', 'ProcessedCommand', 'SyncState', 'PharmacyPatient', 'WorkshopOrder', 'ProductPictureUpload', 'SalonClientMedical', 'UiTextOverride')
+        ->and($entities)->toHaveCount(213)
         ->and(EntityRegistry::names())->toEqualCanonicalizing($entities);
 
     foreach ($entities as $entity) {
@@ -55,15 +56,20 @@ it('has a registry entry, a table with every mapped column, and a final generate
 });
 
 it('uses exactly the ownership in samples/ownership.json', function () {
-    $ownership = TillFixtures::sample('ownership.json')['entities'];
+    $pack = TillFixtures::sample('ownership.json')['entities'];
+    // definitions.php `ownershipPins`: the Workshop module keeps WorkshopOrder on its own tables (the dry cleaner pack
+    // lists it as the BikeBook connector's `hub` row).
+    expect($pack['WorkshopOrder'])->toBe('hub');
+    $ownership = ['WorkshopOrder' => 'local'] + $pack;
 
     foreach (EntityRegistry::names() as $entity) {
         expect(EntityRegistry::get($entity)->ownership)->toBe($ownership[$entity], $entity);
     }
 
-    // Every table the till lists is stored, except the `local` ones (v1.4: never pushed, never pulled).
-    expect(array_values(array_diff(array_keys($ownership), EntityRegistry::names())))->toBe(EntityRegistry::LOCAL)
-        ->and(array_keys(array_filter($ownership, fn (string $owner) => $owner === 'local')))->toBe(EntityRegistry::LOCAL)
+    // Every table the till lists is stored, except the `local` ones (v1.4: never pushed, never pulled) and
+    // SalonCampaign, which the dry cleaner pack lists with no schema in any pack yet (a push of one is kept raw).
+    expect(array_values(array_diff(array_keys($ownership), EntityRegistry::names())))->toEqualCanonicalizing([...EntityRegistry::LOCAL, 'SalonCampaign'])
+        ->and(array_keys(array_filter($ownership, fn (string $owner) => $owner === 'local')))->toEqualCanonicalizing(EntityRegistry::LOCAL)
         ->and(EntityRegistry::get('Setting')->keyedBy)->toBe(['scope', 'scopeId', 'key'])
         ->and(EntityRegistry::get('RolePermission')->keyedBy)->toBe(['roleId', 'permissionKey'])
         ->and(EntityRegistry::get('BranchPrice')->ownership)->toBe('hub')
@@ -126,9 +132,10 @@ it('writes additive migrations: applied releases are never rewritten, the curren
     $till0151 = $lock['releases'][5];
     $till0152 = $lock['releases'][6];
     $till0185 = $lock['releases'][7];
-    $current = $lock['releases'][8];
+    $salon = $lock['releases'][8];
+    $current = $lock['releases'][9];
 
-    expect(array_column($lock['releases'], 'release'))->toBe(['v1.1', 'v1.3.1', 'v1.4.1', 'v1.4.1-b', '0.1.15', '0.1.51', '0.1.52', '0.1.85', 'salon-2026-11-08'])
+    expect(array_column($lock['releases'], 'release'))->toBe(['v1.1', 'v1.3.1', 'v1.4.1', 'v1.4.1-b', '0.1.15', '0.1.51', '0.1.52', '0.1.85', 'salon-2026-11-08', 'drycleaner-2026-12-02'])
         ->and($previous['migrations'])->toBe(['2026_10_02_100000_create_till_v1_3_1_tables.php', '2026_10_02_100001_add_till_v1_3_1_columns.php'])
         ->and($previous['tables']['products']['columns'])->toHaveKeys(['variant3_name', 'hub_hash', 'origin_branch_id', 'portal_received_at'])
         ->and($v141['migrations'])->toBe(['2026_10_06_100000_create_till_v1_4_1_tables.php', '2026_10_06_100001_add_till_v1_4_1_columns.php'])
@@ -166,13 +173,19 @@ it('writes additive migrations: applied releases are never rewritten, the curren
         ->and($till0185['tables']['products']['columns'])->toBe(['workshop_exposure' => "string('workshop_exposure', 40)->nullable()"])
         // Salon pack (W2): 40 new tables (all salon_*), no column on an existing table (CashMovement / Consent only gain
         // list values, which need no migration).
-        ->and($current['migrations'])->toBe(['2026_12_15_100000_create_till_salon_2026_11_08_tables.php'])
-        ->and(array_keys($current['tables']))->toHaveCount(40)
-        ->and(array_filter(array_keys($current['tables']), fn (string $t) => ! str_starts_with($t, 'salon_')))->toBe([])
-        ->and($current['tables']['salon_levels']['columns'])->toHaveKey('level_rank')
-        ->and($current['tables']['salon_repeat_rules']['columns'])->toHaveKey('repeat_interval');
+        ->and($salon['migrations'])->toBe(['2026_12_15_100000_create_till_salon_2026_11_08_tables.php'])
+        ->and(array_keys($salon['tables']))->toHaveCount(40)
+        ->and(array_filter(array_keys($salon['tables']), fn (string $t) => ! str_starts_with($t, 'salon_')))->toBe([])
+        ->and($salon['tables']['salon_levels']['columns'])->toHaveKey('level_rank')
+        ->and($salon['tables']['salon_repeat_rules']['columns'])->toHaveKey('repeat_interval')
+        // Dry cleaner pack (D1): 28 new tables (all dry_clean_*), no column on an existing table.
+        ->and($current['migrations'])->toBe(['2026_12_21_100000_create_till_drycleaner_2026_12_02_tables.php'])
+        ->and(array_keys($current['tables']))->toHaveCount(28)
+        ->and(array_filter(array_keys($current['tables']), fn (string $t) => ! str_starts_with($t, 'dry_clean_')))->toBe([])
+        ->and($current['tables']['dry_clean_pieces']['columns']['measure'])->toBe("decimal('measure', 14, 4)->nullable()")
+        ->and($current['tables']['dry_clean_accounts']['columns']['agent_commission_percent'])->toBe("decimal('agent_commission_percent', 9, 4)->nullable()");
 
-    foreach ([...$lock['releases'][0]['migrations'], ...$previous['migrations'], ...$v141['migrations'], ...$v141b['migrations'], ...$till0115['migrations'], ...$till0151['migrations'], ...$till0152['migrations'], ...$till0185['migrations']] as $applied) {
+    foreach ([...$lock['releases'][0]['migrations'], ...$previous['migrations'], ...$v141['migrations'], ...$v141b['migrations'], ...$till0115['migrations'], ...$till0151['migrations'], ...$till0152['migrations'], ...$till0185['migrations'], ...$salon['migrations']] as $applied) {
         expect(file_exists(database_path("migrations/{$applied}")))->toBeTrue()
             ->and($produced)->not->toContain("database/migrations/{$applied}");
     }

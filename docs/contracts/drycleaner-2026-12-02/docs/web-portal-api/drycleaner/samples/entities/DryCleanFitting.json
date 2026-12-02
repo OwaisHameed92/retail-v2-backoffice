@@ -1,0 +1,16 @@
+{
+  "alterationId": "01KBDCAT000000000000000001",
+  "at": "2026-12-03T16:00:00Z",
+  "outcome": "ok",
+  "note": "Fits well",
+  "userId": "01K5T0Q8C4000000000000A001",
+  "branchId": "01K5T0Q8C4000000000000B001",
+  "id": "01KBDCFT000000000000000001",
+  "companyId": "01K5T0Q8C4000000000000C001",
+  "createdAt": "2026-12-03T16:00:00Z",
+  "updatedAt": "2026-12-03T16:00:00Z",
+  "rowVersion": 1,
+  "deletedAt": null,
+  "isDeleted": false,
+  "domainEvents": []
+}

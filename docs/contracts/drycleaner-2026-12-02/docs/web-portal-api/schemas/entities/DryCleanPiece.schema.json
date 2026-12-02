@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sspos:web-portal-api:v1:DryCleanPiece",
+  "title": "DryCleanPiece",
+  "description": "Payload of a DryCleanPiece row.",
+  "type": "object",
+  "properties": {
+    "ticketId": {
+      "type": "string"
+    },
+    "pieceNo": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)$"
+    },
+    "itemNo": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)$"
+    },
+    "pieceInItem": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)$"
+    },
+    "piecesInItem": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)$"
+    },
+    "productId": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "service": {
+      "enum": [
+        "dryClean",
+        "laundry",
+        "pressOnly",
+        "wetClean",
+        "household",
+        "bridal",
+        "alteration",
+        "repair",
+        "shoeRepair",
+        "other"
+      ]
+    },
+    "measure": {
+      "type": [
+        "string",
+        "number",
+        "null"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "colour": {
+      "type": "string"
+    },
+    "pattern": {
+      "type": "string"
+    },
+    "brand": {
+      "type": "string"
+    },
+    "chips": {
+      "type": "string"
+    },
+    "stainWhere": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "upchargesText": {
+      "type": "string"
+    },
+    "basePrice": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "price": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "vatRateId": {
+      "type": "string"
+    },
+    "vatPercentage": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "declaredValue": {
+      "type": [
+        "string",
+        "number",
+        "null"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "riskNote": {
+      "type": "string"
+    },
+    "isExpress": {
+      "type": "boolean"
+    },
+    "stage": {
+      "enum": [
+        "received",
+        "atPlant",
+        "backFromPlant",
+        "cleaning",
+        "qualityCheck",
+        "ready",
+        "collected"
+      ]
+    },
+    "stageAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "stageByUserId": {
+      "type": "string"
+    },
+    "stageByName": {
+      "type": "string"
+    },
+    "rackSlot": {
+      "type": "string"
+    },
+    "tagBarcode": {
+      "type": "string"
+    },
+    "collectedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "collectedByUserId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "collectedSaleId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "disposedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "isCollected": {
+      "type": "boolean"
+    },
+    "branchId": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "companyId": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "rowVersion": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)$"
+    },
+    "deletedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "isDeleted": {
+      "type": "boolean"
+    },
+    "domainEvents": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "pattern": "^-?(?:0|[1-9]\\d*)$"
+          }
+        },
+        "required": [
+          "eventId",
+          "occurredAt",
+          "version"
+        ]
+      }
+    }
+  },
+  "required": [
+    "ticketId",
+    "pieceNo",
+    "itemNo",
+    "pieceInItem",
+    "piecesInItem",
+    "productId",
+    "description",
+    "service",
+    "measure",
+    "colour",
+    "pattern",
+    "brand",
+    "chips",
+    "stainWhere",
+    "note",
+    "upchargesText",
+    "basePrice",
+    "price",
+    "vatRateId",
+    "vatPercentage",
+    "declaredValue",
+    "riskNote",
+    "isExpress",
+    "stage",
+    "stageAt",
+    "stageByUserId",
+    "stageByName",
+    "rackSlot",
+    "tagBarcode",
+    "collectedAt",
+    "collectedByUserId",
+    "collectedSaleId",
+    "disposedAt",
+    "isCollected",
+    "branchId",
+    "id",
+    "companyId",
+    "createdAt",
+    "updatedAt",
+    "rowVersion",
+    "deletedAt",
+    "isDeleted",
+    "domainEvents"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "invoiceId": "01KBDCAV000000000000000001",
+  "ticketId": "01KBDCTK000000000000001020",
+  "supplyDate": "2026-11-18",
+  "description": "Ticket 1020 - 4 pieces",
+  "pieces": 4,
+  "net": 40.00,
+  "vatRate": 20.00,
+  "vat": 8.00,
+  "gross": 48.00,
+  "branchId": "01K5T0Q8C4000000000000B001",
+  "id": "01KBDCAW000000000000000001",
+  "companyId": "01K5T0Q8C4000000000000C001",
+  "createdAt": "2026-12-01T00:15:00Z",
+  "updatedAt": "2026-12-01T00:15:00Z",
+  "rowVersion": 1,
+  "deletedAt": null,
+  "isDeleted": false,
+  "domainEvents": []
+}

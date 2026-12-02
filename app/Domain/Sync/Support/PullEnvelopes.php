@@ -2,6 +2,7 @@
 
 namespace App\Domain\Sync\Support;
 
+use App\Domain\DryCleaning\Support\DryCleanerPull;
 use App\Domain\Salon\Support\SalonPull;
 use App\Domain\Sync\Enums\IdKind;
 use App\Domain\TillData\Registry\EntityDefinition;
@@ -23,10 +24,16 @@ final class PullEnvelopes
 {
     private readonly PullPayload $rows;
 
-    /** @param  bool  $salon  the pulling shop is a Salon / Barber shop (else no `salon.*` right inside a Role: SalonPull) */
-    public function __construct(IdTranslator $translator, private readonly string $branchId, int $since = 0, private readonly bool $salon = true)
+    private readonly ShopVerticals $shop;
+
+    /**
+     * @param  ShopVerticals|null  $shop  the pulling shop's types (null = every type). Not a salon: no `salon.*` right
+     *                                    inside a Role (SalonPull); not a dry cleaner: no `drycleaner.*` one (DryCleanerPull).
+     */
+    public function __construct(IdTranslator $translator, private readonly string $branchId, int $since = 0, ?ShopVerticals $shop = null)
     {
         $this->rows = new PullPayload($translator, $branchId, $since);
+        $this->shop = $shop ?? ShopVerticals::every();
     }
 
     /**
@@ -39,7 +46,7 @@ final class PullEnvelopes
             $def->tenancy => $this->tenancy($def, $row, $version),
             $def->entity === 'Setting' => $this->setting($row, $version),
             $def->entity === 'RolePermission' => $this->rolePermission($row, $version),
-            default => SalonPull::envelope($this->rows->envelope($def, $row, $version), $this->salon),
+            default => DryCleanerPull::envelope(SalonPull::envelope($this->rows->envelope($def, $row, $version), $this->shop->salon), $this->shop->dryCleaner),
         };
     }
 

@@ -1,0 +1,20 @@
+{
+  "customerId": "01KBDCCS000000000000000002",
+  "kind": "hotel",
+  "priceListId": "01KBDCAP000000000000000001",
+  "invoiceDayOfMonth": 1,
+  "paymentTermsDays": 30,
+  "agentCommissionPercent": null,
+  "poRequired": true,
+  "contactName": "Accounts team",
+  "invoiceEmail": "accounts@example.co.uk",
+  "isActive": true,
+  "id": "01KBDCAC000000000000000001",
+  "companyId": "01K5T0Q8C4000000000000C001",
+  "createdAt": "2026-09-01T08:00:00Z",
+  "updatedAt": "2026-09-01T08:00:00Z",
+  "rowVersion": 1,
+  "deletedAt": null,
+  "isDeleted": false,
+  "domainEvents": []
+}

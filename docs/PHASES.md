@@ -192,6 +192,18 @@ EPOS summary `README-PHARMACY-BIKEBOOK-SALON.md` (2026-11-08); contract pack `do
 | W4 | dm+d release server for pharmacy tills (`GET /api/v1/pharmacy/dmd/latest` + signed zip link, `pharmacy:dmd-fetch` Monday / Tuesday from TRUD item 24, newest + two weeks kept, admin card on Till health). Behind `PHARMACY_DMD`, off | done, OFF |
 | W5 | BikeBook POS connector (OAuth / API key, products, stock, customers, sales orders, webhooks), `WorkshopOrder` pull row (proposal `docs/contracts/proposals/workshop-order`), `workshop.connector_status`, `workshop_integration` add-on, admin card + sync log, tenant card. Behind `WORKSHOP_CONNECTOR` (off): nothing changes for any shop | done, OFF (waits for BikeBook to register SSPOS and a till release that applies `WorkshopOrder`) |
 
+## Dry Cleaner (2026-12-02; `docs/drycleaner.md`)
+
+EPOS pack `docs/contracts/drycleaner-2026-12-02/` (till 0.1.89+, released; `drycleaner/PORTAL-ADMIN.md` is the admin to build).
+
+| # | Module | Status |
+|---|---|---|
+| D1 | Sync acceptance: 28 `dry_clean_*` tables (7 hub, 21 branch; stage history historic), the pack's 25 lists, dry cleaning hub rows / settings / rights pulled by dry cleaner shops only (`vertical.drycleaner` at branch scope; a grocery's pull byte-identical), `drycleaner.*` settings portal-editable and the switch read-only, words for rights and audit actions, `till:unknown:adopt` for the rows parked before. WorkshopOrder pinned `local` | done (branch `feature/drycleaner-sync-acceptance`, not merged) |
+| D2 | Read-only screens: Tickets, Production, Alterations, Uncollected, Claims, customer card group | to do |
+| D3 | Editable master data: price list items and upcharges, UK starter list, settings (from the pack's settings.json), rights, accounts and price lists, compensation table, customer preferences; §2 hidden list per shop | to do |
+| D4 | Dry cleaning reports (11) | to do |
+| D5 | Ticket requests (portal writes a request, the till applies and answers), per EPOS 2026-12-02 | waits for the new EPOS pack |
+
 ## Admin operations pages (2026-11-08)
 
 | # | Module | Status |

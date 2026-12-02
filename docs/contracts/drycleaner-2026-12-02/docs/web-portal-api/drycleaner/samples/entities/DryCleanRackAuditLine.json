@@ -1,0 +1,14 @@
+{
+  "auditId": "01KBDCRA000000000000000001",
+  "ticketId": "01KBDCTK000000000000001001",
+  "found": false,
+  "branchId": "01K5T0Q8C4000000000000B001",
+  "id": "01KBDCRB000000000000000001",
+  "companyId": "01K5T0Q8C4000000000000C001",
+  "createdAt": "2026-12-01T08:15:00Z",
+  "updatedAt": "2026-12-01T08:15:00Z",
+  "rowVersion": 1,
+  "deletedAt": null,
+  "isDeleted": false,
+  "domainEvents": []
+}
