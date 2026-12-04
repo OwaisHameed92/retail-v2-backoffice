@@ -50,7 +50,8 @@ final class SaveRolePermissions
 
             $held = TillRolePermission::query()->where('role_id', $role->id)->pluck('permission_key')->all();
             $add = array_values(array_diff($granted, $held));
-            $remove = array_values(array_diff($held, $granted));
+            // D3: a right the editor hides for a dry cleaner business stays on a role that holds it (PORTAL-ADMIN §2).
+            $remove = array_values(array_diff($held, $granted, TillPermissionCatalogue::hiddenRights()));
 
             foreach ($add as $key) {
                 $this->set->handle($company, $role->id, $key, true);

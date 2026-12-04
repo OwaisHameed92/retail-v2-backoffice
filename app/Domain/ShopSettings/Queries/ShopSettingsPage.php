@@ -2,6 +2,8 @@
 
 namespace App\Domain\ShopSettings\Queries;
 
+use App\Domain\DryCleaning\Support\DryCleanerHidden;
+use App\Domain\DryCleaning\Support\DryCleanerShops;
 use App\Domain\ShopSettings\Support\SettingCatalogue;
 use App\Domain\ShopSettings\Support\VerticalSettings;
 use App\Domain\Tenancy\Models\Branch;
@@ -40,7 +42,7 @@ final class ShopSettingsPage
             'shop' => $shop === null ? null : ['id' => $shop->id, 'name' => $shop->name, 'code' => $shop->code],
             'shops' => $shops->map(fn (Branch $b) => ['id' => $b->id, 'name' => $b->name, 'code' => $b->code])->values()->all(),
             'canEveryShop' => $restrictedBranchId === null,
-            'sections' => self::sections([...SettingCatalogue::sections(), ...$verticals], $shop !== null),
+            'sections' => self::sections([...SettingCatalogue::sections(), ...$verticals], $shop !== null, self::hidden($company, $shop)),
             'values' => (object) ($shop === null ? $business : $own)->all(),
             'inherited' => (object) ($shop === null ? [] : self::inherited($catalogue, $business)),
             'overrides' => (object) ($shop === null ? self::overrides($rows, $shops) : []),
@@ -49,9 +51,10 @@ final class ShopSettingsPage
 
     /**
      * @param  array<string, array{title: string, description: string, settings: array<string, array<string, mixed>>}>  $catalogue
+     * @param  list<string>  $hidden  keys left out (a dry cleaner's, PORTAL-ADMIN §2)
      * @return list<array<string, mixed>>
      */
-    private static function sections(array $catalogue, bool $forShop): array
+    private static function sections(array $catalogue, bool $forShop, array $hidden = []): array
     {
         $sections = [];
 
@@ -60,6 +63,9 @@ final class ShopSettingsPage
             foreach ($section['settings'] as $key => $definition) {
                 if ($forShop && ($definition['everyShopOnly'] ?? false)) {
                     continue; // One value for the whole business (e.g. shop.trading_hours): set under every shop.
+                }
+                if (in_array($key, $hidden, true)) {
+                    continue; // A dry cleaner keeps it out of sight (PORTAL-ADMIN §2); the stored value stays.
                 }
                 $settings[] = ['key' => $key, ...$definition];
             }
@@ -71,6 +77,18 @@ final class ShopSettingsPage
         }
 
         return $sections;
+    }
+
+    /**
+     * Keys a dry cleaner hides (D3, PORTAL-ADMIN §2): for a dry cleaner shop, or for every shop when all are dry cleaners.
+     *
+     * @return list<string>
+     */
+    private static function hidden(Company $company, ?Branch $shop): array
+    {
+        $dryCleaner = $shop !== null ? DryCleanerShops::isDryCleanerBranch($company->id, $shop->id) : DryCleanerShops::allDryCleaners($company->id);
+
+        return $dryCleaner ? DryCleanerHidden::settingKeys() : [];
     }
 
     /**

@@ -42,6 +42,10 @@ final class ServiceModules
 
     public static function parcels(Company $company): bool
     {
+        if (DryCleanerShops::allDryCleaners($company->id)) {
+            return false; // D3: a dry cleaner hides Parcels (PORTAL-ADMIN §2).
+        }
+
         return ! in_array($company->business_type, self::NO_PARCELS, true)
             || ParcelCarrier::withoutCompanyScope()->where('company_id', $company->id)->exists()
             || Parcel::withoutCompanyScope()->where('company_id', $company->id)->exists();
@@ -62,6 +66,8 @@ final class ServiceModules
         return array_values(array_filter($abilities, fn (string $ability) => match ($ability) {
             Ability::PharmacyView->value => self::pharmacy($company),
             Ability::ParcelsView->value => self::parcels($company),
+            // D3: a business of dry cleaners only does not see Newspapers in the menu (PORTAL-ADMIN §2); the pages stay.
+            Ability::NewsView->value, Ability::NewsManage->value => ! DryCleanerShops::allDryCleaners($company->id),
             // The online store's menu items (OS-3, OS-4) only while the store is available to this business
             // (ONLINE_STORE + country flag, OS-6: its add-on and cloud sync).
             Ability::StoreManage->value => OnlineStoreSwitch::availableFor($company),
@@ -70,7 +76,7 @@ final class ServiceModules
             // Salon W3b: the "Salon" page only for a business with a salon shop while SALON_ONLINE is on.
             Ability::SalonManage->value => SalonOnline::availableFor($company),
             // Dry Cleaner D2: the "Dry cleaning" pages only for a business with a dry cleaner shop (its till's switch).
-            Ability::DryCleaningView->value => DryCleanerShops::anyDryCleaner($company->id),
+            Ability::DryCleaningView->value, Ability::DryCleaningManage->value => DryCleanerShops::anyDryCleaner($company->id),
             default => true,
         }));
     }

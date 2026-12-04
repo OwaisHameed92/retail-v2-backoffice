@@ -9,7 +9,7 @@ use App\Domain\DryCleaning\Queries\ProductionBoard;
 use App\Domain\DryCleaning\Queries\TicketDetail;
 use App\Domain\DryCleaning\Queries\TicketList;
 use App\Domain\DryCleaning\Queries\UncollectedList;
-use App\Domain\DryCleaning\Support\DryCleanerShops;
+use App\Domain\DryCleaning\Support\DryCleaningAccess;
 use App\Domain\Tenancy\CurrentCompany;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\App\DryCleaning\DryCleaningRequest;
@@ -73,7 +73,7 @@ class DryCleaningController extends Controller
      */
     private function page(string $page, DryCleaningFilters $filters, array $props): Response
     {
-        return Inertia::render("app/drycleaning/{$page}", [...$props, 'filters' => $filters->toArray()]);
+        return Inertia::render("app/drycleaning/{$page}", [...$props, 'filters' => $filters->toArray(), 'canEditLists' => DryCleaningAccess::canEditLists($this->tenancy)]);
     }
 
     /**
@@ -81,10 +81,7 @@ class DryCleaningController extends Controller
      */
     private function filters(DryCleaningRequest $request, bool $pinned = true): DryCleaningFilters
     {
-        $company = $this->tenancy->require();
-        $restricted = $this->tenancy->restrictedBranchId();
-        abort_unless(DryCleanerShops::anyDryCleaner($company->id), 404);
-        abort_if($restricted !== null && ! DryCleanerShops::isDryCleanerBranch($company->id, $restricted), 404);
+        DryCleaningAccess::ensure($this->tenancy);
 
         return $pinned ? $request->filters() : DryCleaningFilters::everyShop($this->tenancy);
     }

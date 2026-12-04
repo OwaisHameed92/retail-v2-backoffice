@@ -66,7 +66,8 @@ export type Ability =
     | 'store.manage'
     | 'orders.online'
     | 'salon.manage'
-    | 'drycleaning.view';
+    | 'drycleaning.view'
+    | 'drycleaning.manage';
 
 /** The company the user is working in (shared by HandleInertiaRequests). */
 export interface CurrentCompany {
@@ -126,6 +127,8 @@ export interface SharedData {
     companies: CompanyOption[];
     companyRole: CompanyRole | null;
     abilities: Ability[];
+    /** D3: shop types that hide options (a business of dry cleaners only hides retail-only product options). */
+    shopType?: { dryCleanerOnly: boolean };
     country: CountryProfile;
     /** Online store OS-4: new online orders for the sidebar count; null when the item is hidden. */
     onlineOrdersNew?: number | null;

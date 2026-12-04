@@ -1349,6 +1349,17 @@ in v1.4.1. We wrote the contract proposal for the EPOS till team and built the p
 | Changed by EPOS (2026-12-02) | Master data stays portal-editable directly. Tickets, claims, invoices, uncollected, alterations, plant send-out and plants / tailors will be changeable through a new request row (like SalonOnlineBooking: the portal writes, the till applies and answers applied / refused + reason). Not built until the new pack with its spec, schema and samples arrives (D5). Counter-only: intake and tags, hand-back and payment, rack audit, intake photos |
 | Release | Not merged or deployed without the owner's yes (EPOS and owner, 2026-12-02) |
 
+## Dry cleaning master data (D3) (2026-12-04; `docs/drycleaner.md` "D3")
+
+| Topic | Decision |
+|---|---|
+| Who changes | A second portal ability `drycleaning.manage` (owner, manager), shown only for a dry cleaner business. Company-wide lists (price list, upcharges, accounts, compensation table, preferences) never by a one-shop user; a shop's own settings by its one-shop manager too |
+| Items are products | A price-list item is an ordinary Product (catalogue actions reused) plus its detail, filed in the "Dry cleaning" department and a category per service, as the till files it. Archived, never deleted |
+| Settings from the pack | The settings form is built from the pack's settings.json at run time (EPOS: never a copy), with the pack version shown; limits checked before anything is written; only changes are written |
+| One express charge | Setting an upcharge as express clears the old one in the same save, so both reach the till together |
+| Starter list | Idempotent by name; never takes the express charge from one the shop chose |
+| Hidden, not off | A dry cleaner shop's till settings hide the pack's retail-only keys. Company-wide screens hide product options, two rights and the Newspapers / Parcels menu only when every shop is a dry cleaner (a mixed business keeps them). A role keeps a hidden right it holds: the role editor's save never removes one |
+
 ## Dry cleaning pages (D2) (2026-12-03; `docs/drycleaner.md` "D2")
 
 | Topic | Decision |

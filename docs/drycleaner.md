@@ -122,11 +122,43 @@ Tests: `tests/Feature/DryCleaning/DryCleaningPagesTest.php` (access and 404s, co
 company and one-shop isolation, every section of a ticket, production, uncollected ages, claims groups, alterations,
 the customer tab, no write route). Checked at desktop and 375px, light and dark.
 
+## D3: what the portal may change
+
+Everything here is a company-wide hub row (or a shop's own Setting) that the dry cleaner's tills apply in their next
+pull; branch-owned rows stay read only. Changing needs the portal ability `drycleaning.manage` (owner, manager), shared
+only for a business with a dry cleaner shop, and never a one-shop user for a company-wide list (CompanyWideWriteRequest);
+a one-shop manager may change their own dry cleaner's settings. Every change is audited.
+
+| Screen | Rows | Rules |
+|---|---|---|
+| Price list → Items (`/app/dry-cleaning/price-list`) | `Product` + `DryCleanItemDetail` (`SavePriceListItem`) | Filed as the till files it (`PriceListCatalogue`): department "Dry cleaning" (hidden from tiles, #1F7A8C; the one in use, else one of that name, else new), a category per service, stock-off, pcs, the department's VAT unless chosen. Name 1–120, pieces 1–20, prices £0.00+, ready in 0–60, express 0–30. A changed service moves the product. Archive / restore, never delete. Product before detail in the pull |
+| Price list → Upcharges | `DryCleanUpcharge` (`SaveUpcharge`) | Name 1–80, £ a piece / once a ticket / % up to 1000, services stored as `DryClean,Laundry` (none = all). Only one express: setting one clears the old in the same save. Switched off, never deleted |
+| UK starter list | both (`AddStarterPriceList`) | The pack's 66 items and 11 upcharges, with example prices or £0.00; names already on the list are skipped (twice adds nothing); never takes the express charge from one the shop chose |
+| Settings (`/app/dry-cleaning/settings`) | branch `Setting` `drycleaner.*` (`SaveDryCleanerSettings`) | The form is the pack's `samples/settings.json`, read directly, with its version shown (`DryCleanerPack::VERSION`). Values checked by type and limits (`DryCleanerSettings`): whole numbers in range, £, `HH:mm`, closed days leaving one open, reminder days 1–365, `Service=days` 0–60 once each, terms ≤ 4000 and uncollected terms keeping `{0}`. Only changed values are written, to that shop only. `vertical.drycleaner` never |
+| Accounts (`/app/dry-cleaning/accounts`) | `DryCleanAccount` (`SaveDryCleanAccount`) | One per customer, invoice day 1–28, terms 0–120, commission 0–100 % for agents only, valid e-mail; closed, never deleted. Credit limit is the customer's own |
+| Accounts → Price lists | `DryCleanAccountPriceList` + `DryCleanAccountPrice` (`SaveAccountPriceList`) | Saved together; one price per price-list item; a price taken off is soft-deleted (pulled as `D`) |
+| Accounts → Invoices | `DryCleanAccountInvoice` (read only) | Paid = the customer's ledger `payment` rows whose note is the invoice number |
+| Claims → Compensation table | `DryCleanCompensationBand` (`SaveCompensationTable`) | Saved whole; from < to, ages may touch, never overlap; saving confirms examples (`isExample` false); a row left out is removed |
+| Customer → Dry cleaning tab | `DryCleanCustomerPrefs` (`SaveCustomerPrefs`) | One per customer: starch, finish, crease, note ≤ 500 |
+
+**What a dry cleaner hides** (PORTAL-ADMIN §2, the pack's `samples/hidden-in-a-dry-cleaner.json`, `DryCleanerHidden`):
+a dry cleaner shop's Till settings page leaves out the retail-only keys; when every shop of the business is a dry
+cleaner (`DryCleanerShops::allDryCleaners`, shared as `shopType.dryCleanerOnly`), the product form leaves out tobacco,
+alcohol and ABV, lottery, knife, HFSS, deposit item, vape duty, commodity code, the PMP price and six age rules, the
+role editor leaves out `parcel.manage` and `sale.alcohol_hours_override`, and the menu leaves out Newspapers and Parcels
+(Parcels answers 404). Hidden is never switched off: stored values stay and a role keeps a hidden right it holds
+(`SaveRolePermissions`). Not mapped, because the portal has no such screen: the till's own report keys, date checks,
+settings pages (label scale, ESL, integrations, modules), and compliance licence kinds and training topics.
+
+Tests: `DryCleaningPriceListTest`, `DryCleaningSettingsTest`, `DryCleaningAccountsTest`, `DryCleaningListsTest`,
+`DryCleanerHiddenTest` (and the route check in `DryCleaningPagesTest`: every write route is a company-wide list or the
+settings, and needs `drycleaning.manage`). Checked in the browser on a scratch database.
+
 ## What comes next (EPOS answers of 2026-12-02)
 
 | # | Module | Notes |
 |---|---|---|
 | D2 | Read-only screens | Done (above): Tickets, Production, Alterations, Uncollected, Claims, the customer card's Dry cleaning tab |
-| D3 | Editable master data | Price list items (with their Product, department "Dry cleaning", a category per service) and upcharges (one express), the UK starter list, settings from the pack's `samples/settings.json`, rights, accounts and their price lists, compensation table (no overlapping ages), customer preferences; the §2 hidden list per shop |
+| D3 | Editable master data | Done (above) |
 | D4 | Reports | The 11 `drycleaner.*` reports of `samples/reports.json` |
 | D5 | Ticket requests | **Changed by EPOS 2026-12-02:** tickets, claims, invoices, uncollected, alterations, plant send-out and plants / tailors become changeable from the portal through a new request row (like SalonOnlineBooking): the portal writes a request, the till applies it by its own rules and answers applied / refused with a reason; the portal never changes a ticket's rows itself. Counter-only: taking garments in and tags, handing back and taking the money, rack audit, intake photos. Spec, schema and samples come in a new pack; nothing is built until it arrives |

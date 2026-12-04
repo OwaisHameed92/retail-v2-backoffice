@@ -131,6 +131,36 @@ export const MESSAGE_STATUS: Record<string, { label: string; tone: StatusTone }>
     cancelled: { label: 'Cancelled', tone: 'neutral' },
 };
 
+export const PRICED_BY: Record<string, string> = { piece: 'Per piece', kg: 'Per kg', measure: 'Per unit measured' };
+
+export const UPCHARGE_KIND: Record<string, string> = { perPiece: '£ a piece', perTicket: '£ once a ticket', percent: '% of the line' };
+
+/** An upcharge's `services` names (PascalCase, as the till stores them) in words. */
+export const STORED_SERVICE: Record<string, string> = {
+    DryClean: 'Dry clean',
+    Laundry: 'Laundry',
+    PressOnly: 'Press only',
+    WetClean: 'Wet clean',
+    Household: 'Household',
+    Bridal: 'Bridal',
+    Alteration: 'Alterations',
+    Repair: 'Repairs',
+    ShoeRepair: 'Shoe repair',
+    Other: 'Other',
+};
+
+/** "Same day" for 0, else "2 working days". */
+export function readyIn(days: number | null): string {
+    return days === null ? '—' : days === 0 ? 'Same day' : `${days} working day${days === 1 ? '' : 's'}`;
+}
+
+export const INVOICE_STATUS: Record<string, { label: string; tone: StatusTone }> = {
+    draft: { label: 'Draft', tone: 'neutral' },
+    issued: { label: 'Issued', tone: 'info' },
+    paid: { label: 'Paid', tone: 'success' },
+    void: { label: 'Void', tone: 'neutral' },
+};
+
 export const PAYMENT_KIND: Record<string, string> = {
     deposit: 'Deposit',
     partPayment: 'Paid at drop-off',
@@ -184,7 +214,7 @@ export function TicketLink({ id, ticketNo }: { id: string; ticketNo: number | nu
     );
 }
 
-type Tab = 'tickets' | 'production' | 'alterations' | 'uncollected' | 'claims';
+type Tab = 'tickets' | 'production' | 'alterations' | 'uncollected' | 'claims' | 'priceList' | 'accounts' | 'settings';
 
 /** The Dry cleaning frame: header, the section tabs (PORTAL-ADMIN §3, in the till's order), then the page. */
 export function DryCleaningPageLayout({
@@ -213,6 +243,9 @@ export function DryCleaningPageLayout({
                             { label: 'Alterations', href: route('app.drycleaning.alterations'), active: tab === 'alterations' },
                             { label: 'Uncollected', href: route('app.drycleaning.uncollected'), active: tab === 'uncollected' },
                             { label: 'Claims', href: route('app.drycleaning.claims'), active: tab === 'claims' },
+                            { label: 'Price list', href: route('app.drycleaning.price-list'), active: tab === 'priceList' },
+                            { label: 'Accounts', href: route('app.drycleaning.accounts'), active: tab === 'accounts' },
+                            { label: 'Settings', href: route('app.drycleaning.settings'), active: tab === 'settings' },
                         ]}
                     />
                 }

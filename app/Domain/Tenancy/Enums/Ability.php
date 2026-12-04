@@ -108,4 +108,7 @@ enum Ability: string
 
     /** Dry Cleaner D2: the "Dry cleaning" pages (tickets, production, alterations, uncollected goods, claims), read only. Owner and manager (a one-shop manager: their shop); only for a business with a dry cleaner shop. */
     case DryCleaningView = 'drycleaning.view';
+
+    /** Dry Cleaner D3: change the dry cleaning price list, upcharges, settings, business accounts, compensation table and customers' preferences (sent to the dry cleaner's tills). Owner and manager; company-wide lists not by a one-shop user. */
+    case DryCleaningManage = 'drycleaning.manage';
 }
