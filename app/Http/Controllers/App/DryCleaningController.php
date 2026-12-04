@@ -37,7 +37,7 @@ class DryCleaningController extends Controller
     {
         $filters = $this->filters($request, pinned: false);
 
-        return Inertia::render('app/drycleaning/ticket', [...TicketDetail::for($filters, $ticket), 'filters' => $filters->toArray()]);
+        return Inertia::render('app/drycleaning/ticket', [...TicketDetail::for($filters, $ticket, $this->tenancy), 'filters' => $filters->toArray()]);
     }
 
     public function production(DryCleaningRequest $request): Response

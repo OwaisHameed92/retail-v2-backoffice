@@ -1381,6 +1381,7 @@ in v1.4.1. We wrote the contract proposal for the EPOS till team and built the p
 | Who | Owner and manager (`drycleaning.manage`); a one-shop manager only for their shop; disposing of uncollected goods only the owner. `requestedByUserId` is always null and `requestedBy` the portal user's name: the portal checks its own rights and the till does not check its roles |
 | Never automatic | Only a person's click sends a request; no job, timer or rule sends one (REQUESTS.md §2, the uncollected-goods law) |
 | D5a scope | The row, sync, the list and cancel. Each screen's request forms come in D5b–D5e, one group at a time |
+| D5b forms | On the ticket page, not the list: the user sees the ticket and its version before asking. The portal checks what it can see of the till's rules (times, statuses, lengths, pieces) so a request it knows will be refused is never sent; the till still decides. Times are picked in UK time and sent UTC. No check against a waiting request of the same kind: the till does them oldest first |
 
 ## Dry cleaning reports (D4) (2026-12-04; `docs/drycleaner.md` "D4")
 

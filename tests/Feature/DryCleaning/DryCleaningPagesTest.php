@@ -232,6 +232,6 @@ test('the till\'s own rows are only read: every write route is a company-wide li
     expect($routes->filter(fn ($r) => preg_match('#^app/dry-cleaning(/tickets/\{ticket\}|/production|/alterations|/uncollected|/claims)?$#', $r->uri()) === 1)->flatMap(fn ($r) => $r->methods())->unique()->sort()->values()->all())
         ->toBe(['GET', 'HEAD'])
         ->and($writes->every(fn ($r) => in_array('company.can:drycleaning.manage', $r->gatherMiddleware(), true)))->toBeTrue()
-        ->and($writes->every(fn ($r) => preg_match('#^app/dry-cleaning/(price-list|settings|accounts|account-price-lists|compensation|customers/\{customer\}/preferences|requests)#', $r->uri()) === 1))->toBeTrue();
+        ->and($writes->every(fn ($r) => preg_match('#^app/dry-cleaning/(price-list|settings|accounts|account-price-lists|compensation|customers/\{customer\}/preferences|requests|tickets/\{ticket\}/requests$)#', $r->uri()) === 1))->toBeTrue();
     $this->actingAs($this->owner)->post('/app/dry-cleaning')->assertMethodNotAllowed();
 });
