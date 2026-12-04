@@ -48,14 +48,14 @@ beforeEach(function () {
     $product = Ulid::new();
     DB::table('products')->insert(['id' => $product, 'company_id' => $c->id, 'name' => 'Suit (2 piece)', 'sell_price' => '18.00', 'is_active' => true, 'row_version' => 1]);
     DB::table('dry_clean_item_details')->insert(['id' => Ulid::new(), 'company_id' => $c->id, 'product_id' => $product, 'service' => 'dryClean', 'pieces_per_item' => 2, 'turnaround_days' => 3, 'priced_by' => 'piece', 'row_version' => 1]);
-    $sale = F::row('sales', $c, $this->york, ['number' => 'S1', 'type' => 'sale', 'status' => 'completed', 'completed_at' => '2026-12-01 15:00:00', 'total' => '22.00']);
+    $sale = F::row('sales', $c, $this->york, ['number' => 1, 'type' => 'sale', 'status' => 'completed', 'completed_at' => '2026-12-01 15:00:00', 'total' => '22.00']);
     F::row('sale_lines', $c, $this->york, ['sale_id' => $sale, 'product_id' => $product, 'position' => 1, 'name' => 'Suit (2 piece)', 'qty' => 1, 'base_qty' => 1, 'unit_price' => '18.00', 'goods_total' => '18.00', 'line_total' => '18.00', 'vat_amount' => '3.00']);
     F::row('sale_lines', $c, $this->york, ['sale_id' => $sale, 'position' => 2, 'name' => 'Express', 'qty' => 1, 'base_qty' => 1, 'unit_price' => '4.00', 'goods_total' => '4.00', 'line_total' => '4.00', 'vat_amount' => '0.67']);
     $this->t4 = F::ticket($c, $this->york, 4, ['status' => 'collected', 'collected_at' => '2026-12-01 15:00:00', 'dropped_at' => '2026-11-28 09:00:00'], '22.00', '22.00');
     F::piece($c, $this->york, $this->t4, 1, ['stage' => 'collected', 'collected_at' => '2026-12-01 15:00:00', 'collected_sale_id' => $sale, 'is_collected' => true]);
 
     // A grocery's sale in Bradford: never a dry cleaning figure.
-    F::row('sales', $c, $this->bradford, ['number' => 'B1', 'type' => 'sale', 'status' => 'completed', 'completed_at' => '2026-12-01 12:00:00', 'total' => '5.00']);
+    F::row('sales', $c, $this->bradford, ['number' => 2, 'type' => 'sale', 'status' => 'completed', 'completed_at' => '2026-12-01 12:00:00', 'total' => '5.00']);
 
     // Production moves yesterday, a disposal, a claim and an account invoice.
     F::row('dry_clean_piece_events', $c, $this->leeds, ['ticket_id' => $this->t1, 'piece_id' => Ulid::new(), 'from_stage' => 'received', 'to_stage' => 'cleaning', 'at' => '2026-12-01 11:00:00', 'user_id' => $this->sam, 'user_name' => 'Sam']);
