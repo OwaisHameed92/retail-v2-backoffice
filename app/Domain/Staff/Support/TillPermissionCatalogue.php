@@ -2,8 +2,11 @@
 
 namespace App\Domain\Staff\Support;
 
+use App\Domain\DryCleaning\Support\DryCleanerHidden;
 use App\Domain\DryCleaning\Support\DryCleanerRights;
+use App\Domain\DryCleaning\Support\DryCleanerShops;
 use App\Domain\Salon\Support\SalonRights;
+use App\Domain\Tenancy\CurrentCompany;
 use App\Domain\TillData\Models\TillRole;
 use App\Domain\TillData\Models\TillRolePermission;
 use Illuminate\Support\Str;
@@ -59,6 +62,18 @@ final class TillPermissionCatalogue
         'pharmacy' => 'Pharmacy', 'workshop' => 'Bike workshop', 'salon' => 'Salon', 'drycleaner' => 'Dry cleaning',
     ];
 
+    /**
+     * Rights the editor does not show for this business (a business of dry cleaners only). Call inside the company scope.
+     *
+     * @return list<string>
+     */
+    public static function hiddenRights(): array
+    {
+        $company = app(CurrentCompany::class)->get();
+
+        return $company !== null && DryCleanerShops::allDryCleaners($company->id) ? DryCleanerHidden::rightKeys() : [];
+    }
+
     /** @return list<string> every key the editor may grant, sorted */
     public function keys(): array
     {
@@ -88,7 +103,11 @@ final class TillPermissionCatalogue
     {
         $groups = [];
 
-        foreach ($this->keys() as $key) {
+        // D3: rights a dry cleaner has no use for are not offered when every shop is one (PORTAL-ADMIN §2); a role that
+        // holds one keeps it (SaveRolePermissions::keptHidden).
+        $hidden = self::hiddenRights();
+
+        foreach (array_diff($this->keys(), $hidden) as $key) {
             $prefix = Str::before($key, '.');
             $label = self::GROUPS[$prefix] ?? Str::headline($prefix);
             $words = self::KNOWN[$key] ?? self::SHOP_TYPE[$key] ?? SalonRights::WORDS[$key] ?? DryCleanerRights::WORDS[$key] ?? null;

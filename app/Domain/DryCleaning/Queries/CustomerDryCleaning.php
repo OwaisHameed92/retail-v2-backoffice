@@ -4,6 +4,7 @@ namespace App\Domain\DryCleaning\Queries;
 
 use App\Domain\DryCleaning\Data\DryCleaningFilters;
 use App\Domain\DryCleaning\Support\DryCleanerShops;
+use App\Domain\DryCleaning\Support\DryCleaningAccess;
 use App\Domain\DryCleaning\Support\DryCleaningRows as Rows;
 use App\Domain\DryCleaning\Support\TicketSql;
 use App\Domain\Tenancy\CurrentCompany;
@@ -42,6 +43,8 @@ final class CustomerDryCleaning
             ? DryCleanAccountPriceList::query()->whereKey($account->price_list_id)->value('name') : null;
 
         return [
+            'customerId' => (string) $customer->id,
+            'canEdit' => DryCleaningAccess::canEditLists($tenancy) && $customer->anonymised_at === null,
             'preferences' => $prefs === null ? null : [
                 'starch' => Rows::value($prefs, 'starch'), 'finish' => Rows::value($prefs, 'finish'),
                 'crease' => Rows::value($prefs, 'crease'), 'note' => Rows::text($prefs->standing_note),

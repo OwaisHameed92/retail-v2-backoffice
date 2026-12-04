@@ -18,7 +18,11 @@ use App\Http\Controllers\App\CatalogueGroupController;
 use App\Http\Controllers\App\ComplianceController;
 use App\Http\Controllers\App\CustomerController;
 use App\Http\Controllers\App\DashboardController;
+use App\Http\Controllers\App\DryCleaningAccountsController;
 use App\Http\Controllers\App\DryCleaningController;
+use App\Http\Controllers\App\DryCleaningListsController;
+use App\Http\Controllers\App\DryCleaningPriceListController;
+use App\Http\Controllers\App\DryCleaningSettingsController;
 use App\Http\Controllers\App\HandheldUserController;
 use App\Http\Controllers\App\HeadOfficeOrderController;
 use App\Http\Controllers\App\InvitationAcceptController;
@@ -489,6 +493,30 @@ Route::middleware(['auth:web', 'verified', 'company', 'two-factor:web'])->group(
         Route::get('alterations', [DryCleaningController::class, 'alterations'])->name('alterations');
         Route::get('uncollected', [DryCleaningController::class, 'uncollected'])->name('uncollected');
         Route::get('claims', [DryCleaningController::class, 'claims'])->name('claims');
+        // D3: the price list (items and upcharges), hub-owned and sent to the dry cleaner's tills; changes need
+        // drycleaning.manage and are never a one-shop user's (CompanyWideWriteRequest).
+        Route::get('price-list', [DryCleaningPriceListController::class, 'index'])->name('price-list');
+        Route::get('accounts', [DryCleaningAccountsController::class, 'index'])->name('accounts');
+        Route::middleware(['company.can:drycleaning.manage', 'throttle:60,1'])->group(function () {
+            Route::post('accounts', [DryCleaningAccountsController::class, 'storeAccount'])->name('accounts.store');
+            Route::put('accounts/{account}', [DryCleaningAccountsController::class, 'updateAccount'])->name('accounts.update')->whereAlphaNumeric('account');
+            Route::post('account-price-lists', [DryCleaningAccountsController::class, 'storePriceList'])->name('account-price-lists.store');
+            Route::put('account-price-lists/{list}', [DryCleaningAccountsController::class, 'updatePriceList'])->name('account-price-lists.update')->whereAlphaNumeric('list');
+            Route::put('compensation', [DryCleaningListsController::class, 'compensation'])->name('compensation.update');
+            Route::put('customers/{customer}/preferences', [DryCleaningListsController::class, 'preferences'])->name('preferences.update')->whereUlid('customer');
+        });
+        Route::get('settings', [DryCleaningSettingsController::class, 'show'])->name('settings');
+        Route::put('settings/{shop}', [DryCleaningSettingsController::class, 'update'])->name('settings.update')->whereUlid('shop')
+            ->middleware(['company.can:drycleaning.manage', 'throttle:30,1']);
+        Route::middleware(['company.can:drycleaning.manage', 'throttle:60,1'])->group(function () {
+            Route::post('price-list/items', [DryCleaningPriceListController::class, 'storeItem'])->name('items.store');
+            Route::put('price-list/items/{product}', [DryCleaningPriceListController::class, 'updateItem'])->name('items.update')->whereAlphaNumeric('product');
+            Route::post('price-list/items/{product}/archive', [DryCleaningPriceListController::class, 'archiveItem'])->name('items.archive')->whereAlphaNumeric('product');
+            Route::post('price-list/items/{product}/restore', [DryCleaningPriceListController::class, 'restoreItem'])->name('items.restore')->whereAlphaNumeric('product');
+            Route::post('price-list/upcharges', [DryCleaningPriceListController::class, 'storeUpcharge'])->name('upcharges.store');
+            Route::put('price-list/upcharges/{upcharge}', [DryCleaningPriceListController::class, 'updateUpcharge'])->name('upcharges.update')->whereAlphaNumeric('upcharge');
+            Route::post('price-list/starter', [DryCleaningPriceListController::class, 'starter'])->name('starter')->middleware('throttle:6,1');
+        });
     });
 
     // Salon W3b (docs/salon.md): stylists' calendar feeds and online booking requests (read only). Owner and manager;

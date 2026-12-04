@@ -244,9 +244,12 @@ export interface ClaimsProps {
     group: 'open' | 'offered' | 'closed' | 'all';
     bands: { id: string; from: number; to: number; percent: string; note: string | null; isExample: boolean }[];
     filters: DryCleaningFilters;
+    canEditLists: boolean;
 }
 
 export interface CustomerDryCleaning {
+    customerId: string;
+    canEdit: boolean;
     preferences: { starch: string | null; finish: string | null; crease: string | null; note: string | null } | null;
     account: {
         kind: string | null;
@@ -261,4 +264,123 @@ export interface CustomerDryCleaning {
     openTickets: number;
     tickets: TicketRow[];
     ticketCount: number;
+}
+
+/** D3: the price list (App\Domain\DryCleaning\Queries\PriceList). */
+export interface PriceListItem {
+    productId: string;
+    name: string;
+    service: string | null;
+    piecesPerItem: number;
+    price: string;
+    expressPrice: string | null;
+    turnaroundDays: number;
+    expressTurnaroundDays: number | null;
+    pricedBy: string | null;
+    needsHeatSeal: boolean;
+    needsPhoto: boolean;
+    vatRateId: string | null;
+    isActive: boolean;
+}
+
+export interface Upcharge {
+    id: string;
+    name: string;
+    kind: string | null;
+    amount: string;
+    services: string[];
+    isExpress: boolean;
+    isActive: boolean;
+    sortOrder: number;
+}
+
+export interface PriceListProps {
+    items: Paginated<PriceListItem>;
+    upcharges: Upcharge[];
+    vatRates: { value: string; label: string; isDefault: boolean }[];
+    service: string | null;
+    unpriced: boolean;
+    archived: boolean;
+    counts: { items: number; unpriced: number };
+    canEdit: boolean;
+}
+
+/** D3: one dry cleaner shop's settings (App\Domain\DryCleaning\Queries\SettingsPage). */
+export interface DryCleanerSetting {
+    key: string;
+    title: string;
+    description: string;
+    type: 'bool' | 'number' | 'money' | 'time' | 'text' | string;
+    default: string;
+    min: number | null;
+    max: number | null;
+    value: string;
+    isSet: boolean;
+}
+
+export interface SettingsProps {
+    shop: string | null;
+    shopName: string | null;
+    groups: { title: string; settings: DryCleanerSetting[] }[];
+    switchedOn: boolean;
+    packVersion: string;
+    days: string[];
+    filters: DryCleaningFilters;
+    canEdit: boolean;
+}
+
+/** D3: business accounts (App\Domain\DryCleaning\Queries\AccountsPage). */
+export interface DryCleanAccountRow {
+    id: string;
+    customerId: string;
+    customerName: string;
+    creditLimit: string | null;
+    kind: string | null;
+    priceListId: string | null;
+    priceList: string | null;
+    invoiceDayOfMonth: number;
+    paymentTermsDays: number;
+    agentCommissionPercent: string;
+    poRequired: boolean;
+    contactName: string | null;
+    invoiceEmail: string | null;
+    isActive: boolean;
+}
+
+export interface AccountPriceListRow {
+    id: string;
+    name: string;
+    notes: string | null;
+    isActive: boolean;
+    accounts: number;
+    prices: { productId: string; price: string; expressPrice: string | null }[];
+}
+
+export interface AccountInvoiceRow {
+    id: string;
+    number: string;
+    customerName: string | null;
+    shop: string | null;
+    periodFrom: string | null;
+    periodTo: string | null;
+    issuedAt: string | null;
+    dueAt: string | null;
+    net: string;
+    vat: string;
+    gross: string;
+    agentCommission: string | null;
+    status: string | null;
+    sentAt: string | null;
+    paid: string;
+}
+
+export interface AccountsProps {
+    accounts: DryCleanAccountRow[];
+    priceLists: AccountPriceListRow[];
+    items: { productId: string; name: string; price: string; isActive: boolean }[];
+    invoices: Paginated<AccountInvoiceRow>;
+    invoiceStatus: string | null;
+    candidates: { id: string; name: string; phone: string | null }[];
+    filters: DryCleaningFilters;
+    canEdit: boolean;
 }

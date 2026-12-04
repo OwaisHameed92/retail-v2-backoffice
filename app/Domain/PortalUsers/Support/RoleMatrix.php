@@ -53,6 +53,7 @@ final class RoleMatrix
         'ai.use' => ['Business', 'Ask the AI assistant about the business'],
         'salon.manage' => ['Selling', 'Salon: stylists\' calendar feeds and online booking requests'],
         'drycleaning.view' => ['Selling', 'Dry cleaning: tickets, production, alterations, uncollected goods and claims'],
+        'drycleaning.manage' => ['Selling', 'Dry cleaning: change the price list, upcharges, settings, accounts and compensation table'],
     ];
 
     /** One line per role for pickers and the matrix header. */
@@ -101,7 +102,7 @@ final class RoleMatrix
             }
 
             // Dry Cleaner D2: the dry cleaning row only for a business with a dry cleaner shop (and on the admin matrix).
-            if ($key === Ability::DryCleaningView->value && $company !== null && ! DryCleanerShops::anyDryCleaner($company->id)) {
+            if (in_array($key, [Ability::DryCleaningView->value, Ability::DryCleaningManage->value], true) && $company !== null && ! DryCleanerShops::anyDryCleaner($company->id)) {
                 continue;
             }
 

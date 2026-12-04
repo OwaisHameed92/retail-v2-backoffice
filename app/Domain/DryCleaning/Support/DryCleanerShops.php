@@ -50,6 +50,17 @@ final class DryCleanerShops
         return self::switchedOn($companyId)->orderBy('scope_id')->pluck('scope_id')->map(fn ($id) => (string) $id)->unique()->values()->all();
     }
 
+    /**
+     * Every live shop of the business is a dry cleaner (and it has at least one): the company-wide screens then hide
+     * what a dry cleaner has no use for (DryCleanerHidden). A business with a grocery as well keeps them.
+     */
+    public static function allDryCleaners(string $companyId): bool
+    {
+        $shops = DB::table('branches')->where('company_id', $companyId)->whereNull('deleted_at')->pluck('id')->map(fn ($id) => (string) $id)->all();
+
+        return $shops !== [] && array_diff($shops, self::branchIds($companyId)) === [];
+    }
+
     /** A DryClean* table (the 28 of the pack). */
     public static function isDryCleanEntity(string $entity): bool
     {

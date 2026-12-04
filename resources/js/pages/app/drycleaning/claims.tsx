@@ -1,3 +1,4 @@
+import { CompensationTable } from '@/components/app/drycleaning/compensation-table';
 import {
     CLAIM_KIND,
     CLAIM_REMEDY,
@@ -14,14 +15,11 @@ import { type ClaimsProps } from '@/components/app/drycleaning/types';
 import { DataTable, useTableQuery } from '@/components/shared/data-table';
 import { EmptyState } from '@/components/shared/empty-state';
 import { PageTabs } from '@/components/shared/page-tabs';
-import { SectionCard } from '@/components/shared/section-card';
-import { StatusPill } from '@/components/shared/status-badge';
 import { money, number } from '@/components/shared/trading/format';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { type ColumnDef } from '@tanstack/react-table';
 import { ShieldAlert } from 'lucide-react';
 
-const ONLY = ['claims', 'counts', 'group', 'bands', 'filters'];
+const ONLY = ['claims', 'counts', 'group', 'bands', 'filters', 'canEditLists'];
 
 type Row = ClaimsProps['claims']['data'][number];
 
@@ -94,7 +92,7 @@ const columns: ColumnDef<Row>[] = [
 ];
 
 /** D2, PORTAL-ADMIN §3.8: damage, loss and not-done claims, and the compensation table, read only. */
-export default function DryCleaningClaims({ claims, counts, group, bands, filters }: ClaimsProps) {
+export default function DryCleaningClaims({ claims, counts, group, bands, filters, canEditLists }: ClaimsProps) {
     const { update, loading } = useTableQuery({ only: ONLY });
     const tab = (value: ClaimsProps['group']) => ({
         value,
@@ -129,41 +127,7 @@ export default function DryCleaningClaims({ claims, counts, group, bands, filter
                 />
             </div>
 
-            <SectionCard
-                title="Compensation table"
-                description="What share of the declared value is paid for an item of each age. The shop sets it on its till; editing it here comes later."
-                flush
-            >
-                {bands.length === 0 ? (
-                    <EmptyState
-                        size="sm"
-                        title="No compensation table yet"
-                        body="The till ships it empty; the shop fills it in before its first claim."
-                    />
-                ) : (
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Item age</TableHead>
-                                <TableHead className="text-right">Paid</TableHead>
-                                <TableHead>Note</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {bands.map((b) => (
-                                <TableRow key={b.id}>
-                                    <TableCell className="tabular-nums">
-                                        {number(b.from)}–{number(b.to)} months{' '}
-                                        {b.isExample && <StatusPill tone="warning">Example, not confirmed</StatusPill>}
-                                    </TableCell>
-                                    <TableCell className="text-right tabular-nums">{b.percent}%</TableCell>
-                                    <TableCell className="text-muted-foreground">{b.note ?? '—'}</TableCell>
-                                </TableRow>
-                            ))}
-                        </TableBody>
-                    </Table>
-                )}
-            </SectionCard>
+            <CompensationTable bands={bands} canEdit={canEditLists} />
         </DryCleaningPageLayout>
     );
 }

@@ -6,6 +6,7 @@ use App\Domain\Admin\Models\Admin;
 use App\Domain\Billing\Support\BillingAccounts;
 use App\Domain\Billing\Support\MandateDeadline;
 use App\Domain\Billing\Support\OverdueNotice;
+use App\Domain\DryCleaning\Support\DryCleanerShops;
 use App\Domain\OnlineStore\Queries\NewOnlineOrderCount;
 use App\Domain\OnlineStore\Support\OnlineStoreSwitch;
 use App\Domain\Pharmacy\Support\ServiceModules;
@@ -93,6 +94,8 @@ class HandleInertiaRequests extends Middleware
                 fn (Ability $ability) => $ability->value,
                 $this->currentCompany($request)?->membership?->role->abilities() ?? [],
             ), fn (string $ability) => ! in_array($ability, [Ability::StoreManage->value, Ability::OrdersOnline->value], true) || OnlineStoreSwitch::enabled()))),
+            // D3 (PORTAL-ADMIN §2): a business of dry cleaners only does not see the retail-only product options.
+            'shopType' => fn () => ['dryCleanerOnly' => ($company = $this->currentCompany($request)) !== null && DryCleanerShops::allDryCleaners($company->id)],
             // Online store OS-4: the sidebar count of new online orders (null when the item is hidden).
             'onlineOrdersNew' => fn () => app(NewOnlineOrderCount::class)->get(),
             // Module 1.2: branch switcher, "login as customer" banner and flash toasts.
