@@ -1,0 +1,285 @@
+{
+  "note": "Group (e): uncollected goods. targetId is the DryCleanTicket\u0027s id. The letters keep the law\u0027s order (Torts (Interference with Goods) Act 1977 Sch.1), each step its own request: notice to collect made, then recorded as handed over or posted; notice of intention to sell made, then recorded as sent Signed For or Special Delivery with its tracking number; dispose only from its sale date. A letter\u0027s words come back on its DryCleanNotice row (bodySnapshot); resultId names the letter made. uncollectedDispose needs drycleaner.dispose and a requestedBy; what a sale leaves owed to the customer is paid out at the till, never from a request.",
+  "requests": [
+    {
+      "sent": {
+        "reference": "PR-000501",
+        "action": "uncollectedContact",
+        "targetId": "01KBDCTK000000000000001042",
+        "payloadJson": "{\u0022kind\u0022:\u0022call\u0022,\u0022note\u0022:\u0022No answer, left a voicemail\u0022}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000501",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.uncollected",
+      "appliedMessage": "Ticket 1042: Call logged.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.contact_note",
+          "message": "Say what happened."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000502",
+        "action": "uncollectedNotice",
+        "targetId": "01KBDCTK000000000000001042",
+        "payloadJson": "{\u0022step\u0022:\u0022prepare\u0022,\u0022kind\u0022:\u0022noticeToCollect\u0022}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000502",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.uncollected",
+      "appliedMessage": "Ticket 1042: Notice to collect made. Print it, then record it as handed over or posted.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.notice.not_ready",
+          "message": "The work on this ticket is not finished yet: a notice can only follow finished work."
+        },
+        {
+          "code": "drycleaner.notice.too_early",
+          "message": "The uncollected period printed on the ticket terms has not run yet."
+        },
+        {
+          "code": "drycleaner.notice.nothing_held",
+          "message": "Every piece on this ticket has left the shop."
+        },
+        {
+          "code": "drycleaner.notice.disputed",
+          "message": "The bill or the work is disputed: no letter and no sale until the dispute is cleared."
+        },
+        {
+          "code": "drycleaner.notice.open_claim",
+          "message": "This ticket has an open claim. Settle the claim first."
+        },
+        {
+          "code": "drycleaner.notice.no_address",
+          "message": "There is no postal address for this customer. Add it on the customer\u0027s card first."
+        },
+        {
+          "code": "drycleaner.notice.may_not_own",
+          "message": "This is a hotel or agent ticket: the goods may belong to someone else, so the letters are not sent from here."
+        },
+        {
+          "code": "drycleaner.notice.no_notice_to_collect",
+          "message": "Send the notice to collect first, and record it as handed over or posted."
+        },
+        {
+          "code": "drycleaner.notice.sale_date_too_soon",
+          "message": "The sale date is too soon: at least 3 months and 7 days after posting when money is owed, 5 weeks when nothing is."
+        },
+        {
+          "code": "drycleaner.notice.ticket_closed",
+          "message": "This ticket is collected, cancelled or its goods have gone already."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000503",
+        "action": "uncollectedNotice",
+        "targetId": "01KBDCTK000000000000001042",
+        "payloadJson": "{\u0022step\u0022:\u0022posted\u0022,\u0022noticeId\u0022:\u002201KBDCNT000000000000000001\u0022,\u0022method\u0022:\u0022signedFor\u0022,\u0022trackingNo\u0022:\u0022AB123456789GB\u0022,\u0022postedOn\u0022:\u00222026-12-02\u0022,\u0022tellCustomer\u0022:true}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000503",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.uncollected",
+      "appliedMessage": "Ticket 1042: Notice of intention to sell recorded as given (Signed For AB123456789GB).",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.notice_not_found",
+          "message": "That letter could not be found."
+        },
+        {
+          "code": "drycleaner.notice_given",
+          "message": "This letter is already recorded as given. Make a new one to send it again."
+        },
+        {
+          "code": "drycleaner.notice.wrong_method",
+          "message": "The notice of intention to sell must go by Royal Mail Signed For or Special Delivery, and the notice to collect by hand or by post."
+        },
+        {
+          "code": "drycleaner.notice.no_tracking",
+          "message": "Type the tracking number from the Signed For or Special Delivery receipt."
+        },
+        {
+          "code": "drycleaner.notice.posted_date",
+          "message": "The posted date cannot be in the future or before the letter was made."
+        },
+        {
+          "code": "drycleaner.notice.ticket_closed",
+          "message": "This ticket is collected, cancelled or its goods have gone already."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000504",
+        "action": "uncollectedNotice",
+        "targetId": "01KBDCTK000000000000001042",
+        "payloadJson": "{\u0022step\u0022:\u0022email\u0022,\u0022noticeId\u0022:\u002201KBDCNT000000000000000001\u0022}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000504",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.uncollected",
+      "appliedMessage": "Ticket 1042: A copy of the notice of intention to sell was e-mailed (a copy only: it still has to be handed over or posted).",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.notice_not_found",
+          "message": "That letter could not be found."
+        },
+        {
+          "code": "drycleaner.no_email",
+          "message": "There is no email address for this customer."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000505",
+        "action": "uncollectedDispose",
+        "targetId": "01KBDCTK000000000000001042",
+        "payloadJson": "{\u0022kind\u0022:\u0022sold\u0022,\u0022proceeds\u0022:100.00,\u0022costs\u0022:10.00,\u0022note\u0022:\u0022Sold to a second-hand dealer\u0022}",
+        "basedOnRowVersion": 7,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000505",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.dispose",
+      "appliedMessage": "Ticket 1042: Goods sold. \u00A370.00 is held for the customer: pay it out at the till.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.request.uncollected.person_needed",
+          "message": "Disposing of a customer\u0027s goods is a person\u0027s decision: the request must say who made it."
+        },
+        {
+          "code": "drycleaner.notice.no_intention_posted",
+          "message": "Record the notice of intention to sell as posted first."
+        },
+        {
+          "code": "drycleaner.notice.before_sale_date",
+          "message": "The sale date on the notice of intention to sell has not come yet."
+        },
+        {
+          "code": "drycleaner.notice.contact_after_notice",
+          "message": "The customer paid or came in after the notice of intention to sell. Send a fresh notice before the goods can go."
+        },
+        {
+          "code": "drycleaner.notice.disputed",
+          "message": "The bill or the work is disputed: no letter and no sale until the dispute is cleared."
+        },
+        {
+          "code": "drycleaner.notice.open_claim",
+          "message": "This ticket has an open claim. Settle the claim first."
+        },
+        {
+          "code": "drycleaner.proceeds_only_sold",
+          "message": "Only a sale raises money: give \u00A30.00 for goods donated, destroyed or handed back."
+        },
+        {
+          "code": "drycleaner.notice.ticket_closed",
+          "message": "This ticket is collected, cancelled or its goods have gone already."
+        }
+      ]
+    }
+  ],
+  "anyActionMayAnswer": [
+    {
+      "code": "drycleaner.request.not_found",
+      "message": "What the request is about is not in this shop."
+    },
+    {
+      "code": "drycleaner.request.stale",
+      "message": "It was changed in the shop after you looked at it. Look again and send a new request."
+    },
+    {
+      "code": "drycleaner.request.bad_payload",
+      "message": "The request\u0027s details could not be read."
+    },
+    {
+      "code": "drycleaner.request.not_allowed",
+      "message": "The user named on the request may not do this in the shop."
+    },
+    {
+      "code": "drycleaner.ticket_not_found",
+      "message": "That ticket could not be found."
+    }
+  ]
+}

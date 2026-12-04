@@ -1,0 +1,249 @@
+{
+  "note": "Group (f): alterations and the plant send-out. For an alteration, targetId is the DryCleanAlteration\u0027s id; for sendOutReceive the DryCleanSendOut\u0027s id; sendOutCreate has no targetId and answers the new send-out\u0027s id as resultId. Times are UTC. Send basedOnRowVersion = the row\u0027s rowVersion you showed the user to have the till refuse it when the shop changed it since.",
+  "requests": [
+    {
+      "sent": {
+        "reference": "PR-000601",
+        "action": "alterationStatus",
+        "targetId": "01KBDCAL000000000000000001",
+        "payloadJson": "{\u0022step\u0022:\u0022backFromTailor\u0022,\u0022note\u0022:\u0022\u0022,\u0022nextFittingAt\u0022:null}",
+        "basedOnRowVersion": 4,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000601",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.counter",
+      "appliedMessage": "Alteration Hem: Shorten 1\u00BD in on ticket 1042: ready for fitting.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.request.alterations.step_not_allowed",
+          "message": "That step does not fit the alteration where it is now."
+        },
+        {
+          "code": "drycleaner.request.alterations.ticket_closed",
+          "message": "The alteration\u0027s ticket is closed."
+        },
+        {
+          "code": "drycleaner.alteration_not_allowed",
+          "message": "You do not have the right to do this to an alteration."
+        },
+        {
+          "code": "drycleaner.request.alterations.other_action",
+          "message": "Use alterationTailor to send it to a tailor and alterationFitting to book a fitting."
+        },
+        {
+          "code": "drycleaner.realter_note",
+          "message": "Say what needs altering again."
+        },
+        {
+          "code": "drycleaner.fitting_past",
+          "message": "Choose a fitting time that is still to come."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000602",
+        "action": "alterationTailor",
+        "targetId": "01KBDCAL000000000000000001",
+        "payloadJson": "{\u0022tailorId\u0022:\u002201KBDCTL000000000000000001\u0022,\u0022note\u0022:\u0022Needed by Friday\u0022,\u0022printJobSheet\u0022:false}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000602",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.production",
+      "appliedMessage": "Alteration Hem: Shorten 1\u00BD in on ticket 1042: with the tailor.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.tailor_not_found",
+          "message": "That tailor could not be found. Choose one from the list."
+        },
+        {
+          "code": "drycleaner.request.alterations.step_not_allowed",
+          "message": "That step does not fit the alteration where it is now."
+        },
+        {
+          "code": "drycleaner.request.alterations.ticket_closed",
+          "message": "The alteration\u0027s ticket is closed."
+        },
+        {
+          "code": "drycleaner.alteration_not_allowed",
+          "message": "You do not have the right to do this to an alteration."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000603",
+        "action": "alterationFitting",
+        "targetId": "01KBDCAL000000000000000001",
+        "payloadJson": "{\u0022fittingAt\u0022:\u00222026-12-08T11:00:00Z\u0022,\u0022outcome\u0022:null,\u0022note\u0022:\u0022\u0022}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000603",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.counter",
+      "appliedMessage": "Alteration Hem: Shorten 1\u00BD in on ticket 1042: with the tailor. Fitting Tue 8 Dec 11:00.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.fitting_past",
+          "message": "Choose a fitting time that is still to come."
+        },
+        {
+          "code": "drycleaner.realter_note",
+          "message": "Say what needs altering again."
+        },
+        {
+          "code": "drycleaner.request.alterations.step_not_allowed",
+          "message": "That step does not fit the alteration where it is now."
+        },
+        {
+          "code": "drycleaner.request.alterations.ticket_closed",
+          "message": "The alteration\u0027s ticket is closed."
+        },
+        {
+          "code": "drycleaner.alteration_not_allowed",
+          "message": "You do not have the right to do this to an alteration."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000651",
+        "action": "sendOutCreate",
+        "targetId": "",
+        "payloadJson": "{\u0022plantId\u0022:\u002201KBDCPL000000000000000001\u0022,\u0022pieceIds\u0022:[\u002201KBDCPC000000000000000601\u0022,\u002201KBDCPC000000000000000602\u0022],\u0022codes\u0022:[],\u0022note\u0022:\u0022Van at 2\u0022}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000651",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.production",
+      "appliedMessage": "Send-out SO-00007 to Leeds plant: 2 piece(s).",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.plant_not_found",
+          "message": "Pick a plant from the list."
+        },
+        {
+          "code": "drycleaner.send_out_nothing",
+          "message": "None of those pieces can go to the plant."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000652",
+        "action": "sendOutReceive",
+        "targetId": "01KBDCSO000000000000000001",
+        "payloadJson": "{\u0022pieceIds\u0022:[\u002201KBDCPC000000000000000601\u0022],\u0022codes\u0022:[],\u0022close\u0022:true}",
+        "basedOnRowVersion": 2,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000652",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.production",
+      "appliedMessage": "Send-out SO-00007: 1 piece(s) back. Closed with 1 piece(s) still missing.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.send_out_not_found",
+          "message": "That send-out could not be found."
+        },
+        {
+          "code": "drycleaner.request.send_out.nothing_received",
+          "message": "None of those pieces is out on this send-out."
+        },
+        {
+          "code": "drycleaner.request.send_out.closed",
+          "message": "That send-out is closed already."
+        }
+      ]
+    }
+  ],
+  "anyActionMayAnswer": [
+    {
+      "code": "drycleaner.request.not_found",
+      "message": "What the request is about is not in this shop."
+    },
+    {
+      "code": "drycleaner.request.stale",
+      "message": "It was changed in the shop after you looked at it. Look again and send a new request."
+    },
+    {
+      "code": "drycleaner.request.bad_payload",
+      "message": "The request\u0027s details could not be read."
+    }
+  ]
+}

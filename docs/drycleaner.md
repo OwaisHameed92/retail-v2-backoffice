@@ -182,6 +182,32 @@ shop picked in the top bar when it is a dry cleaner, else every dry cleaner shop
 "Not a dry cleaner shop" and no figures. The till filter is hidden and ignored (the rows are the shop's); none compares
 or groups by period. The till's cashier filter of Tickets by staff is the table itself (a row a staff member).
 
+## D5a: requests to a shop's till
+
+Pack `docs/contracts/drycleaner-2026-12-03/` (`drycleaner/REQUESTS.md`; till side built on the till's `main`, **not
+released**: a request stays "Waiting for the shop" until that shop's till has it). Owner, 2 December 2026: everything
+both ways. The portal still never writes a till's own row (tickets, pieces, claims, invoices, uncollected goods,
+alterations, plants, tailors): it writes a **request**, and the shop's main till does it with its own rules and answers.
+
+| Part | What |
+|---|---|
+| Table | `dry_clean_portal_requests` (generated, release `drycleaner-2026-12-03`, migration `2026_12_22_100000_…`; hand-written `2026_12_22_100002_…` adds `(company_id, hub_version)`). Hub-owned, one shop's |
+| Who writes what | `DryCleanRequestFields`: the portal writes the request (reference, action, targetId, payloadJson, basedOnRowVersion, requestedBy, requestedAt) and `pending` / `cancelled`; only the till writes `applied` / `refused` and resultCode, resultMessage, resultId, appliedAt. `DryCleanPortalRequestRules` (on the model) refuses any other portal save: the till's members, a change to a sent request (cancel it and send a new one), a change once answered or cancelled, a move to another shop, a delete |
+| Push | The till's answer always wins (`EntityWriter`, as for a salon booking answer), even over a cancel sent after the till read the request: the work was done and its rows came up in the same push. Anything else from a till follows the hub rules (a conflict is recorded) |
+| Pull | Only to the shop it names (`DryCleanerPull::requestsFor`; dry cleaner shops only, as every `DryClean*` row). Once answered it is that shop's content and never goes back |
+| Send | `SendDryCleanRequest`: dry cleaner shops only; `reference` the business's next `PR-000001` (company row locked); payload as a JSON string ≤ 4,000; `requestedBy` the portal user's name (≤ 120, "Head office" when blank); `requestedByUserId` always null; `basedOnRowVersion` the row version the user saw. Audited `drycleaning.request_sent`. A person's action only, never a timer or job. The forms that send come with D5b–D5e |
+| Cancel | `CancelDryCleanRequest`: only while `pending`; the same row, `cancelled`, next row version. Audited `drycleaning.request_cancelled` |
+| Rights | `DryCleanRequestRights`: `drycleaning.manage` (owner, manager); a one-shop manager only for their shop; `uncollectedDispose` only the owner. `requestedByUserId` stays null, so the till does not check its own roles; the portal's check is the only one before the till's rules |
+| Screen | Dry cleaning › **Requests** (`/app/dry-cleaning/requests`, `drycleaning.view`): All · Waiting · Answered · Cancelled, newest first; reference, when and who, the action and its ticket, the shop's answer exactly as sent (`resultMessage`, code and time), status; Cancel on a waiting one (`POST …/requests/{id}/cancel`, `drycleaning.manage`) |
+| Till's audit | Words for `DryCleanPortalRequestApplied`, `DryCleanPortalRequestRefused`, `DryCleanNoteChanged`, `DryCleanRackSlotChanged` (`drycleaner-words.ts`) |
+
+Tests: `tests/Feature/DryCleaning/DryCleanerRequestsTest.php` (pull to one shop, the answer wins, cancel, model rules,
+the page and who may cancel); the push, generator and label tests count the new table and lists.
+
+Next, each only on the owner's go-ahead: D5b group (a) tickets, D5c groups (b) and (f) plants / tailors and
+alterations / send-out, D5d groups (c) and (d) invoices and claims, D5e group (e) uncollected goods (letters printed from
+`bodySnapshot`, disposal owner-only).
+
 ## What comes next (EPOS answers of 2026-12-02)
 
 | # | Module | Notes |
@@ -189,4 +215,4 @@ or groups by period. The till's cashier filter of Tickets by staff is the table 
 | D2 | Read-only screens | Done (above): Tickets, Production, Alterations, Uncollected, Claims, the customer card's Dry cleaning tab |
 | D3 | Editable master data | Done (above) |
 | D4 | Reports | Done (above, "D4") |
-| D5 | Ticket requests | **Changed by EPOS 2026-12-02:** tickets, claims, invoices, uncollected, alterations, plant send-out and plants / tailors become changeable from the portal through a new request row (like SalonOnlineBooking): the portal writes a request, the till applies it by its own rules and answers applied / refused with a reason; the portal never changes a ticket's rows itself. Counter-only: taking garments in and tags, handing back and taking the money, rack audit, intake photos. Spec, schema and samples come in a new pack; nothing is built until it arrives |
+| D5 | Requests | Pack 2026-12-03 arrived. D5a (the request row, sync, the Requests list and cancel) done (above, "D5a"); D5b–D5e add each screen's request forms. Counter-only, never a request: taking garments in and tags, handing back and taking the money, rack audit, intake photos |

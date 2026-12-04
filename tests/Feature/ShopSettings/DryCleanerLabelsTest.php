@@ -63,17 +63,25 @@ it('has words for every dry cleaning audit action', function () {
     preg_match_all('/`(DryClean[A-Za-z]+)`/', $m[1], $names);
     $entities = array_map(fn (string $f) => basename($f, '.schema.json'), glob(base_path(TillFixtures::DRYCLEANER.'/schemas/entities/*.schema.json')) ?: []);
     $actions = array_values(array_unique(array_diff($names[1], $entities)));
+
+    // D5a: the request pack names four more in UPCOMING-CHANGES.md (the README's list is not updated for them).
+    $upcoming = (string) file_get_contents(base_path(TillFixtures::DRYCLEANER.'/UPCOMING-CHANGES.md'));
+    $added = ['DryCleanPortalRequestApplied', 'DryCleanPortalRequestRefused', 'DryCleanNoteChanged', 'DryCleanRackSlotChanged'];
+    foreach ($added as $action) {
+        expect($upcoming)->toContain("`{$action}`");
+    }
+    $actions = [...$actions, ...$added];
     $words = (string) file_get_contents(resource_path('js/components/app/sales/drycleaner-words.ts'));
     preg_match_all("/^\s+'?([A-Za-z.]+)'?: '/m", $words, $labelled);
 
-    expect($actions)->toHaveCount(38)
+    expect($actions)->toHaveCount(42)
         ->and($labelled[1])->toEqualCanonicalizing($actions)
         ->and((string) file_get_contents(resource_path('js/components/app/sales/format.tsx')))->toContain('...DRYCLEANER_AUDIT_ACTIONS');
 });
 
 it('generates every dry cleaning list exactly as the pack names it', function () {
     $lists = Rows::sample('enums.json');
-    expect($lists)->toHaveCount(25);
+    expect($lists)->toHaveCount(27);   // D5a: DryCleanPortalAction, DryCleanPortalRequestStatus
 
     foreach ($lists as $name => $values) {
         $class = "App\\Domain\\TillData\\Enums\\{$name}";

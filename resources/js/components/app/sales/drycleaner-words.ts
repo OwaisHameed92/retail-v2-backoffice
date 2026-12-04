@@ -1,6 +1,7 @@
 /**
  * Dry cleaning till audit actions in plain words (dry cleaner pack 2026-12-02, README §5, PORTAL-ADMIN §3.12; D1).
- * Only dry cleaner shops send them. A test keeps this list equal to the pack's actions (DryCleanerLabelsTest).
+ * Only dry cleaner shops send them. A test keeps this list equal to the pack's actions (DryCleanerLabelsTest), with the
+ * four the request pack (2026-12-03, UPCOMING-CHANGES.md) adds.
  */
 export const DRYCLEANER_AUDIT_ACTIONS: Record<string, string> = {
     // Shop type and settings
@@ -48,4 +49,9 @@ export const DRYCLEANER_AUDIT_ACTIONS: Record<string, string> = {
     DryCleanAlterationPriceSet: 'Alteration price changed',
     DryCleanAlterationReAlter: 'Alteration sent back for re-alteration',
     DryCleanTailorArchived: 'Tailor archived',
+    // Requests from the portal (pack 2026-12-03, REQUESTS.md; D5a)
+    DryCleanPortalRequestApplied: 'Portal request done',
+    DryCleanPortalRequestRefused: 'Portal request refused',
+    DryCleanNoteChanged: 'Ticket or garment note changed',
+    DryCleanRackSlotChanged: 'Rail slot changed',
 };

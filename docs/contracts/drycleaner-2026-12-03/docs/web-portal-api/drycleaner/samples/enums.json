@@ -1,0 +1,211 @@
+{
+  "DryCleanAccountInvoiceStatus": [
+    "draft",
+    "issued",
+    "paid",
+    "void"
+  ],
+  "DryCleanAccountKind": [
+    "hotel",
+    "corporate",
+    "agent",
+    "other"
+  ],
+  "DryCleanAlterationKind": [
+    "hem",
+    "takeIn",
+    "letOut",
+    "sleeves",
+    "taper",
+    "zip",
+    "buttons",
+    "patch",
+    "lining",
+    "darn",
+    "other"
+  ],
+  "DryCleanAlterationStatus": [
+    "pinned",
+    "withTailor",
+    "readyForFitting",
+    "fitted",
+    "reAlter",
+    "done"
+  ],
+  "DryCleanClaimEventKind": [
+    "opened",
+    "note",
+    "offered",
+    "accepted",
+    "rejected",
+    "reclean",
+    "refund",
+    "compensation",
+    "closed",
+    "reopened"
+  ],
+  "DryCleanClaimKind": [
+    "damage",
+    "loss",
+    "notDone",
+    "wrongItem",
+    "other"
+  ],
+  "DryCleanClaimRemedy": [
+    "reclean",
+    "priceReduction",
+    "refund",
+    "compensation",
+    "rejected"
+  ],
+  "DryCleanClaimStatus": [
+    "open",
+    "offered",
+    "accepted",
+    "rejected",
+    "closed"
+  ],
+  "DryCleanCrease": [
+    "noPreference",
+    "crease",
+    "noCrease"
+  ],
+  "DryCleanDisposalKind": [
+    "sold",
+    "donated",
+    "destroyed",
+    "returnedLate"
+  ],
+  "DryCleanFinish": [
+    "hanger",
+    "folded"
+  ],
+  "DryCleanFittingOutcome": [
+    "ok",
+    "reAlter",
+    "noShow"
+  ],
+  "DryCleanMeasureUnit": [
+    "in",
+    "cm"
+  ],
+  "DryCleanMessageChannel": [
+    "sms",
+    "whatsApp",
+    "email"
+  ],
+  "DryCleanMessageStatus": [
+    "pending",
+    "sent",
+    "failed",
+    "cancelled"
+  ],
+  "DryCleanNoticeKind": [
+    "noticeToCollect",
+    "noticeOfIntentionToSell",
+    "reminder"
+  ],
+  "DryCleanNoticeMethod": [
+    "hand",
+    "post",
+    "recorded",
+    "signedFor",
+    "specialDelivery",
+    "email",
+    "sms"
+  ],
+  "DryCleanPhotoKind": [
+    "intake",
+    "claim",
+    "fitting"
+  ],
+  "DryCleanPortalAction": [
+    "ticketCollectionDate",
+    "ticketNote",
+    "pieceNote",
+    "ticketReady",
+    "pieceStage",
+    "ticketRackSlot",
+    "ticketResendReady",
+    "ticketDispute",
+    "plantSave",
+    "plantArchive",
+    "tailorSave",
+    "tailorArchive",
+    "invoiceMake",
+    "invoiceIssue",
+    "invoiceEmail",
+    "invoiceVoid",
+    "invoicePaid",
+    "claimOpen",
+    "claimStep",
+    "claimOffer",
+    "claimClose",
+    "uncollectedContact",
+    "uncollectedNotice",
+    "uncollectedDispose",
+    "alterationStatus",
+    "alterationTailor",
+    "alterationFitting",
+    "sendOutCreate",
+    "sendOutReceive"
+  ],
+  "DryCleanPortalRequestStatus": [
+    "pending",
+    "applied",
+    "refused",
+    "cancelled"
+  ],
+  "DryCleanPricedBy": [
+    "piece",
+    "kg",
+    "measure"
+  ],
+  "DryCleanService": [
+    "dryClean",
+    "laundry",
+    "pressOnly",
+    "wetClean",
+    "household",
+    "bridal",
+    "alteration",
+    "repair",
+    "shoeRepair",
+    "other"
+  ],
+  "DryCleanStage": [
+    "received",
+    "atPlant",
+    "backFromPlant",
+    "cleaning",
+    "qualityCheck",
+    "ready",
+    "collected"
+  ],
+  "DryCleanStarch": [
+    "none",
+    "light",
+    "medium",
+    "heavy"
+  ],
+  "DryCleanTicketStatus": [
+    "inProgress",
+    "ready",
+    "collected",
+    "cancelled",
+    "disposed"
+  ],
+  "DryCleanTraceKind": [
+    "call",
+    "text",
+    "email",
+    "letter",
+    "visit",
+    "other"
+  ],
+  "DryCleanUpchargeKind": [
+    "perPiece",
+    "perTicket",
+    "percent"
+  ]
+}

@@ -36,9 +36,9 @@ beforeEach(function () {
     };
 });
 
-it('stores a row of every one of the 28 DryClean* tables, schema-valid, with the till\'s ids as sent', function () {
+it('stores a row of every one of the 29 DryClean* tables, schema-valid, with the till\'s ids as sent', function () {
     $entities = Rows::entities();
-    expect($entities)->toHaveCount(28);
+    expect($entities)->toHaveCount(29);   // the pack's 28, and DryCleanPortalRequest (D5a)
 
     $changes = array_map(fn (string $entity, int $i) => Rows::envelope($entity, Rows::id($entity), $i + 1), $entities, array_keys($entities));
     ($this->push)($changes);
@@ -58,7 +58,8 @@ it('stores a row of every one of the 28 DryClean* tables, schema-valid, with the
     $hub = array_values(array_filter($entities, fn (string $e) => EntityRegistry::get($e)->ownership === 'hub'));
     sort($hub);
     expect(DB::table('till_unknown_rows')->count())->toBe(0)
-        ->and($hub)->toBe(['DryCleanAccount', 'DryCleanAccountPrice', 'DryCleanAccountPriceList', 'DryCleanCompensationBand', 'DryCleanCustomerPrefs', 'DryCleanItemDetail', 'DryCleanUpcharge'])
+        ->and($hub)->toBe(['DryCleanAccount', 'DryCleanAccountPrice', 'DryCleanAccountPriceList', 'DryCleanCompensationBand', 'DryCleanCustomerPrefs', 'DryCleanItemDetail', 'DryCleanPortalRequest', 'DryCleanUpcharge'])
+        ->and(EntityRegistry::get('DryCleanPortalRequest')->scope)->toBe('branch')
         ->and(EntityRegistry::get('DryCleanUpcharge')->scope)->toBe('company')
         ->and(EntityRegistry::get('DryCleanTicket')->scope)->toBe('branch')
         ->and(EntityRegistry::get('DryCleanTicket')->ownership)->toBe('branch');
@@ -66,7 +67,7 @@ it('stores a row of every one of the 28 DryClean* tables, schema-valid, with the
 
 it('stores the pack\'s sample row of every table', function () {
     $files = glob(base_path(TillFixtures::DRYCLEANER.'/drycleaner/samples/entities/*.json')) ?: [];
-    expect($files)->toHaveCount(28);
+    expect($files)->toHaveCount(29);
 
     $changes = array_map(fn (string $file, int $i) => TillFixtures::envelope(basename($file, '.json'), Rows::sample('entities/'.basename($file)), $i + 1), $files, array_keys($files));
     ($this->push)($changes);

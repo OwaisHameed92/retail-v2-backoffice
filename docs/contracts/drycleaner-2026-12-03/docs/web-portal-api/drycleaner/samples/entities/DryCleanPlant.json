@@ -1,0 +1,15 @@
+{
+  "name": "Central plant",
+  "address": "Unit 4, Sample Trading Estate, Leeds LS9 9ZZ",
+  "phone": "0113 496 0000",
+  "isActive": true,
+  "branchId": "01K5T0Q8C4000000000000B001",
+  "id": "01KBDCPN000000000000000001",
+  "companyId": "01K5T0Q8C4000000000000C001",
+  "createdAt": "2026-09-01T08:00:00Z",
+  "updatedAt": "2026-09-01T08:00:00Z",
+  "rowVersion": 1,
+  "deletedAt": null,
+  "isDeleted": false,
+  "domainEvents": []
+}

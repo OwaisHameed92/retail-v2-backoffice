@@ -17,6 +17,8 @@
 |
 */
 
+use App\Domain\DryCleaning\Concerns\DryCleanPortalRequestRules;
+
 return [
     'entities' => [
         // Hub-owned (the portal may write them; pulled like Product, to dry cleaner shops only: DryCleaning\Support\DryCleanerPull).
@@ -67,6 +69,15 @@ return [
         'DryCleanSendOutLine' => ['parent' => ['DryCleanSendOut', 'sendOutId'], 'scope' => 'branch', 'indexes' => [['piece_id']]],
         'DryCleanRackAudit' => ['indexes' => [['company_id', 'branch_id', 'at']]],
         'DryCleanRackAuditLine' => ['parent' => ['DryCleanRackAudit', 'auditId'], 'scope' => 'branch', 'indexes' => [['ticket_id']]],
+
+        // Hub-owned, one shop's (D5a): the portal's request to that shop's main till; the till answers on it.
+        'DryCleanPortalRequest' => [
+            'traits' => [DryCleanPortalRequestRules::class],
+            'indexes' => [
+                ['company_id', 'branch_id', 'status'], ['company_id', 'branch_id', 'requested_at'],
+                ['company_id', 'reference'], ['company_id', 'target_id'],
+            ],
+        ],
     ],
 
     'enumNames' => [
@@ -98,5 +109,8 @@ return [
         'DryCleanTicket.status' => 'DryCleanTicketStatus',
         'DryCleanTraceEntry.kind' => 'DryCleanTraceKind',
         'DryCleanUpcharge.kind' => 'DryCleanUpchargeKind',
+        // Requests (D5a, pack 2026-12-03).
+        'DryCleanPortalRequest.action' => 'DryCleanPortalAction',
+        'DryCleanPortalRequest.status' => 'DryCleanPortalRequestStatus',
     ],
 ];

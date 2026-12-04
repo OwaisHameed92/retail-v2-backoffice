@@ -247,6 +247,33 @@ export interface ClaimsProps {
     canEditLists: boolean;
 }
 
+export interface PortalRequestRow {
+    id: string;
+    reference: string;
+    shop: string | null;
+    action: string | null;
+    actionLabel: string;
+    group: string;
+    ticketId: string | null;
+    ticketNo: number | null;
+    requestedBy: string | null;
+    requestedAt: string | null;
+    status: string | null;
+    statusLabel: string;
+    resultCode: string | null;
+    resultMessage: string | null;
+    appliedAt: string | null;
+    canCancel: boolean;
+}
+
+export interface RequestsProps {
+    requests: Paginated<PortalRequestRow>;
+    counts: { waiting: number; answered: number; cancelled: number };
+    group: 'waiting' | 'answered' | 'cancelled' | 'all';
+    filters: DryCleaningFilters;
+    canEditLists: boolean;
+}
+
 export interface CustomerDryCleaning {
     customerId: string;
     canEdit: boolean;

@@ -1,0 +1,19 @@
+{
+  "ticketId": "01KBDCTK000000000000001042",
+  "pieceId": "01KBDCPC000000000000010421",
+  "claimId": null,
+  "kind": "intake",
+  "filePath": "drycleaner-photos/3f2a9c4e0b7d4c1e8a6b5f2d9e0c7a1b4d8e6f3a2c9b0d7e5f1a3c8b6d4e2f0a.jpg",
+  "sha256": "3f2a9c4e0b7d4c1e8a6b5f2d9e0c7a1b4d8e6f3a2c9b0d7e5f1a3c8b6d4e2f0a",
+  "takenAt": "2026-12-01T09:15:00Z",
+  "takenByUserId": "01K5T0Q8C4000000000000A001",
+  "branchId": "01K5T0Q8C4000000000000B001",
+  "id": "01KBDCPH000000000000000001",
+  "companyId": "01K5T0Q8C4000000000000C001",
+  "createdAt": "2026-12-01T09:15:00Z",
+  "updatedAt": "2026-12-01T09:15:00Z",
+  "rowVersion": 1,
+  "deletedAt": null,
+  "isDeleted": false,
+  "domainEvents": []
+}

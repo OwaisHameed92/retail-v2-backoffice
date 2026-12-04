@@ -25,10 +25,11 @@ final class TillFixtures
     public const SALON = 'docs/contracts/salon-barber-2026-11-08/docs/web-portal-api';
 
     /**
-     * The dry cleaner pack (D1, 2026-12-02; till 0.1.89+): overlays SALON (definitions.php `overlays`). sample() and
-     * schemaFiles() read its copy of a file first; its own samples are under `drycleaner/samples/`.
+     * The dry cleaner pack (D1, 2026-12-02; till 0.1.89+), as the 2026-12-03 copy (D5a: the same files plus the request
+     * row, DryCleanPortalRequest): overlays SALON (definitions.php `overlays`). sample() and schemaFiles() read its copy
+     * of a file first; its own samples are under `drycleaner/samples/`.
      */
-    public const DRYCLEANER = 'docs/contracts/drycleaner-2026-12-02/docs/web-portal-api';
+    public const DRYCLEANER = 'docs/contracts/drycleaner-2026-12-03/docs/web-portal-api';
 
     /** The overlays, oldest first (the last one's copy of a file wins). */
     public const OVERLAYS = [self::SALON, self::DRYCLEANER];

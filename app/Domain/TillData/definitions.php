@@ -34,10 +34,13 @@ return [
      *   list values, settings keys. docs/salon.md.
      * - Dry Cleaner (2026-12-02, D1): released in till 0.1.89+. 28 DryClean* tables; its ownership.json is a superset
      *   of the salon pack's. docs/drycleaner.md.
+     * - Dry Cleaner requests (2026-12-03, D5a): the till's `main`, NOT released yet. One hub-owned table,
+     *   DryCleanPortalRequest (the portal asks, the shop's main till does it and answers). docs/drycleaner.md.
      */
     'overlays' => [
         'docs/contracts/salon-barber-2026-11-08/docs/web-portal-api',
         'docs/contracts/drycleaner-2026-12-02/docs/web-portal-api',
+        'docs/contracts/drycleaner-2026-12-03/docs/web-portal-api',
     ],
 
     /*
@@ -54,7 +57,7 @@ return [
      * missing columns and indexes. database/till-schema.json records what each release's migrations made (v1.1:
      * the ten 2026_09_27_1100NN group migrations). For the next contract: new name and a later prefix.
      */
-    'release' => ['name' => 'drycleaner-2026-12-02', 'migrationPrefix' => '2026_12_21_1000'],
+    'release' => ['name' => 'drycleaner-2026-12-03', 'migrationPrefix' => '2026_12_22_1000'],
 
     /* Entity groups: the order tables are created in. Every schema entity must be in exactly one group. */
     'groups' => [
@@ -127,7 +130,7 @@ return [
             'DryCleanTraceEntry', 'DryCleanDisposal', 'DryCleanMessage', 'DryCleanClaim', 'DryCleanClaimEvent',
             'DryCleanPhoto', 'DryCleanAccountInvoice', 'DryCleanAccountInvoiceLine', 'DryCleanTailor',
             'DryCleanAlteration', 'DryCleanFitting', 'DryCleanPlant', 'DryCleanSendOut', 'DryCleanSendOutLine',
-            'DryCleanRackAudit', 'DryCleanRackAuditLine',
+            'DryCleanRackAudit', 'DryCleanRackAuditLine', 'DryCleanPortalRequest',
         ],
     ],
 
@@ -244,6 +247,8 @@ return [
         'DryCleanTicket.ticketChargesText', 'DryCleanTicket.disputeNote', 'DryCleanTicket.readyOverrideReason',
         'DryCleanPiece.chips', 'DryCleanPiece.stainWhere', 'DryCleanPiece.upchargesText', 'DryCleanPiece.riskNote',
         'DryCleanDisposal.pieceIds', 'DryCleanCustomerPrefs.standingNote',
+        // Dry Cleaner requests (D5a): the till's refusal in its own words.
+        'DryCleanPortalRequest.resultMessage',
     ],
 
     /* Integers that may exceed 2^31. */

@@ -1370,6 +1370,18 @@ in v1.4.1. We wrote the contract proposal for the EPOS till team and built the p
 | Money and states | A ticket's money is its CustomerOrder's (owed = goods − paid, the till's `balanceDue`). Open = in progress or ready; disposed is closed though its order shows a balance (decision Z4). Overdue only in progress past `readyAt`. Uncollected ages from `readyStampedAt` |
 | Unknown list values | Shown as the till sent them (raw column), never blank, so a newer till's value still reads |
 
+## Dry cleaner requests (D5a) (2026-12-04; `docs/drycleaner.md` "D5a")
+
+| Topic | Decision |
+|---|---|
+| Pack | Stored as `docs/contracts/drycleaner-2026-12-03/`, a third overlay (it repeats the 2026-12-02 files, so the generated headers now name it). The till side is not released: requests stay waiting until a shop's till has it |
+| Answer wins | As for a salon booking answer: a till's `applied` / `refused` always replaces the stored row, even over a later cancel. Any other till change of the row follows the hub rules |
+| Portal side | Enforced on the model (`DryCleanPortalRequestRules`): once sent, only the status may change, `pending` → `cancelled`; never deleted (the list keeps every request) |
+| Reference | `PR-` + six digits, per business, the next after its highest; the company row is locked while one is taken |
+| Who | Owner and manager (`drycleaning.manage`); a one-shop manager only for their shop; disposing of uncollected goods only the owner. `requestedByUserId` is always null and `requestedBy` the portal user's name: the portal checks its own rights and the till does not check its roles |
+| Never automatic | Only a person's click sends a request; no job, timer or rule sends one (REQUESTS.md §2, the uncollected-goods law) |
+| D5a scope | The row, sync, the list and cancel. Each screen's request forms come in D5b–D5e, one group at a time |
+
 ## Dry cleaning reports (D4) (2026-12-04; `docs/drycleaner.md` "D4")
 
 | Topic | Decision |

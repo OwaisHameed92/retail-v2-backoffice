@@ -2,6 +2,7 @@
 
 namespace App\Domain\TillData\Sync;
 
+use App\Domain\DryCleaning\Support\DryCleanRequestFields;
 use App\Domain\Salon\Support\SalonBookingFields;
 use App\Domain\TillData\Registry\EntityDefinition;
 use App\Domain\TillData\Registry\FieldDefinition;
@@ -88,8 +89,10 @@ final class EntityWriter
                 continue;
             }
 
-            // A salon till's answer to an online booking request always wins (SalonBookingFields, W2).
-            if ($current !== null && $def->isHubOwned() && ! SalonBookingFields::takesTillAnswer($def, $mapped->row) && $this->portalWins($def, $mapped, $current)) {
+            // A till's answer always wins: a salon's to an online booking request (SalonBookingFields, W2), a dry
+            // cleaner's to a portal request (DryCleanRequestFields, D5a).
+            if ($current !== null && $def->isHubOwned() && ! SalonBookingFields::takesTillAnswer($def, $mapped->row)
+                && ! DryCleanRequestFields::takesTillAnswer($def, $mapped->row) && $this->portalWins($def, $mapped, $current)) {
                 $outcomes[$change->index] = ChangeOutcome::Conflict;
 
                 if (($update = TillOwnedFields::salvage($def, $mapped->row, $current)) !== null) {

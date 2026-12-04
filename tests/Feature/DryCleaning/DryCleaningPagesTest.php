@@ -223,14 +223,15 @@ test('the customer card has a Dry cleaning tab for a dry cleaner business only',
     expect(($this->props)("/app/customers/{$theirs}", $this->ownerOf($grocery))['dryCleaning'])->toBeNull();
 });
 
-test('the till\'s own rows are only read: every write route is a company-wide list and needs drycleaning.manage', function () {
+test('the till\'s own rows are only read: every write route is a company-wide list or a request, and needs drycleaning.manage', function () {
     $routes = collect(Route::getRoutes()->getRoutes())->filter(fn ($r) => str_starts_with($r->uri(), 'app/dry-cleaning'));
     $writes = $routes->filter(fn ($r) => array_diff($r->methods(), ['GET', 'HEAD']) !== []);
 
-    // Tickets, production, alterations, uncollected goods and claims: read only (D2).
+    // Tickets, production, alterations, uncollected goods and claims: read only (D2); a change to one goes as a request
+    // the shop's till does (D5, DryCleanPortalRequest), never as a write of the till's row.
     expect($routes->filter(fn ($r) => preg_match('#^app/dry-cleaning(/tickets/\{ticket\}|/production|/alterations|/uncollected|/claims)?$#', $r->uri()) === 1)->flatMap(fn ($r) => $r->methods())->unique()->sort()->values()->all())
         ->toBe(['GET', 'HEAD'])
         ->and($writes->every(fn ($r) => in_array('company.can:drycleaning.manage', $r->gatherMiddleware(), true)))->toBeTrue()
-        ->and($writes->every(fn ($r) => preg_match('#^app/dry-cleaning/(price-list|settings|accounts|account-price-lists|compensation|customers/\{customer\}/preferences)#', $r->uri()) === 1))->toBeTrue();
+        ->and($writes->every(fn ($r) => preg_match('#^app/dry-cleaning/(price-list|settings|accounts|account-price-lists|compensation|customers/\{customer\}/preferences|requests)#', $r->uri()) === 1))->toBeTrue();
     $this->actingAs($this->owner)->post('/app/dry-cleaning')->assertMethodNotAllowed();
 });

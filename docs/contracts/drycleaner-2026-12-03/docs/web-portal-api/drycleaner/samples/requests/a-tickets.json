@@ -1,0 +1,295 @@
+{
+  "note": "Group (a): a ticket. targetId is the DryCleanTicket\u0027s id (pieceNote: the DryCleanPiece\u0027s id). Send basedOnRowVersion = the row\u0027s rowVersion you showed the user to have the till refuse it when the shop changed it since.",
+  "requests": [
+    {
+      "sent": {
+        "reference": "PR-000001",
+        "action": "ticketCollectionDate",
+        "targetId": "01KBDCTK000000000000001042",
+        "payloadJson": "{\u0022readyAt\u0022:\u00222026-12-05T16:00:00Z\u0022,\u0022reason\u0022:\u0022Waiting for a button\u0022,\u0022notify\u0022:true}",
+        "basedOnRowVersion": 3,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000001",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.production",
+      "appliedMessage": "Ticket 1042: Collection date moved to Sat 5 Dec 16:00.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.msg.not_later",
+          "message": "The new ready time must be later than the one promised."
+        },
+        {
+          "code": "drycleaner.msg.in_the_past",
+          "message": "The new ready time must be in the future."
+        },
+        {
+          "code": "drycleaner.msg.not_in_progress",
+          "message": "Only a ticket still being worked on can be delayed."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000002",
+        "action": "ticketNote",
+        "targetId": "01KBDCTK000000000000001042",
+        "payloadJson": "{\u0022note\u0022:\u0022Customer will collect Saturday\u0022}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000002",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.counter",
+      "appliedMessage": "Ticket 1042: Ticket note saved.",
+      "tillRuleRefusals": []
+    },
+    {
+      "sent": {
+        "reference": "PR-000003",
+        "action": "pieceNote",
+        "targetId": "01KBDCPC000000000000000001",
+        "payloadJson": "{\u0022note\u0022:\u0022Loose button on the cuff\u0022}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000003",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.counter",
+      "appliedMessage": "Note saved on piece 1.",
+      "tillRuleRefusals": []
+    },
+    {
+      "sent": {
+        "reference": "PR-000004",
+        "action": "ticketReady",
+        "targetId": "01KBDCTK000000000000001042",
+        "payloadJson": "{\u0022rackSlot\u0022:\u0022B12\u0022,\u0022overrideReason\u0022:\u0022\u0022,\u0022notify\u0022:true}",
+        "basedOnRowVersion": 3,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000004",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.production",
+      "appliedMessage": "Ticket 1042: Marked ready; the ready message is queued.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.not_in_progress",
+          "message": "Only a ticket still being worked on can be marked ready."
+        },
+        {
+          "code": "drycleaner.pieces_not_in",
+          "message": "Not every piece is in yet. Scan the rest, or give a reason to mark it ready anyway."
+        },
+        {
+          "code": "drycleaner.itemise_first",
+          "message": "List the pieces of this quick drop first."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000005",
+        "action": "pieceStage",
+        "targetId": "01KBDCTK000000000000001042",
+        "payloadJson": "{\u0022stage\u0022:\u0022cleaning\u0022,\u0022pieceIds\u0022:[\u002201KBDCPC000000000000000001\u0022]}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000005",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.production",
+      "appliedMessage": "Ticket 1042: 1 piece(s) moved to Cleaning.",
+      "tillRuleRefusals": []
+    },
+    {
+      "sent": {
+        "reference": "PR-000006",
+        "action": "ticketRackSlot",
+        "targetId": "01KBDCTK000000000000001042",
+        "payloadJson": "{\u0022rackSlot\u0022:\u0022D4\u0022}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000006",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.production",
+      "appliedMessage": "Ticket 1042: Rail slot set to D4.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.not_on_rail",
+          "message": "Only a ticket on the rail has a slot. Mark it ready first."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000007",
+        "action": "ticketResendReady",
+        "targetId": "01KBDCTK000000000000001042",
+        "payloadJson": "{}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000007",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.counter",
+      "appliedMessage": "Ticket 1042: The ready message is queued to go again.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.msg.not_ready",
+          "message": "Only a ticket waiting on the rail gets this message."
+        },
+        {
+          "code": "drycleaner.msg.no_contact",
+          "message": "There is no mobile number or email for this customer."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000008",
+        "action": "ticketDispute",
+        "targetId": "01KBDCTK000000000000001042",
+        "payloadJson": "{\u0022isDisputed\u0022:true,\u0022note\u0022:\u0022Says the stain was not there before\u0022}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000008",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.uncollected",
+      "appliedMessage": "Ticket 1042: Marked disputed.",
+      "tillRuleRefusals": []
+    }
+  ],
+  "anyActionMayAnswer": [
+    {
+      "code": "drycleaner.request.not_found",
+      "message": "What the request is about is not in this shop."
+    },
+    {
+      "code": "drycleaner.request.stale",
+      "message": "It was changed in the shop after you looked at it. Look again and send a new request."
+    },
+    {
+      "code": "drycleaner.request.bad_payload",
+      "message": "The request\u0027s details could not be read."
+    },
+    {
+      "code": "drycleaner.ticket_not_found",
+      "message": "That ticket could not be found."
+    }
+  ]
+}

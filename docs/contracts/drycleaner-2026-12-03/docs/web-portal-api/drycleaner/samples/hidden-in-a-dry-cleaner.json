@@ -1,0 +1,89 @@
+{
+  "rule": "What a Dry Cleaner keeps out of sight (Domain/Setup/ShopTypeScope.DryCleaner). Hidden is never switched off: a hidden setting keeps its value, a role keeps a hidden right.",
+  "settingKeys": [
+    "compliance.energy_drink_age_gate",
+    "compliance.food_safety_enabled",
+    "compliance.generational_rule_starts",
+    "compliance.generational_tobacco_cutoff",
+    "compliance.nicotine_products_gated",
+    "customers.loyalty_points_on_lottery",
+    "customers.loyalty_points_on_tobacco",
+    "import.old_system_enabled",
+    "labels.scale_barcode_prefix",
+    "labels.show_drs",
+    "labels.show_pmp",
+    "receipt.show_drs_lines",
+    "stock.date_check_window_days",
+    "till.read_kg_from_barcode",
+    "till.scale_barcode_check_digit",
+    "till.scale_barcode_item_digits",
+    "till.scale_barcode_price_digits",
+    "till.scale_barcode_start_code",
+    "till.scale_label_mode",
+    "till.shared_barcode_on_tiles"
+  ],
+  "rightKeys": [
+    "parcel.manage",
+    "sale.alcohol_hours_override"
+  ],
+  "reportKeys": [
+    "catalogue.stale_shelf_labels",
+    "compliance.food_safety_weekly_record",
+    "news.voucher_redemptions",
+    "sales.coupon_reclaim",
+    "stock.consignment_settlement",
+    "stock.near_expiry_value"
+  ],
+  "sidebarScreens": [
+    "DateChecks",
+    "News",
+    "Parcels"
+  ],
+  "settingsPages": [
+    "compliance.pricing",
+    "hardware.label_scale",
+    "hardware.shelf_labels",
+    "integrations",
+    "modules"
+  ],
+  "productFields": [
+    "goodsin.expiry",
+    "product.abv",
+    "product.age_rule.EnergyDrink16",
+    "product.age_rule.Fireworks18",
+    "product.age_rule.Lottery18",
+    "product.age_rule.Nicotine",
+    "product.age_rule.Paracetamol16",
+    "product.age_rule.TobaccoGenerational",
+    "product.alcohol",
+    "product.commodity_code",
+    "product.deposit_item",
+    "product.hfss",
+    "product.knife",
+    "product.lottery",
+    "product.pmp_price",
+    "product.tobacco",
+    "product.vape_duty",
+    "products.drs_filter"
+  ],
+  "complianceOptions": [
+    "licence.food_hygiene",
+    "licence.food_registration",
+    "licence.lottery",
+    "licence.personal",
+    "licence.premises",
+    "licence.tobacco_vape",
+    "settings.licensed_hours",
+    "settings.regulation_status",
+    "tab.food_safety",
+    "topic.alcohol",
+    "topic.allergens",
+    "topic.food_hygiene",
+    "topic.lottery",
+    "topic.tobacco_vapes"
+  ],
+  "onlyInADryCleaner": [
+    "licence.environmental_permit",
+    "topic.coshh"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "ticketId": "01KBDCTK000000000000000990",
+  "pieceIds": "01KBDCPC000000000000009901",
+  "kind": "donated",
+  "at": "2026-11-30T09:15:00Z",
+  "proceeds": 0,
+  "costs": 0,
+  "amountOwedByCustomer": 9.00,
+  "owedToCustomer": 0,
+  "paidOutAt": null,
+  "paidOutSaleId": null,
+  "note": "Given to charity after both notices",
+  "userId": "01K5T0Q8C4000000000000A001",
+  "branchId": "01K5T0Q8C4000000000000B001",
+  "id": "01KBDCDS000000000000000001",
+  "companyId": "01K5T0Q8C4000000000000C001",
+  "createdAt": "2026-11-30T09:15:00Z",
+  "updatedAt": "2026-11-30T09:15:00Z",
+  "rowVersion": 1,
+  "deletedAt": null,
+  "isDeleted": false,
+  "domainEvents": []
+}

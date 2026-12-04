@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sspos:web-portal-api:v1:DryCleanTicket",
+  "title": "DryCleanTicket",
+  "description": "Payload of a DryCleanTicket row.",
+  "type": "object",
+  "properties": {
+    "customerOrderId": {
+      "type": "string"
+    },
+    "customerId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "customerName": {
+      "type": "string"
+    },
+    "customerPhone": {
+      "type": "string"
+    },
+    "ticketNo": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)$"
+    },
+    "barcode": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "inProgress",
+        "ready",
+        "collected",
+        "cancelled",
+        "disposed"
+      ]
+    },
+    "droppedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "readyAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "readyOverrideReason": {
+      "type": "string"
+    },
+    "readyStampedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "isExpress": {
+      "type": "boolean"
+    },
+    "quickDropCount": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)$"
+    },
+    "isQuickDrop": {
+      "type": "boolean"
+    },
+    "piecesCount": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)$"
+    },
+    "rackSlot": {
+      "type": "string"
+    },
+    "preferencesText": {
+      "type": "string"
+    },
+    "ticketCharges": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "ticketChargesText": {
+      "type": "string"
+    },
+    "depositApplied": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "createdByUserId": {
+      "type": "string"
+    },
+    "collectedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "idempotencyKey": {
+      "type": "string"
+    },
+    "disputedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "disputeNote": {
+      "type": "string"
+    },
+    "isOnAccount": {
+      "type": "boolean"
+    },
+    "accountInvoiceId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "poNumber": {
+      "type": "string"
+    },
+    "lastReminderAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "isOpen": {
+      "type": "boolean"
+    },
+    "branchId": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "companyId": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "rowVersion": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)$"
+    },
+    "deletedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "isDeleted": {
+      "type": "boolean"
+    },
+    "domainEvents": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "pattern": "^-?(?:0|[1-9]\\d*)$"
+          }
+        },
+        "required": [
+          "eventId",
+          "occurredAt",
+          "version"
+        ]
+      }
+    }
+  },
+  "required": [
+    "customerOrderId",
+    "customerId",
+    "customerName",
+    "customerPhone",
+    "ticketNo",
+    "barcode",
+    "status",
+    "droppedAt",
+    "readyAt",
+    "readyOverrideReason",
+    "readyStampedAt",
+    "isExpress",
+    "quickDropCount",
+    "isQuickDrop",
+    "piecesCount",
+    "rackSlot",
+    "preferencesText",
+    "ticketCharges",
+    "ticketChargesText",
+    "depositApplied",
+    "notes",
+    "createdByUserId",
+    "collectedAt",
+    "idempotencyKey",
+    "disputedAt",
+    "disputeNote",
+    "isOnAccount",
+    "accountInvoiceId",
+    "poNumber",
+    "lastReminderAt",
+    "isOpen",
+    "branchId",
+    "id",
+    "companyId",
+    "createdAt",
+    "updatedAt",
+    "rowVersion",
+    "deletedAt",
+    "isDeleted",
+    "domainEvents"
+  ]
+}

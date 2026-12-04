@@ -1,0 +1,215 @@
+{
+  "note": "Group (d): a claim. claimOpen\u0027s targetId is the DryCleanTicket\u0027s id (the answer\u0027s resultId is the new DryCleanClaim\u0027s id); the others\u0027 targetId is the DryCleanClaim\u0027s id. Steps and remedies are sent by name. Nothing here moves money: an offer is recorded and the till\u0027s own refund pays it; paying, refunding and the free re-clean ticket are counter-only.",
+  "requests": [
+    {
+      "sent": {
+        "reference": "PR-000400",
+        "action": "claimOpen",
+        "targetId": "01KBDCTK000000000000001042",
+        "payloadJson": "{\u0022pieceId\u0022:null,\u0022kind\u0022:\u0022damage\u0022,\u0022description\u0022:\u0022Seam split on the left sleeve\u0022,\u0022customerWants\u0022:\u0022Repair or money back\u0022,\u0022declaredValue\u0022:120.00,\u0022itemAgeMonths\u0022:18,\u0022deadlineAt\u0022:null}",
+        "basedOnRowVersion": 4,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000400",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.claims",
+      "appliedMessage": "Claim C1042-1 opened on ticket 1042.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.claim_piece",
+          "message": "That piece is not on this ticket."
+        },
+        {
+          "code": "drycleaner.ticket_not_found",
+          "message": "That ticket could not be found."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000401",
+        "action": "claimStep",
+        "targetId": "01KBDCCM000000000000000007",
+        "payloadJson": "{\u0022step\u0022:\u0022note\u0022,\u0022reason\u0022:\u0022Inspected: the seam thread gave way\u0022}",
+        "basedOnRowVersion": 2,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000401",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.claims",
+      "appliedMessage": "Claim C1042-1: note added.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.claim_reason",
+          "message": "Say why."
+        },
+        {
+          "code": "drycleaner.claim_not_offered",
+          "message": "There is no offer waiting for the customer\u0027s answer."
+        },
+        {
+          "code": "drycleaner.claim_closed",
+          "message": "This claim is closed. Reopen it first."
+        },
+        {
+          "code": "drycleaner.claim_not_closed",
+          "message": "Only a closed or rejected claim can be reopened."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000402",
+        "action": "claimOffer",
+        "targetId": "01KBDCCM000000000000000007",
+        "payloadJson": "{\u0022remedy\u0022:\u0022priceReduction\u0022,\u0022amount\u0022:2.00,\u0022includePriceBack\u0022:false,\u0022reason\u0022:\u0022\u0022,\u0022whyNoReclean\u0022:\u0022\u0022}",
+        "basedOnRowVersion": 3,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000402",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.claims",
+      "appliedMessage": "Claim C1042-1: offered price reduction, \u00A32.00. The till pays it at the counter.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.claim_not_an_offer",
+          "message": "Offer a price reduction, a refund or compensation. Re-clean and Reject have their own keys."
+        },
+        {
+          "code": "drycleaner.claim_amount",
+          "message": "Enter the amount, more than \u00A30.00."
+        },
+        {
+          "code": "drycleaner.claim_over_price",
+          "message": "A price reduction cannot be more than the price charged."
+        },
+        {
+          "code": "drycleaner.claim_refund_full",
+          "message": "A refund gives the whole price back. For part of it, use Price reduction."
+        },
+        {
+          "code": "drycleaner.claim_nothing_charged",
+          "message": "Nothing was charged for this, so there is no price to give back."
+        },
+        {
+          "code": "drycleaner.claim_reclean_first",
+          "message": "Offer the free re-clean first, or say why it is not possible."
+        },
+        {
+          "code": "drycleaner.claim_compensation_kind",
+          "message": "Compensation is for an item damaged, lost or given to someone else. For work not done, re-clean or reduce the price."
+        },
+        {
+          "code": "drycleaner.claim_figure_reason",
+          "message": "That is not the figure from your compensation table: say why."
+        },
+        {
+          "code": "drycleaner.claim_closed",
+          "message": "This claim is closed. Reopen it first."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000403",
+        "action": "claimClose",
+        "targetId": "01KBDCCM000000000000000007",
+        "payloadJson": "{\u0022reason\u0022:\u0022Settled with the customer\u0022}",
+        "basedOnRowVersion": 5,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000403",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.claims",
+      "appliedMessage": "Claim C1042-1: closed.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.claim_closed",
+          "message": "This claim is closed. Reopen it first."
+        },
+        {
+          "code": "drycleaner.claim_reason",
+          "message": "Say why."
+        }
+      ]
+    }
+  ],
+  "anyActionMayAnswer": [
+    {
+      "code": "drycleaner.request.not_found",
+      "message": "What the request is about is not in this shop."
+    },
+    {
+      "code": "drycleaner.request.stale",
+      "message": "It was changed in the shop after you looked at it. Look again and send a new request."
+    },
+    {
+      "code": "drycleaner.request.bad_payload",
+      "message": "The request\u0027s details could not be read."
+    },
+    {
+      "code": "drycleaner.request.counter_only",
+      "message": "This is done at the shop\u0027s counter only."
+    },
+    {
+      "code": "drycleaner.claim_not_found",
+      "message": "That claim could not be found."
+    }
+  ]
+}
