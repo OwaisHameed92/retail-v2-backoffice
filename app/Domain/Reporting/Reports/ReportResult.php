@@ -5,7 +5,8 @@ namespace App\Domain\Reporting\Reports;
 /**
  * What a report builder returns: headline figures (with the change against the compare window where the report
  * compares), an optional chart, its tables, and notes to show above them. `available` false = the data does not
- * exist yet (stock before the tills send it) — the page explains instead of showing zeros.
+ * exist yet (stock before the tills send it) — the page explains instead of showing zeros, under `unavailableTitle`
+ * when given (a Dry cleaning report for a shop that is not a dry cleaner).
  */
 final readonly class ReportResult
 {
@@ -21,6 +22,7 @@ final readonly class ReportResult
         public ?array $chart = null,
         public array $notes = [],
         public bool $available = true,
+        public ?string $unavailableTitle = null,
     ) {}
 
     public function table(string $key): ?ReportTable
@@ -45,6 +47,7 @@ final readonly class ReportResult
             'chart' => $this->chart,
             'notes' => $this->notes,
             'available' => $this->available,
+            'unavailableTitle' => $this->unavailableTitle,
         ];
     }
 }

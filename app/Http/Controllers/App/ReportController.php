@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\App;
 
+use App\Domain\DryCleaning\Support\DryCleanerShops;
 use App\Domain\Reporting\Actions\BuildReport;
 use App\Domain\Reporting\Dashboard\BusinessContext;
 use App\Domain\Reporting\Dashboard\ShopFreshness;
@@ -23,7 +24,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Reports (module 4.8, `reports.view`): the hub, one report on screen, as CSV, and as a printable page. The shop is
- * the top-bar switcher's (a one-shop user: always theirs); dates, compare, till, grouping and tab are in the URL.
+ * the top-bar switcher's (a one-shop user: always theirs); dates, compare, till, grouping and tab are in the URL. The
+ * Dry cleaning reports (D4) only for a business with a dry cleaner shop, a one-shop user's only when it is one, and
+ * those behind a dry cleaning right only with `drycleaning.view`; else they are not listed and 404.
  */
 class ReportController extends Controller
 {
@@ -33,7 +36,7 @@ class ReportController extends Controller
         $options = $request->options($current, $context['branch']['id'] ?? null, $context['till']['id'] ?? null);
 
         return Inertia::render('app/reports/index', [
-            'reports' => ReportKind::options(),
+            'reports' => $this->offered($current),
             'filters' => $this->filters($options, null),
             'context' => $context,
         ]);
@@ -41,24 +44,26 @@ class ReportController extends Controller
 
     public function show(ReportRequest $request, ReportKind $report, CurrentCompany $current, ResolveCurrentBranch $switcher, BuildReport $build): Response
     {
+        abort_unless($this->visible($current, $report), 404);
         $context = BusinessContext::for($current, $switcher->handle($request->session()), $request->input('till'));
         $options = $this->withView($report, $request->options($current, $context['branch']['id'] ?? null, $context['till']['id'] ?? null));
 
         return Inertia::render('app/reports/show', [
             'report' => $this->meta($report),
-            'reports' => ReportKind::options(),
+            'reports' => $this->offered($current),
             'filters' => $this->filters($options, $report),
             'context' => $context,
             'periods' => TradingPeriod::options(),
             'compares' => TradingCompare::options(),
             'groupings' => ReportGrouping::options(),
             'result' => $build->handle($report, $options)->toArray(),
-            'freshness' => $report === ReportKind::Stock || $report === ReportKind::Shifts ? null : ShopFreshness::for($options->scope(), CarbonImmutable::now()),
+            'freshness' => $report === ReportKind::Stock || $report === ReportKind::Shifts || $report->isDryCleaning() ? null : ShopFreshness::for($options->scope(), CarbonImmutable::now()),
         ]);
     }
 
     public function export(ReportRequest $request, ReportKind $report, CurrentCompany $current, ResolveCurrentBranch $switcher, BuildReport $build): StreamedResponse
     {
+        abort_unless($this->visible($current, $report), 404);
         $context = BusinessContext::for($current, $switcher->handle($request->session()), $request->input('till'));
         $options = $this->withView($report, $request->options($current, $context['branch']['id'] ?? null, $context['till']['id'] ?? null, true));
         $lines = ReportCsv::lines($build->handle($report, $options), ReportHeading::for($report, $options, $context, (string) $current->require()->name));
@@ -71,6 +76,7 @@ class ReportController extends Controller
 
     public function print(ReportRequest $request, ReportKind $report, CurrentCompany $current, ResolveCurrentBranch $switcher, BuildReport $build): Response
     {
+        abort_unless($this->visible($current, $report), 404);
         $context = BusinessContext::for($current, $switcher->handle($request->session()), $request->input('till'));
         $options = $this->withView($report, $request->options($current, $context['branch']['id'] ?? null, $context['till']['id'] ?? null, true));
 
@@ -80,6 +86,37 @@ class ReportController extends Controller
             'heading' => ReportHeading::for($report, $options, $context, (string) $current->require()->name),
             'result' => $build->handle($report, $options)->toArray(),
         ]);
+    }
+
+    /**
+     * The reports this user is offered.
+     *
+     * @return list<array{value: string, label: string, description: string, section: string}>
+     */
+    private function offered(CurrentCompany $current): array
+    {
+        $dryCleaner = self::dryCleaner($current);
+
+        return ReportKind::options(fn (ReportKind $k) => $this->visible($current, $k, $dryCleaner));
+    }
+
+    /** Every report but the dry cleaning ones; those for a dry cleaner business (a one-shop user's shop must be one). */
+    private function visible(CurrentCompany $current, ReportKind $report, ?bool $dryCleaner = null): bool
+    {
+        if (! $report->isDryCleaning()) {
+            return true;
+        }
+
+        return ($report->needs() === null || $current->can($report->needs())) && ($dryCleaner ?? self::dryCleaner($current));
+    }
+
+    /** The business has a dry cleaner shop (a one-shop user: theirs is one). */
+    private static function dryCleaner(CurrentCompany $current): bool
+    {
+        $company = $current->require()->id;
+        $restricted = $current->restrictedBranchId();
+
+        return $restricted === null ? DryCleanerShops::anyDryCleaner($company) : DryCleanerShops::isDryCleanerBranch($company, $restricted);
     }
 
     /** A tab the report has, else its first (none for most reports). */
@@ -98,7 +135,7 @@ class ReportController extends Controller
     {
         return [
             'value' => $report->value, 'label' => $report->label(), 'description' => $report->description(), 'section' => $report->section(),
-            'usesDates' => $report->usesDates(), 'compares' => $report->compares(), 'groups' => $report->groups(), 'views' => $report->views(),
+            'usesDates' => $report->usesDates(), 'usesTill' => $report->usesTill(), 'compares' => $report->compares(), 'groups' => $report->groups(), 'views' => $report->views(),
         ];
     }
 

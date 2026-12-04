@@ -23,9 +23,9 @@ final class ReportHeading
         return array_filter([
             'Report' => $kind->label().($kind->groups() ? ' (by '.$options->group->value.')' : ''),
             'Business' => $business,
-            'Shop' => $context['branch']['name'] ?? 'All shops',
-            'Till' => $context['till']['label'] ?? 'All tills',
-            'Dates' => $kind->usesDates() ? self::range($w->from, $w->to) : 'Now (stock as last sent by the tills)',
+            'Shop' => $context['branch']['name'] ?? ($kind->isDryCleaning() ? 'All dry cleaner shops' : 'All shops'),
+            'Till' => $kind->usesTill() ? ($context['till']['label'] ?? 'All tills') : null,
+            'Dates' => $kind->usesDates() ? self::range($w->from, $w->to) : ($kind->isDryCleaning() ? 'Now (as last sent by the tills)' : 'Now (stock as last sent by the tills)'),
             'Compared with' => $compare === null ? null : $w->compare->label().', '.self::range($compare->from, $compare->to),
             'Created' => ($now ?? CarbonImmutable::now())->setTimezone(Country::zone())->format('j M Y H:i'),
         ], fn (?string $v) => $v !== null);

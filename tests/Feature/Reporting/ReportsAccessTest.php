@@ -47,15 +47,18 @@ test('guests are sent to log in and till staff get 403 on every reports route', 
 });
 
 test('owner, manager and accountant open the hub and every report; an unknown report is 404', function () {
+    // A business with no dry cleaner shop: the Dry cleaning area is not listed (DryCleaningReportsTest).
+    $retail = array_values(array_filter(ReportKind::cases(), fn (ReportKind $k) => ! $k->isDryCleaning()));
+
     foreach ([CompanyRole::Owner, CompanyRole::Manager, CompanyRole::Accountant] as $role) {
         $user = R::member($this->kirkgate, $role);
         $this->actingAs($user)->get('/app/reports')->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('app/reports/index')->has('reports', count(ReportKind::cases())));
+            ->assertInertia(fn (Assert $page) => $page->component('app/reports/index')->has('reports', count($retail)));
     }
 
     $owner = R::member($this->kirkgate, CompanyRole::Owner);
 
-    foreach (ReportKind::cases() as $kind) {
+    foreach ($retail as $kind) {
         $this->actingAs($owner)->get("/app/reports/{$kind->value}?period=today")->assertOk()
             ->assertInertia(fn (Assert $page) => $page->component('app/reports/show')->where('report.value', $kind->value)->has('result.summary'));
         $this->actingAs($owner)->get("/app/reports/{$kind->value}/print?period=today")->assertOk()

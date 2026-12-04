@@ -1359,6 +1359,17 @@ in v1.4.1. We wrote the contract proposal for the EPOS till team and built the p
 | Money and states | A ticket's money is its CustomerOrder's (owed = goods − paid, the till's `balanceDue`). Open = in progress or ready; disposed is closed though its order shows a balance (decision Z4). Overdue only in progress past `readyAt`. Uncollected ages from `readyStampedAt` |
 | Unknown list values | Shown as the till sent them (raw column), never blank, so a newer till's value still reads |
 
+## Dry cleaning reports (D4) (2026-12-04; `docs/drycleaner.md` "D4")
+
+| Topic | Decision |
+|---|---|
+| Where | In the existing Reports (module 4.8) as an area "Dry cleaning", not a new page: same filters, CSV and print. Enum values `drycleaner-…` (no dots in a URL path); `tillKey()` maps to `samples/reports.json` |
+| Who | `reports.view` as every report. The till's `reports.daily` / `reports.full` are till rights and not mapped; its extra dry cleaning rights (disposals, claims, invoices) map to `drycleaning.view`, so an accountant does not read claims or invoices |
+| Which shops | The dry cleaner shops only: a sale or row of another shop never shows. A picked shop that is not a dry cleaner shows no figures and says so (PORTAL-ADMIN §1: no dry cleaning word there) |
+| Takings | Collections are sales (their lines, by the item's service), deposits are money held, never sales (README §4) |
+| Prices | The price list report shows the list price (`Product.sellPrice`); a shop's own prices stay on the Products screen |
+| No till, no compare | Dry cleaning rows have no till, so the till filter is hidden; no compare or grouping, to keep the reports what the till prints |
+
 ## Salon online booking and queue join (W3a) (2026-11-08; `docs/salon.md` "W3a")
 
 | Topic | Decision |

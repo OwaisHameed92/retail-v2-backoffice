@@ -1,5 +1,5 @@
-import { type BusinessContext, type BusinessFilters } from '@/components/app/dashboard/types';
 import { type BranchSharedData } from '@/components/app-branch-switcher';
+import { type BusinessContext, type BusinessFilters } from '@/components/app/dashboard/types';
 import { CompareSelect, CustomRangeForm, PeriodSelect } from '@/components/shared/trading/period-controls';
 import { type Option, type TradingCompare, type TradingPeriod } from '@/components/shared/trading/types';
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -40,6 +40,8 @@ interface BusinessFiltersBarProps {
     /** Hide the date range (a report of "now", e.g. stock) or the compare select (reports that do not compare). */
     showDates?: boolean;
     showCompare?: boolean;
+    /** Hide the till select (reports whose rows are a shop's, not a till's). */
+    showTill?: boolean;
 }
 
 const ALL = 'all';
@@ -49,7 +51,17 @@ const ALL = 'all';
  * portal's branch switcher (changing it here changes it everywhere); a one-shop user sees their shop, locked. The
  * till (one of the chosen shop's) and the dates are in the URL, so a view can be shared.
  */
-export function BusinessFiltersBar({ filters, context, periods, compares, onChange, onLoading, showDates = true, showCompare = true }: BusinessFiltersBarProps) {
+export function BusinessFiltersBar({
+    filters,
+    context,
+    periods,
+    compares,
+    onChange,
+    onLoading,
+    showDates = true,
+    showCompare = true,
+    showTill = true,
+}: BusinessFiltersBarProps) {
     const { branches } = usePage<BranchSharedData>().props;
 
     const chooseShop = (value: string) => {
@@ -63,13 +75,22 @@ export function BusinessFiltersBar({ filters, context, periods, compares, onChan
     return (
         <div className="flex flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
-                {showDates && <PeriodSelect value={filters.period} periods={periods} onChange={(period) => onChange(businessQuery(filters, { period }))} />}
+                {showDates && (
+                    <PeriodSelect value={filters.period} periods={periods} onChange={(period) => onChange(businessQuery(filters, { period }))} />
+                )}
                 {showDates && showCompare && (
-                    <CompareSelect value={filters.compare} compares={compares} onChange={(compare) => onChange(businessQuery(filters, { compare }))} />
+                    <CompareSelect
+                        value={filters.compare}
+                        compares={compares}
+                        onChange={(compare) => onChange(businessQuery(filters, { compare }))}
+                    />
                 )}
 
                 {context.restricted ? (
-                    <span className="bg-card text-foreground inline-flex h-9 w-full items-center gap-2 rounded-md border px-3 text-sm sm:w-auto" title="Your account is limited to this shop">
+                    <span
+                        className="bg-card text-foreground inline-flex h-9 w-full items-center gap-2 rounded-md border px-3 text-sm sm:w-auto"
+                        title="Your account is limited to this shop"
+                    >
                         <Store className="text-muted-foreground size-4" aria-hidden />
                         <span className="truncate">{context.branch?.name ?? 'Your shop'}</span>
                         <Lock className="text-muted-foreground ml-auto size-3.5 sm:ml-1" aria-label="Your shop only" />
@@ -92,8 +113,11 @@ export function BusinessFiltersBar({ filters, context, periods, compares, onChan
                     </Select>
                 )}
 
-                {context.branch && context.tills.length > 1 && (
-                    <Select value={filters.till ?? ALL} onValueChange={(value) => onChange(businessQuery(filters, { till: value === ALL ? null : value }))}>
+                {showTill && context.branch && context.tills.length > 1 && (
+                    <Select
+                        value={filters.till ?? ALL}
+                        onValueChange={(value) => onChange(businessQuery(filters, { till: value === ALL ? null : value }))}
+                    >
                         <SelectTrigger className="bg-card h-9 w-full sm:w-52" aria-label="Till">
                             <Monitor className="text-muted-foreground size-4" aria-hidden />
                             <SelectValue />
@@ -112,7 +136,9 @@ export function BusinessFiltersBar({ filters, context, periods, compares, onChan
                 )}
             </div>
 
-            {showDates && filters.period === 'custom' && <CustomRangeForm filters={filters} onApply={(from, to) => onChange(businessQuery(filters, { period: 'custom', from, to }))} />}
+            {showDates && filters.period === 'custom' && (
+                <CustomRangeForm filters={filters} onApply={(from, to) => onChange(businessQuery(filters, { period: 'custom', from, to }))} />
+            )}
         </div>
     );
 }
