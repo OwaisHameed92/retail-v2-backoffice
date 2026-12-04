@@ -67,6 +67,7 @@ enum CompanyRole: string
                 Ability::StoreManage,
                 Ability::OrdersOnline,
                 Ability::SalonManage,
+                Ability::DryCleaningView,
             ],
             self::Accountant => [
                 Ability::DashboardView,

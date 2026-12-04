@@ -1,3 +1,4 @@
+import { type CustomerDryCleaning } from '@/components/app/drycleaning/types';
 import { type CustomerPrivacyProps } from '@/components/app/privacy/types';
 import { type Paginated } from '@/components/shared/data-table';
 
@@ -140,6 +141,8 @@ export interface CustomerShowProps {
     canEmail: boolean;
     /** Owners only (privacy.manage, module 7.7). */
     privacy: CustomerPrivacyProps | null;
+    /** Dry Cleaner D2: the "Dry cleaning" tab; null for a business without a dry cleaner shop. */
+    dryCleaning: CustomerDryCleaning | null;
     readOnlyReason: 'oneShop' | null;
 }
 

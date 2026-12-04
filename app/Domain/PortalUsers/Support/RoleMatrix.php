@@ -3,6 +3,7 @@
 namespace App\Domain\PortalUsers\Support;
 
 use App\Domain\Billing\Support\ManualCollection;
+use App\Domain\DryCleaning\Support\DryCleanerShops;
 use App\Domain\OnlineStore\Support\OnlineStoreSwitch;
 use App\Domain\Salon\Support\SalonOnline;
 use App\Domain\Shared\Country\CountryModules;
@@ -51,6 +52,7 @@ final class RoleMatrix
         'accounts.export' => ['Money', 'Export journals to Xero, QuickBooks or Sage'],
         'ai.use' => ['Business', 'Ask the AI assistant about the business'],
         'salon.manage' => ['Selling', 'Salon: stylists\' calendar feeds and online booking requests'],
+        'drycleaning.view' => ['Selling', 'Dry cleaning: tickets, production, alterations, uncollected goods and claims'],
     ];
 
     /** One line per role for pickers and the matrix header. */
@@ -95,6 +97,11 @@ final class RoleMatrix
 
             // Salon W3b: the salon row only while SALON_ONLINE is on (and, for a business, where it has a salon shop).
             if ($key === Ability::SalonManage->value && ! ($company !== null ? SalonOnline::availableFor($company) : SalonOnline::enabled())) {
+                continue;
+            }
+
+            // Dry Cleaner D2: the dry cleaning row only for a business with a dry cleaner shop (and on the admin matrix).
+            if ($key === Ability::DryCleaningView->value && $company !== null && ! DryCleanerShops::anyDryCleaner($company->id)) {
                 continue;
             }
 

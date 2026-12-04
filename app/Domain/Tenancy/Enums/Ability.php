@@ -105,4 +105,7 @@ enum Ability: string
 
     /** Salon W3b: the "Salon" page (stylists' calendar feeds on and off, online booking requests read only). Owner and manager; only for salon shops while SALON_ONLINE is on. */
     case SalonManage = 'salon.manage';
+
+    /** Dry Cleaner D2: the "Dry cleaning" pages (tickets, production, alterations, uncollected goods, claims), read only. Owner and manager (a one-shop manager: their shop); only for a business with a dry cleaner shop. */
+    case DryCleaningView = 'drycleaning.view';
 }

@@ -4,6 +4,7 @@ namespace App\Domain\Customers\Queries;
 
 use App\Domain\Customers\Support\CustomerFormat;
 use App\Domain\Customers\Support\MarketingConsent;
+use App\Domain\DryCleaning\Queries\CustomerDryCleaning;
 use App\Domain\Privacy\Queries\CustomerPrivacy;
 use App\Domain\Shared\Support\Money;
 use App\Domain\Tenancy\CurrentCompany;
@@ -51,6 +52,8 @@ final class CustomerDetail
             'canEdit' => self::canEdit() && $customer->anonymised_at === null,
             'canEmail' => self::canEmail($customer),
             'privacy' => $tenancy->can(Ability::PrivacyManage) ? CustomerPrivacy::for($customer) : null,
+            // Dry Cleaner D2: the "Dry cleaning" group, only for a business with a dry cleaner shop (else null).
+            'dryCleaning' => CustomerDryCleaning::for($tenancy, $customer),
             'readOnlyReason' => $tenancy->can(Ability::CustomersManage) && $tenancy->restrictedBranchId() !== null ? 'oneShop' : null,
         ];
     }

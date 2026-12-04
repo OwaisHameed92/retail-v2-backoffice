@@ -1349,6 +1349,16 @@ in v1.4.1. We wrote the contract proposal for the EPOS till team and built the p
 | Changed by EPOS (2026-12-02) | Master data stays portal-editable directly. Tickets, claims, invoices, uncollected, alterations, plant send-out and plants / tailors will be changeable through a new request row (like SalonOnlineBooking: the portal writes, the till applies and answers applied / refused + reason). Not built until the new pack with its spec, schema and samples arrives (D5). Counter-only: intake and tags, hand-back and payment, rack audit, intake photos |
 | Release | Not merged or deployed without the owner's yes (EPOS and owner, 2026-12-02) |
 
+## Dry cleaning pages (D2) (2026-12-03; `docs/drycleaner.md` "D2")
+
+| Topic | Decision |
+|---|---|
+| Who sees them | One portal ability `drycleaning.view`, owner and manager (like `salon.manage`); staff and accountants do not (tickets carry customers' names, phones and addresses). The till's nine `drycleaner.*` rights stay till rights: they decide what till staff may do, not what portal users see |
+| Which businesses | Only one with a dry cleaner shop (the till's switch): elsewhere no menu item, no role row, 404. A one-shop user whose shop is not a dry cleaner: 404 |
+| Read only | Every page reads the till's rows; no write route. Ticket actions wait for the EPOS request row (D5) |
+| Money and states | A ticket's money is its CustomerOrder's (owed = goods − paid, the till's `balanceDue`). Open = in progress or ready; disposed is closed though its order shows a balance (decision Z4). Overdue only in progress past `readyAt`. Uncollected ages from `readyStampedAt` |
+| Unknown list values | Shown as the till sent them (raw column), never blank, so a newer till's value still reads |
+
 ## Salon online booking and queue join (W3a) (2026-11-08; `docs/salon.md` "W3a")
 
 | Topic | Decision |

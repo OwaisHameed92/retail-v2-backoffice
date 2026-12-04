@@ -27,6 +27,7 @@ import {
     Settings,
     ShieldAlert,
     ShieldCheck,
+    Shirt,
     ShoppingBag,
     ShoppingCart,
     Smartphone,
@@ -101,6 +102,14 @@ export function tenantNavGroups(path: string): TenantNavGroup[] {
                 { title: 'Pharmacy', icon: Pill, href: '/app/pharmacy', active: startsWithPath(path, '/app/pharmacy'), ability: 'pharmacy.view' },
                 // Salon W3b: `salon.manage` is only shared for a salon business while SALON_ONLINE is on (ServiceModules).
                 { title: 'Salon', icon: Scissors, href: '/app/salon', active: startsWithPath(path, '/app/salon'), ability: 'salon.manage' },
+                // Dry Cleaner D2: `drycleaning.view` is only shared for a business with a dry cleaner shop (ServiceModules).
+                {
+                    title: 'Dry cleaning',
+                    icon: Shirt,
+                    href: '/app/dry-cleaning',
+                    active: startsWithPath(path, '/app/dry-cleaning'),
+                    ability: 'drycleaning.view',
+                },
                 { title: 'Parcels', icon: PackageOpen, href: '/app/parcels', active: startsWithPath(path, '/app/parcels'), ability: 'parcels.view' },
             ],
         },
