@@ -154,11 +154,39 @@ Tests: `DryCleaningPriceListTest`, `DryCleaningSettingsTest`, `DryCleaningAccoun
 `DryCleanerHiddenTest` (and the route check in `DryCleaningPagesTest`: every write route is a company-wide list or the
 settings, and needs `drycleaning.manage`). Checked in the browser on a scratch database.
 
+## D4: the Dry cleaning reports
+
+`/app/reports`, area "Dry cleaning" (PORTAL-ADMIN §3.10, `samples/reports.json`): the till's eleven `drycleaner.*`
+reports, each a `ReportKind` case (`drycleaner-…`, `tillKey()` gives the till's key) and a builder in
+`app/Domain/DryCleaning/Reports`, built from the rows (the till uploads no report output, §6 item 7). On screen, as CSV
+and printable, like every report.
+
+| Report | Built from | Dates |
+|---|---|---|
+| Pieces in store | Pieces of open tickets neither collected nor disposed of, by stage, service and shop | now |
+| Due today and overdue | Tickets in progress with `readyAt` before tonight; overdue = passed | now |
+| Production | `DryCleanPieceEvent` moves, by stage moved to, staff member and shop | yes |
+| Takings by service and garment | Lines of completed collection sales (a piece's `collectedSaleId`) by their item's service (none = "Other charges") and name; gross = `goodsTotal`, net = − `vatAmount`. Deposits and part payments taken are shown apart, never as sales | yes |
+| Deposits held | Open tickets' `CustomerOrderPayment` deposits and part payments, less refunds | now |
+| Uncollected (by age) | Ready tickets by days since `readyStampedAt` (under 14, 14+, 30+, 60+, 90+), and those waiting 14+ days with letters sent | now |
+| Disposals | `DryCleanDisposal` by `at`: raised, costs, owed back, not paid out yet | yes |
+| Claims | `DryCleanClaim` by `openedAt`; paid = refund, compensation or price cut, accepted or closed | yes |
+| Account invoices | `DryCleanAccountInvoice` by `issuedAt` (a draft by `createdAt`); void listed, left out of totals | yes |
+| Tickets by staff | Tickets by `droppedAt` and `createdByUserId` (and shop, across shops); value at the order totals; cancelled apart | yes |
+| Price list | Live items by service (list price, express, ready in, priced by) and active upcharges, with the DMCC note | now |
+
+Who and where (`ReportController`): listed and opened only for a business with a dry cleaner shop, a one-shop user only
+when theirs is one, else not listed and 404. The three the till puts behind a dry cleaning right as well (disposals,
+claims, account invoices: `dataPermissions`) also need `drycleaning.view`, so an accountant sees eight. A report reads the
+shop picked in the top bar when it is a dry cleaner, else every dry cleaner shop; a picked shop that is not one shows
+"Not a dry cleaner shop" and no figures. The till filter is hidden and ignored (the rows are the shop's); none compares
+or groups by period. The till's cashier filter of Tickets by staff is the table itself (a row a staff member).
+
 ## What comes next (EPOS answers of 2026-12-02)
 
 | # | Module | Notes |
 |---|---|---|
 | D2 | Read-only screens | Done (above): Tickets, Production, Alterations, Uncollected, Claims, the customer card's Dry cleaning tab |
 | D3 | Editable master data | Done (above) |
-| D4 | Reports | The 11 `drycleaner.*` reports of `samples/reports.json` |
+| D4 | Reports | Done (above, "D4") |
 | D5 | Ticket requests | **Changed by EPOS 2026-12-02:** tickets, claims, invoices, uncollected, alterations, plant send-out and plants / tailors become changeable from the portal through a new request row (like SalonOnlineBooking): the portal writes a request, the till applies it by its own rules and answers applied / refused with a reason; the portal never changes a ticket's rows itself. Counter-only: taking garments in and tags, handing back and taking the money, rack audit, intake photos. Spec, schema and samples come in a new pack; nothing is built until it arrives |

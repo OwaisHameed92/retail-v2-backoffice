@@ -68,7 +68,11 @@ export default function ReportShow(props: ReportShowProps) {
             <PageHeader
                 title={report.label}
                 back={{ href: route('app.reports.index'), label: 'Reports' }}
-                description={report.usesDates ? `${where}, ${dayRange(filters.from, filters.to)}.` : `${where}, stock now.`}
+                description={
+                    report.usesDates
+                        ? `${where}, ${dayRange(filters.from, filters.to)}.`
+                        : `${where}, ${report.section === 'Dry cleaning' ? 'as it stands now' : 'stock now'}.`
+                }
                 actions={
                     <div className="flex flex-wrap items-center gap-2">
                         {freshness && <Freshness info={freshness} loading={loading} />}
@@ -122,6 +126,7 @@ export default function ReportShow(props: ReportShowProps) {
                         onLoading={setLoading}
                         showDates={report.usesDates}
                         showCompare={report.compares}
+                        showTill={report.usesTill}
                     />
                 </div>
                 {report.groups && (
@@ -147,7 +152,11 @@ export default function ReportShow(props: ReportShowProps) {
             <div className={cn('flex flex-col gap-6 transition-opacity', loading && 'pointer-events-none opacity-60')} aria-busy={loading}>
                 {!result.available ? (
                     <SectionCard>
-                        <EmptyState icon={Boxes} title="Comes with stock control (module 5.1)" body={result.notes.join(' ')} />
+                        <EmptyState
+                            icon={Boxes}
+                            title={result.unavailableTitle ?? 'Comes with stock control (module 5.1)'}
+                            body={result.notes.join(' ')}
+                        />
                     </SectionCard>
                 ) : (
                     <>

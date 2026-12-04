@@ -7,7 +7,30 @@ import { taxName } from '@/lib/country';
 import { cn } from '@/lib/utils';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Banknote, Boxes, ChevronRight, Clock, CreditCard, type LucideIcon, Package, Percent, Receipt, RotateCcw, Tag, Users } from 'lucide-react';
+import {
+    AlarmClock,
+    Banknote,
+    BookOpen,
+    Boxes,
+    ChevronRight,
+    Clock,
+    CreditCard,
+    FileText,
+    Hourglass,
+    Package,
+    Percent,
+    PiggyBank,
+    Receipt,
+    RotateCcw,
+    ShieldAlert,
+    Shirt,
+    Tag,
+    Trash2,
+    UserCheck,
+    Users,
+    Workflow,
+    type LucideIcon,
+} from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [{ title: 'Reports', href: '/app/reports' }];
 
@@ -22,6 +45,17 @@ const ICONS: Record<ReportKey, { icon: LucideIcon; tone: ChartTone }> = {
     hourly: { icon: Clock, tone: 'info' },
     stock: { icon: Boxes, tone: 'warning' },
     shifts: { icon: Banknote, tone: 'success' },
+    'drycleaner-pieces-in-store': { icon: Shirt, tone: 'primary' },
+    'drycleaner-due-and-overdue': { icon: AlarmClock, tone: 'danger' },
+    'drycleaner-production': { icon: Workflow, tone: 'info' },
+    'drycleaner-takings-by-service': { icon: Receipt, tone: 'success' },
+    'drycleaner-deposits-held': { icon: PiggyBank, tone: 'warning' },
+    'drycleaner-uncollected-aging': { icon: Hourglass, tone: 'warning' },
+    'drycleaner-disposals': { icon: Trash2, tone: 'danger' },
+    'drycleaner-claims': { icon: ShieldAlert, tone: 'danger' },
+    'drycleaner-account-invoices': { icon: FileText, tone: 'violet' },
+    'drycleaner-tickets-by-staff': { icon: UserCheck, tone: 'info' },
+    'drycleaner-price-list': { icon: BookOpen, tone: 'primary' },
 };
 
 /**
@@ -64,7 +98,10 @@ export default function ReportsIndex({ reports, filters, context }: ReportIndexP
                                             <span className={cn('flex size-10 items-center justify-center rounded-full', toneCircle[tone])}>
                                                 <Icon className="size-5" aria-hidden />
                                             </span>
-                                            <ChevronRight className="text-muted-foreground size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                                            <ChevronRight
+                                                className="text-muted-foreground size-4 transition-transform group-hover:translate-x-0.5"
+                                                aria-hidden
+                                            />
                                         </div>
                                         <div>
                                             <p className="text-foreground font-semibold tracking-tight">{r.label}</p>

@@ -2,7 +2,28 @@ import { type BusinessContext, type BusinessFilters } from '@/components/app/das
 import { type FreshnessInfo, type Option, type TradingCompare, type TradingPeriod } from '@/components/shared/trading/types';
 
 /** Matches `App\Domain\Reporting\Reports\ReportKind`. */
-export type ReportKey = 'sales' | 'products' | 'refunds' | 'discounts' | 'vat' | 'tenders' | 'staff' | 'hourly' | 'stock' | 'shifts';
+export type ReportKey =
+    | 'sales'
+    | 'products'
+    | 'refunds'
+    | 'discounts'
+    | 'vat'
+    | 'tenders'
+    | 'staff'
+    | 'hourly'
+    | 'stock'
+    | 'shifts'
+    | 'drycleaner-pieces-in-store'
+    | 'drycleaner-due-and-overdue'
+    | 'drycleaner-production'
+    | 'drycleaner-takings-by-service'
+    | 'drycleaner-deposits-held'
+    | 'drycleaner-uncollected-aging'
+    | 'drycleaner-disposals'
+    | 'drycleaner-claims'
+    | 'drycleaner-account-invoices'
+    | 'drycleaner-tickets-by-staff'
+    | 'drycleaner-price-list';
 
 export type ReportGrouping = 'day' | 'week' | 'month';
 
@@ -17,6 +38,8 @@ export interface ReportOption {
 /** `ReportController::meta()`. */
 export interface ReportMeta extends ReportOption {
     usesDates: boolean;
+    /** False for the Dry cleaning reports: their rows are the shop's, not one till's. */
+    usesTill: boolean;
     compares: boolean;
     groups: boolean;
     views: { value: string; label: string }[];
@@ -77,6 +100,8 @@ export interface ReportResultData {
     chart: SeriesChart | HeatmapChart | null;
     notes: string[];
     available: boolean;
+    /** Heading when `available` is false (else the stock wording). */
+    unavailableTitle: string | null;
 }
 
 export interface ReportShowProps {
