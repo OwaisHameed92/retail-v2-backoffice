@@ -20,7 +20,19 @@ REL=$(date -u +%Y%m%d%H%M%S)
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
+# Build with a Node new enough for Vite (CI uses 22). An old Node (e.g. 14) fails the build yet exits 0, which would
+# ship whatever stale public/build is on disk: refuse it, and ship only a build made now.
+NODE_MAJOR=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
+if [ "$NODE_MAJOR" -lt 20 ]; then
+    echo "Node $(node -v 2>/dev/null || echo 'not found') is too old to build the frontend (20 or newer; CI uses 22). Run: nvm use" >&2
+    exit 1
+fi
+rm -rf public/build
 npm run build >/dev/null
+if [ ! -s public/build/manifest.json ]; then
+    echo "The frontend build made no public/build/manifest.json: nothing shipped." >&2
+    exit 1
+fi
 git archive HEAD | tar -x -C "$TMP"
 cp -R public/build "$TMP/public/build"
 COPYFILE_DISABLE=1 tar --no-xattrs -czf "$TMP.tgz" -C "$TMP" . 2>/dev/null || COPYFILE_DISABLE=1 tar -czf "$TMP.tgz" -C "$TMP" .
