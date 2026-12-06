@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * The Accounts screen (D3, PORTAL-ADMIN §3.6): business accounts and their price lists (company-wide, editable) and the
  * account invoices (each shop's, read only). An invoice's paid amount is read from the customer ledger: the
- * `payment` rows whose note is the invoice number (README §4); making, issuing, sending, voiding and marking paid
+ * `payment` rows whose note is the invoice number (README §4); making, issuing, sending, voiding and marking paid (D5d)
  * stay on the till.
  */
 final class AccountsPage
@@ -78,6 +78,11 @@ final class AccountsPage
                 ->whereColumn('customer_transactions.company_id', 'dry_clean_account_invoices.company_id')
                 ->whereColumn('customer_transactions.customer_id', 'dry_clean_account_invoices.customer_id')
                 ->whereColumn('customer_transactions.note', 'dry_clean_account_invoices.number'), 'paid_amount')
+            ->selectSub(DB::table('dry_clean_account_invoice_lines')->selectRaw('count(*)')->whereNull('deleted_at')
+                ->whereColumn('dry_clean_account_invoice_lines.invoice_id', 'dry_clean_account_invoices.id'), 'lines_count')
+            ->selectSub(DB::table('dry_clean_accounts')->select('invoice_email')->whereNull('deleted_at')
+                ->whereColumn('dry_clean_accounts.company_id', 'dry_clean_account_invoices.company_id')
+                ->whereColumn('dry_clean_accounts.customer_id', 'dry_clean_account_invoices.customer_id')->limit(1), 'account_email')
             ->when($status !== null, fn (Builder $q) => $q->where('dry_clean_account_invoices.status', $status));
 
         return TableQuery::from($request)->sortable(['issued_at', 'due_at'])->defaultSort('issued_at', 'desc')->defaultPerPage(25)
@@ -89,6 +94,9 @@ final class AccountsPage
                 'gross' => CashLookup::money($i->gross) ?? '0.00', 'agentCommission' => CashLookup::money($i->agent_commission),
                 'status' => Rows::value($i, 'status'), 'sentAt' => Rows::at($i, 'sent_at'),
                 'paid' => Money::normalise($i->getAttribute('paid_amount') ?? '0'),
+                // D5d: what the invoice request forms need.
+                'shopId' => (string) $i->branch_id, 'rowVersion' => (int) $i->row_version, 'note' => Rows::text($i->note),
+                'lines' => (int) $i->getAttribute('lines_count'), 'accountEmail' => Rows::text($i->getAttribute('account_email')),
             ]);
     }
 

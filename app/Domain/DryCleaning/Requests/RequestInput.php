@@ -3,6 +3,7 @@
 namespace App\Domain\DryCleaning\Requests;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -57,6 +58,57 @@ final class RequestInput
         }
 
         return $time->utc();
+    }
+
+    /**
+     * A shop date (`Y-m-d`, as a date input sends it); null when left empty.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public static function date(array $input, string $key, string $message): ?CarbonImmutable
+    {
+        $value = is_string($input[$key] ?? null) ? trim($input[$key]) : '';
+
+        if ($value === '') {
+            return null;
+        }
+
+        $date = preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) === 1 ? CarbonImmutable::createFromFormat('!Y-m-d', $value, 'UTC') : null;
+
+        if ($date === null || $date->format('Y-m-d') !== $value) {
+            self::fail($key, $message);
+        }
+
+        return $date;
+    }
+
+    /**
+     * An amount in pounds (at most two decimals, 0 to `max`) as the till reads it, a JSON number; null when left empty.
+     *
+     * @param  array<string, mixed>  $input
+     */
+    public static function money(array $input, string $key, string $message, float $max = 99999.99): ?float
+    {
+        $value = $input[$key] ?? null;
+        $value = is_int($value) || is_float($value) ? (string) $value : (is_string($value) ? trim(str_replace(['£', ','], '', $value)) : null);
+
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        if (preg_match('/^\d+(\.\d{1,2})?$/', $value) !== 1 || (float) $value > $max) {
+            self::fail($key, $message);
+        }
+
+        return round((float) $value, 2);
+    }
+
+    /** A row's enum column as the till's name (`draft`, `offered`…). */
+    public static function status(Model $row, string $column): ?string
+    {
+        $value = $row->getAttribute($column);
+
+        return $value instanceof \BackedEnum ? (string) $value->value : ($value === null ? null : (string) $value);
     }
 
     public static function iso(?CarbonImmutable $time): ?string

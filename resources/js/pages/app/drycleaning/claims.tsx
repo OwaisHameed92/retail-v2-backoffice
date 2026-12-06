@@ -1,3 +1,4 @@
+import { ClaimRequestDialog, type ClaimAsk, type ClaimStep } from '@/components/app/drycleaning/claim-request-dialog';
 import { CompensationTable } from '@/components/app/drycleaning/compensation-table';
 import {
     CLAIM_KIND,
@@ -15,15 +16,39 @@ import { type ClaimsProps } from '@/components/app/drycleaning/types';
 import { DataTable, useTableQuery } from '@/components/shared/data-table';
 import { EmptyState } from '@/components/shared/empty-state';
 import { PageTabs } from '@/components/shared/page-tabs';
+import { RowActions, type RowAction } from '@/components/shared/row-actions';
 import { money, number } from '@/components/shared/trading/format';
 import { type ColumnDef } from '@tanstack/react-table';
 import { ShieldAlert } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
-const ONLY = ['claims', 'counts', 'group', 'bands', 'filters', 'canEditLists'];
+const ONLY = ['claims', 'counts', 'group', 'bands', 'filters', 'canEditLists', 'canRequest'];
 
 type Row = ClaimsProps['claims']['data'][number];
 
-const columns: ColumnDef<Row>[] = [
+/** What may be asked of the till for a claim in this status (the till still decides: drycleaner/requests/d-claims.md). */
+function offered(row: Row, ask: (a: ClaimAsk) => void): RowAction[] {
+    const status = row.status ?? '';
+    const closed = status === 'closed' || status === 'rejected';
+    const step = (s: ClaimStep, label: string, hidden: boolean, destructive = false): RowAction => ({
+        label,
+        hidden,
+        destructive,
+        onSelect: () => ask({ action: 'claimStep', claim: row, step: s }),
+    });
+
+    return [
+        { label: 'Make an offer', hidden: closed || status === 'accepted', onSelect: () => ask({ action: 'claimOffer', claim: row }) },
+        step('accepted', 'Customer accepted', status !== 'offered'),
+        step('declined', 'Customer turned it down', status !== 'offered'),
+        step('note', 'Add a note', status === 'closed'),
+        step('reopen', 'Reopen', !closed),
+        { label: 'Close', hidden: closed, onSelect: () => ask({ action: 'claimClose', claim: row }) },
+        step('reject', 'Reject the claim', closed, true),
+    ];
+}
+
+const baseColumns: ColumnDef<Row>[] = [
     {
         id: 'opened_at',
         header: 'Opened',
@@ -91,9 +116,29 @@ const columns: ColumnDef<Row>[] = [
     { id: 'status', header: 'Status', meta: { mobile: 'aside' }, cell: ({ row }) => <Pill map={CLAIM_STATUS} value={row.original.status} /> },
 ];
 
-/** D2, PORTAL-ADMIN §3.8: damage, loss and not-done claims, and the compensation table, read only. */
-export default function DryCleaningClaims({ claims, counts, group, bands, filters, canEditLists }: ClaimsProps) {
+/**
+ * D2, PORTAL-ADMIN §3.8: damage, loss and not-done claims, and the compensation table. D5d: owners and managers ask
+ * the shop's till to make an offer, record the customer's answer, add a note, reject, close or reopen a claim
+ * (request group d); a claim is opened from its ticket. No money moves here.
+ */
+export default function DryCleaningClaims({ claims, counts, group, bands, filters, canEditLists, canRequest }: ClaimsProps) {
     const { update, loading } = useTableQuery({ only: ONLY });
+    const [asking, setAsking] = useState<ClaimAsk | null>(null);
+    const columns = useMemo<ColumnDef<Row>[]>(
+        () =>
+            canRequest
+                ? [
+                      ...baseColumns,
+                      {
+                          id: 'actions',
+                          header: () => <span className="sr-only">Actions</span>,
+                          meta: { align: 'right', mobile: 'actions' },
+                          cell: ({ row }) => <RowActions label="Ask the shop about this claim" actions={offered(row.original, setAsking)} />,
+                      },
+                  ]
+                : baseColumns,
+        [canRequest],
+    );
     const tab = (value: ClaimsProps['group']) => ({
         value,
         label: { open: 'Open', offered: 'Offered', closed: 'Closed', all: 'All' }[value],
@@ -104,7 +149,11 @@ export default function DryCleaningClaims({ claims, counts, group, bands, filter
         <DryCleaningPageLayout
             tab="claims"
             title="Claims"
-            description={`Damage, loss and not-done claims. Offers, refunds and pay-outs go through the till. ${TILL_ONLY}`}
+            description={
+                canRequest
+                    ? "Damage, loss and not-done claims. Use … on a claim to ask the shop's till to record an offer or a step; open a claim from its ticket. Refunds, pay-outs and re-cleans happen at the counter."
+                    : `Damage, loss and not-done claims. Offers, refunds and pay-outs go through the till. ${TILL_ONLY}`
+            }
         >
             <PageTabs
                 label="Claims by status"
@@ -128,6 +177,8 @@ export default function DryCleaningClaims({ claims, counts, group, bands, filter
             </div>
 
             <CompensationTable bands={bands} canEdit={canEditLists} />
+
+            <ClaimRequestDialog ask={asking} onClose={() => setAsking(null)} />
         </DryCleaningPageLayout>
     );
 }
