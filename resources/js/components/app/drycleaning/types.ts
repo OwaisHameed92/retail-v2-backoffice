@@ -141,6 +141,8 @@ export interface NoticeRow {
     amountOwed: string | null;
     address: string | null;
     body: string | null;
+    /** When the till made the letter (D5e). */
+    createdAt: string | null;
 }
 
 /** A request about this ticket or one of its pieces (D5b), with the till's answer as sent. */
@@ -176,6 +178,8 @@ export interface TicketDetailProps {
     pieces: (PieceRow & { rowVersion: number })[];
     requests: TicketRequestRow[];
     canRequest: boolean;
+    /** D5e: may ask to dispose of the goods (the owner). */
+    canDispose: boolean;
     events: {
         id: string;
         at: string | null;
@@ -293,13 +297,23 @@ export interface AlterationsProps {
 
 export interface UncollectedProps {
     tickets: Paginated<
-        TicketRow & { days: number | null; notices: number; lastNoticeAt: string | null; lastContactAt: string | null; lastReminderAt: string | null }
+        TicketRow & {
+            days: number | null;
+            notices: number;
+            lastNoticeAt: string | null;
+            lastContactAt: string | null;
+            lastReminderAt: string | null;
+            rowVersion: number;
+        }
     >;
     waiting: number;
     buckets: { days: number; tickets: number; owed: string }[];
     age: number | null;
     disposals: (DisposalRow & { ticketNo: number | null; shop: string | null })[];
     filters: DryCleaningFilters;
+    canRequest: boolean;
+    /** D5e: disposing of the goods is the owner's alone. */
+    canDispose: boolean;
 }
 
 export interface ClaimsProps {

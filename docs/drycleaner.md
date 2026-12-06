@@ -272,8 +272,25 @@ The Claims list shows each claim's `charged` (the piece's price, or the ticket's
 figure (declared value × the band's percent, to the penny) to guide the offer; whether an amount is over what was
 charged, and a refund being the whole price, the till answers. Tests: `DryCleaningInvoiceClaimRequestsTest`.
 
-Next, only on the owner's go-ahead: D5e group (e) uncollected goods (letters printed from `bodySnapshot`, disposal
-owner-only).
+## D5e: uncollected goods (group e)
+
+Same route (`POST /app/dry-cleaning/requests`, `drycleaning.manage`, a one-shop manager for their shop's tickets);
+`DryCleaning\Requests\UncollectedRequestPayload` builds them, always aimed at the ticket. From the Uncollected list (row
+⋯) and the ticket page ("Ask the shop" while the ticket is ready; its Letters section). **Never automatic** (Torts
+(Interference with Goods) Act 1977 Sch.1): each step is one click by a person. **No money moves:** what a sale leaves
+owed to the customer is paid out at the till.
+
+| Action | Where | Payload | Checked on the portal first (the till's own rule) |
+|---|---|---|---|
+| `uncollectedContact` | Log a contact | `kind` (call, text, email, letter, visit, other), `note` | a note (≤ 500) |
+| `uncollectedNotice` `prepare` | Make a notice to collect / of intention to sell / a reminder | `step`, `kind`, `saleDate` (intention only; empty = the till's 3 months and 7 days) | ticket ready, not collected / cancelled / disposed, not disputed, no open claim; the intention needs a notice to collect given; a sale date after today |
+| `uncollectedNotice` `posted` | ticket page, Letters: Record as given | `step`, `noticeId`, `method`, `trackingNo`, `postedOn` (empty = today), `tellCustomer` | the ticket's letter, not given yet, ticket still held; notice to collect by hand or post, intention Signed For or Special Delivery with a tracking number; posted date not to come nor before the letter was made |
+| `uncollectedNotice` `email` | Letters: E-mail a copy | `step`, `noticeId` | the ticket's letter |
+| `uncollectedDispose` | Dispose of the goods (owner only; basedOn the ticket's version) | `kind` (sold, donated, destroyed, returnedLate), `proceeds`, `costs`, `note` | as for a letter, plus the intention to sell given and its sale date come; proceeds only for a sale |
+
+A letter is printed in the browser from the till's `bodySnapshot` (Print, under Letters); the portal never writes its
+wording. The uncollected period, an address, a sale date too soon and goods that may not be the customer's the till
+answers. Tests: `DryCleaningUncollectedRequestsTest`.
 
 ## What comes next (EPOS answers of 2026-12-02)
 
@@ -282,4 +299,4 @@ owner-only).
 | D2 | Read-only screens | Done (above): Tickets, Production, Alterations, Uncollected, Claims, the customer card's Dry cleaning tab |
 | D3 | Editable master data | Done (above) |
 | D4 | Reports | Done (above, "D4") |
-| D5 | Requests | Pack 2026-12-03 arrived. D5a (the request row, sync, the Requests list and cancel), D5b (ticket page) and D5c (Production, Alterations) live; D5d (Accounts invoices, Claims) built; D5e adds Uncollected's request forms. Counter-only, never a request: taking garments in and tags, handing back and taking the money, rack audit, intake photos |
+| D5 | Requests | Pack 2026-12-03 arrived. D5a (the request row, sync, the Requests list and cancel), D5b (ticket page), D5c (Production, Alterations), D5d (Accounts invoices, Claims) and D5e (Uncollected, letters, disposal) live: the portal side is complete, the till side waits for its release (`docs/handoff/epos-drycleaner-requests.md`). Counter-only, never a request: taking garments in and tags, handing back and taking the money, rack audit, intake photos |

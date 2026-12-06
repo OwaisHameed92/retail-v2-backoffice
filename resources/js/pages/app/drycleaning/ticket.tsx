@@ -26,6 +26,7 @@ import {
 } from '@/components/app/drycleaning/format';
 import { TicketRequestDialog, type TicketAction } from '@/components/app/drycleaning/ticket-request-dialog';
 import { type TicketDetailProps } from '@/components/app/drycleaning/types';
+import { printLetter, UncollectedRequestDialog, type UncollectedAsk } from '@/components/app/drycleaning/uncollected-request-dialog';
 import { DescriptionList } from '@/components/shared/description-list';
 import { PageHeader } from '@/components/shared/page-header';
 import { SectionCard } from '@/components/shared/section-card';
@@ -85,10 +86,27 @@ function Muted({ children }: { children: ReactNode }) {
  * (group a), listed here with its answers.
  */
 export default function DryCleaningTicket(props: TicketDetailProps) {
-    const { ticket, pieces, events, payments, sales, messages, alterations, claims, notices, contacts, disposals, photos, requests, canRequest } =
-        props;
+    const {
+        ticket,
+        pieces,
+        events,
+        payments,
+        sales,
+        messages,
+        alterations,
+        claims,
+        notices,
+        contacts,
+        disposals,
+        photos,
+        requests,
+        canRequest,
+        canDispose,
+    } = props;
     const [asking, setAsking] = useState<TicketAction | null>(null);
     const [claiming, setClaiming] = useState<ClaimAsk | null>(null);
+    const [uncollected, setUncollected] = useState<UncollectedAsk | null>(null);
+    const held = { id: ticket.id, ticketNo: ticket.ticketNo, rowVersion: ticket.rowVersion };
     const { abilities } = usePage<SharedData>().props;
     const canSales = abilities.includes('sales.view');
     const canCustomers = abilities.includes('customers.view');
@@ -206,6 +224,54 @@ export default function DryCleaningTicket(props: TicketDetailProps) {
                                 <Button variant="outline" size="sm" onClick={() => setClaiming({ action: 'claimOpen', ticket, pieces })}>
                                     Open a claim
                                 </Button>
+                                {ticket.status === 'ready' && (
+                                    <>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => setUncollected({ action: 'uncollectedContact', ticket: held })}
+                                        >
+                                            Log a contact
+                                        </Button>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() =>
+                                                setUncollected({
+                                                    action: 'uncollectedNotice',
+                                                    step: 'prepare',
+                                                    ticket: held,
+                                                    kind: 'noticeToCollect',
+                                                })
+                                            }
+                                        >
+                                            Make a notice to collect
+                                        </Button>
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() =>
+                                                setUncollected({
+                                                    action: 'uncollectedNotice',
+                                                    step: 'prepare',
+                                                    ticket: held,
+                                                    kind: 'noticeOfIntentionToSell',
+                                                })
+                                            }
+                                        >
+                                            Make a notice of intention to sell
+                                        </Button>
+                                        {canDispose && (
+                                            <Button
+                                                variant="outline"
+                                                size="sm"
+                                                onClick={() => setUncollected({ action: 'uncollectedDispose', ticket: held })}
+                                            >
+                                                Dispose of the goods
+                                            </Button>
+                                        )}
+                                    </>
+                                )}
                             </div>
                         )}
                         {requests.length > 0 && (
@@ -436,7 +502,14 @@ export default function DryCleaningTicket(props: TicketDetailProps) {
 
                 {(notices.length > 0 || contacts.length > 0) && (
                     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
-                        <Section title="Letters" description="Uncollected-goods letters as sent from the till.">
+                        <Section
+                            title="Letters"
+                            description={
+                                canRequest
+                                    ? 'Uncollected-goods letters the till made. Print one, hand it over or post it, then record it as given.'
+                                    : 'Uncollected-goods letters as sent from the till.'
+                            }
+                        >
                             {notices.length === 0 ? (
                                 <p className="text-muted-foreground px-4 py-3 text-sm sm:px-6">No letters sent.</p>
                             ) : (
@@ -445,8 +518,55 @@ export default function DryCleaningTicket(props: TicketDetailProps) {
                                         <details key={n.id} className="px-4 py-3 sm:px-6">
                                             <summary className="cursor-pointer text-sm">
                                                 <span className="font-medium">{word(NOTICE_KIND, n.kind)}</span>
-                                                <Muted>{` · ${word(NOTICE_METHOD, n.method)} · ${shopDateTime(n.sentAt)}${n.trackingNo ? ` · ${n.trackingNo}` : ''}`}</Muted>
+                                                <Muted>
+                                                    {n.sentAt
+                                                        ? ` · ${word(NOTICE_METHOD, n.method)} · ${shopDateTime(n.sentAt)}${n.trackingNo ? ` · ${n.trackingNo}` : ''}`
+                                                        : ` · made ${shopDateTime(n.createdAt)}, not given yet`}
+                                                </Muted>
                                             </summary>
+                                            {(canRequest || n.body) && (
+                                                <div className="mt-2 flex flex-wrap gap-2">
+                                                    {n.body && (
+                                                        <Button type="button" variant="outline" size="sm" onClick={() => printLetter(n)}>
+                                                            Print
+                                                        </Button>
+                                                    )}
+                                                    {canRequest && !n.sentAt && ticket.status === 'ready' && (
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() =>
+                                                                setUncollected({
+                                                                    action: 'uncollectedNotice',
+                                                                    step: 'posted',
+                                                                    ticket: held,
+                                                                    notice: n,
+                                                                })
+                                                            }
+                                                        >
+                                                            Record as given
+                                                        </Button>
+                                                    )}
+                                                    {canRequest && (
+                                                        <Button
+                                                            type="button"
+                                                            variant="outline"
+                                                            size="sm"
+                                                            onClick={() =>
+                                                                setUncollected({
+                                                                    action: 'uncollectedNotice',
+                                                                    step: 'email',
+                                                                    ticket: held,
+                                                                    notice: n,
+                                                                })
+                                                            }
+                                                        >
+                                                            E-mail a copy
+                                                        </Button>
+                                                    )}
+                                                </div>
+                                            )}
                                             {n.address && <p className="text-muted-foreground mt-2 text-xs whitespace-pre-line">{n.address}</p>}
                                             {n.body && <p className="mt-2 text-sm whitespace-pre-line">{n.body}</p>}
                                         </details>
@@ -577,6 +697,7 @@ export default function DryCleaningTicket(props: TicketDetailProps) {
             </div>
             <TicketRequestDialog action={asking} onClose={() => setAsking(null)} ticket={ticket} pieces={pieces} />
             <ClaimRequestDialog ask={claiming} onClose={() => setClaiming(null)} />
+            <UncollectedRequestDialog ask={uncollected} onClose={() => setUncollected(null)} />
         </AppLayout>
     );
 }

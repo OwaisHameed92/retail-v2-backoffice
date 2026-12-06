@@ -151,6 +151,8 @@ final class DryCleaningRows
             'amountOwed' => CashLookup::money($n->amount_owed),
             'address' => self::text($n->address_snapshot),
             'body' => self::text($n->body_snapshot),
+            // D5e: when the letter was made (a posted date cannot be before it); `sentAt` null = not given yet.
+            'createdAt' => self::at($n, 'created_at'),
         ];
     }
 }

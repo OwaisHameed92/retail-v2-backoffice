@@ -12,6 +12,7 @@ use App\Domain\DryCleaning\Queries\UncollectedList;
 use App\Domain\DryCleaning\Support\DryCleaningAccess;
 use App\Domain\Tenancy\CurrentCompany;
 use App\Domain\Tenancy\Enums\Ability;
+use App\Domain\Tenancy\Enums\CompanyRole;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\App\DryCleaning\DryCleaningRequest;
 use Inertia\Inertia;
@@ -59,7 +60,8 @@ class DryCleaningController extends Controller
     {
         $filters = $this->filters($request);
 
-        return $this->page('uncollected', $filters, UncollectedList::for($request, $filters));
+        // D5e: disposing of uncollected goods is the owner's alone (DryCleanRequestActions::OWNER_ONLY).
+        return $this->page('uncollected', $filters, [...UncollectedList::for($request, $filters), 'canDispose' => $this->tenancy->role() === CompanyRole::Owner]);
     }
 
     public function claims(DryCleaningRequest $request): Response

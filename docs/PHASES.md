@@ -205,8 +205,8 @@ EPOS pack `docs/contracts/drycleaner-2026-12-02/` (till 0.1.89+, released; `dryc
 | D5a | Requests (pack `docs/contracts/drycleaner-2026-12-03/`, till side not released): hub-owned `DryCleanPortalRequest` to one shop, the till's answer always wins, `PR-000001` references, cancel while waiting, Dry cleaning › Requests list; owner and manager (one-shop: their shop; disposal: owner only) | done (merged, live 2026-12-06) |
 | D5b | Request forms, group (a) tickets, on the ticket page: collection date, ticket / garment notes, mark ready, piece stage, rail slot, resend ready, dispute; checked against the till's visible rules first; the ticket's requests listed | done (merged, live 2026-12-06) |
 | D5c | Request forms, groups (b) plants and tailors, (f) alterations and send-out: Production (send to the plant, receive back, add / change / archive plants) and Alterations (hand to a tailor, back from the tailor, book / record a fitting, fitted, re-alter, no-show; add / change / archive tailors) | done (merged, live 2026-12-06) |
-| D5d | Request forms, groups (c) account invoices on Accounts › Invoices (make, issue, e-mail, void, check paid) and (d) claims (open from the ticket page; offer, customer's answer, note, reject, close, reopen on Claims); no money moves | built on `feature/drycleaner-invoice-claim-requests` |
-| D5e | Request forms, group (e) uncollected goods (contact, notice letters printed from `bodySnapshot`, dispose: owner only) | later |
+| D5d | Request forms, groups (c) account invoices on Accounts › Invoices (make, issue, e-mail, void, check paid) and (d) claims (open from the ticket page; offer, customer's answer, note, reject, close, reopen on Claims); no money moves | done (merged, live 2026-12-06) |
+| D5e | Request forms, group (e) uncollected goods on Uncollected and the ticket page: log a contact, make a notice to collect / of intention to sell / reminder, record a letter as handed over or posted, e-mail a copy, letters printed from `bodySnapshot`; dispose of the goods (owner only); the law's order checked first; no money moves | done (merged, live 2026-12-06) |
 
 ## Admin operations pages (2026-11-08)
 
