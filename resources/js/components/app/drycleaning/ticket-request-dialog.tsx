@@ -69,7 +69,7 @@ type Form = {
 };
 
 /** "2026-12-05T16:00" in UK time, for a datetime-local input. */
-function ukLocal(iso: string | null): string {
+export function ukLocal(iso: string | null): string {
     if (!iso) {
         return '';
     }

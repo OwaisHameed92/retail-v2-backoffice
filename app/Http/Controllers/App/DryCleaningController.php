@@ -11,6 +11,7 @@ use App\Domain\DryCleaning\Queries\TicketList;
 use App\Domain\DryCleaning\Queries\UncollectedList;
 use App\Domain\DryCleaning\Support\DryCleaningAccess;
 use App\Domain\Tenancy\CurrentCompany;
+use App\Domain\Tenancy\Enums\Ability;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\App\DryCleaning\DryCleaningRequest;
 use Inertia\Inertia;
@@ -73,7 +74,11 @@ class DryCleaningController extends Controller
      */
     private function page(string $page, DryCleaningFilters $filters, array $props): Response
     {
-        return Inertia::render("app/drycleaning/{$page}", [...$props, 'filters' => $filters->toArray(), 'canEditLists' => DryCleaningAccess::canEditLists($this->tenancy)]);
+        return Inertia::render("app/drycleaning/{$page}", [
+            ...$props, 'filters' => $filters->toArray(), 'canEditLists' => DryCleaningAccess::canEditLists($this->tenancy),
+            // D5c: may send requests from Production and Alterations (a one-shop manager sees only their shop's rows).
+            'canRequest' => $this->tenancy->can(Ability::DryCleaningManage),
+        ]);
     }
 
     /**

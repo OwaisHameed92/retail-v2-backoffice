@@ -75,19 +75,8 @@ final class TicketRequestPayload
             self::fail('action', 'Only a ticket still being worked on can be delayed.');
         }
 
-        $value = is_string($input['readyAt'] ?? null) ? trim($input['readyAt']) : '';
-
-        if (preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $value) !== 1) {
-            self::fail('readyAt', 'Pick the new collection date and time.');
-        }
-
-        $readyAt = CarbonImmutable::createFromFormat('Y-m-d\TH:i', $value, 'Europe/London');
-
-        if ($readyAt === null || $readyAt->format('Y-m-d\TH:i') !== $value) {
-            self::fail('readyAt', 'Pick the new collection date and time.');
-        }
-
-        $readyAt = $readyAt->utc();
+        $readyAt = RequestInput::ukTime($input, 'readyAt', 'Pick the new collection date and time.')
+            ?? self::fail('readyAt', 'Pick the new collection date and time.');
         $promised = $ticket->getRawOriginal('ready_at');
 
         if ($readyAt->lessThanOrEqualTo($now)) {
@@ -99,7 +88,7 @@ final class TicketRequestPayload
         }
 
         return [
-            'readyAt' => $readyAt->format('Y-m-d\TH:i:s\Z'),
+            'readyAt' => RequestInput::iso($readyAt),
             'reason' => self::text($input, 'reason', self::REASON_MAX),
             'notify' => (bool) ($input['notify'] ?? false),
         ];
@@ -159,7 +148,7 @@ final class TicketRequestPayload
             self::fail('stage', 'Pick the stage to move them to.');
         }
 
-        $ids = array_values(array_unique(array_filter(array_map('strval', is_array($input['pieceIds'] ?? null) ? $input['pieceIds'] : []))));
+        $ids = RequestInput::ids($input, 'pieceIds');
         $still = $pieces->filter(fn (DryCleanPiece $p) => $p->getRawOriginal('stage') !== 'collected' && $p->getRawOriginal('collected_at') === null && $p->getRawOriginal('disposed_at') === null)
             ->pluck('id')->map(fn ($id) => (string) $id)->all();
 
@@ -224,28 +213,16 @@ final class TicketRequestPayload
     /** @param array<string, mixed> $input */
     private static function text(array $input, string $key, int $max): string
     {
-        $value = $input[$key] ?? '';
-
-        if (! is_string($value) && ! is_numeric($value)) {
-            self::fail($key, 'This must be text.');
-        }
-
-        $value = trim((string) $value);
-
-        if (mb_strlen($value) > $max) {
-            self::fail($key, "At most {$max} characters.");
-        }
-
-        return $value;
+        return RequestInput::text($input, $key, $max);
     }
 
     private static function version(mixed $value): ?int
     {
-        return is_int($value) || (is_string($value) && ctype_digit($value)) ? (int) $value : null;
+        return RequestInput::version($value);
     }
 
     private static function fail(string $field, string $message): never
     {
-        throw ValidationException::withMessages([$field => $message]);
+        RequestInput::fail($field, $message);
     }
 }
