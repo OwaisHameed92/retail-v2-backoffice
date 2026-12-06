@@ -1,3 +1,4 @@
+import { ClaimRequestDialog, type ClaimAsk } from '@/components/app/drycleaning/claim-request-dialog';
 import {
     ALTERATION_KIND,
     ALTERATION_STATUS,
@@ -87,6 +88,7 @@ export default function DryCleaningTicket(props: TicketDetailProps) {
     const { ticket, pieces, events, payments, sales, messages, alterations, claims, notices, contacts, disposals, photos, requests, canRequest } =
         props;
     const [asking, setAsking] = useState<TicketAction | null>(null);
+    const [claiming, setClaiming] = useState<ClaimAsk | null>(null);
     const { abilities } = usePage<SharedData>().props;
     const canSales = abilities.includes('sales.view');
     const canCustomers = abilities.includes('customers.view');
@@ -201,6 +203,9 @@ export default function DryCleaningTicket(props: TicketDetailProps) {
                                         {o.label}
                                     </Button>
                                 ))}
+                                <Button variant="outline" size="sm" onClick={() => setClaiming({ action: 'claimOpen', ticket, pieces })}>
+                                    Open a claim
+                                </Button>
                             </div>
                         )}
                         {requests.length > 0 && (
@@ -571,6 +576,7 @@ export default function DryCleaningTicket(props: TicketDetailProps) {
                 </div>
             </div>
             <TicketRequestDialog action={asking} onClose={() => setAsking(null)} ticket={ticket} pieces={pieces} />
+            <ClaimRequestDialog ask={claiming} onClose={() => setClaiming(null)} />
         </AppLayout>
     );
 }

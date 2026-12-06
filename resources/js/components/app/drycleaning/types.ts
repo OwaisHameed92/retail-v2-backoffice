@@ -303,12 +303,26 @@ export interface UncollectedProps {
 }
 
 export interface ClaimsProps {
-    claims: Paginated<ClaimRow & { ticketNo: number | null; customerName: string | null; garment: string | null; shop: string | null }>;
+    claims: Paginated<
+        ClaimRow & {
+            ticketNo: number | null;
+            customerName: string | null;
+            garment: string | null;
+            shop: string | null;
+            shopId: string;
+            rowVersion: number;
+            /** The piece's price (the ticket's total for a whole-ticket claim), as a guide. */
+            charged: string | null;
+            /** The compensation table's figure for it, when it has a declared value and age a band covers. */
+            tableFigure: string | null;
+        }
+    >;
     counts: { open: number; offered: number; closed: number };
     group: 'open' | 'offered' | 'closed' | 'all';
     bands: { id: string; from: number; to: number; percent: string; note: string | null; isExample: boolean }[];
     filters: DryCleaningFilters;
     canEditLists: boolean;
+    canRequest: boolean;
 }
 
 export interface PortalRequestRow {
@@ -463,6 +477,12 @@ export interface AccountInvoiceRow {
     status: string | null;
     sentAt: string | null;
     paid: string;
+    /** D5d: what the invoice request forms need. */
+    shopId: string;
+    rowVersion: number;
+    note: string | null;
+    lines: number;
+    accountEmail: string | null;
 }
 
 export interface AccountsProps {
@@ -474,4 +494,5 @@ export interface AccountsProps {
     candidates: { id: string; name: string; phone: string | null }[];
     filters: DryCleaningFilters;
     canEdit: boolean;
+    canRequest: boolean;
 }

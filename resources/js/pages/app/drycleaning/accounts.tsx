@@ -1,11 +1,13 @@
 import { AccountDialog } from '@/components/app/drycleaning/account-dialog';
 import { ACCOUNT_KIND, DryCleaningPageLayout, INVOICE_STATUS, Pill, ShopFilter, shopDay, word } from '@/components/app/drycleaning/format';
+import { InvoiceRequestDialog, type InvoiceAsk } from '@/components/app/drycleaning/invoice-request-dialog';
 import { PriceListDialog } from '@/components/app/drycleaning/price-list-dialog';
 import { type AccountInvoiceRow, type AccountPriceListRow, type AccountsProps, type DryCleanAccountRow } from '@/components/app/drycleaning/types';
 import { FilterSelect } from '@/components/app/setup/fields';
 import { DataTable, useTableQuery } from '@/components/shared/data-table';
 import { EmptyState } from '@/components/shared/empty-state';
 import { PageTabs } from '@/components/shared/page-tabs';
+import { RowActions } from '@/components/shared/row-actions';
 import { SectionCard } from '@/components/shared/section-card';
 import { StatusPill } from '@/components/shared/status-badge';
 import { money, number } from '@/components/shared/trading/format';
@@ -15,9 +17,9 @@ import { type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
 import { type ColumnDef } from '@tanstack/react-table';
 import { Building2, FileText, Pencil, Plus } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
-const ONLY = ['accounts', 'priceLists', 'items', 'invoices', 'invoiceStatus', 'filters', 'canEdit'];
+const ONLY = ['accounts', 'priceLists', 'items', 'invoices', 'invoiceStatus', 'filters', 'canEdit', 'canRequest'];
 
 const invoiceColumns: ColumnDef<AccountInvoiceRow>[] = [
     {
@@ -67,8 +69,59 @@ const invoiceColumns: ColumnDef<AccountInvoiceRow>[] = [
 ];
 
 /** D3, PORTAL-ADMIN §3.6: hotel, business and agent accounts, their price lists, and the invoices the tills issued. */
-export default function DryCleaningAccounts({ accounts, priceLists, items, invoices, invoiceStatus, candidates, filters, canEdit }: AccountsProps) {
+export default function DryCleaningAccounts({
+    accounts,
+    priceLists,
+    items,
+    invoices,
+    invoiceStatus,
+    candidates,
+    filters,
+    canEdit,
+    canRequest,
+}: AccountsProps) {
     const { update, loading } = useTableQuery({ only: ONLY });
+    const [asking, setAsking] = useState<InvoiceAsk | null>(null);
+    // D5d: each invoice's requests, offered by its status (the till still decides: drycleaner/requests/c-invoices.md).
+    const columns = useMemo<ColumnDef<AccountInvoiceRow>[]>(
+        () =>
+            canRequest
+                ? [
+                      ...invoiceColumns,
+                      {
+                          id: 'actions',
+                          header: () => <span className="sr-only">Actions</span>,
+                          meta: { align: 'right', mobile: 'actions' },
+                          cell: ({ row }) => {
+                              const invoice = row.original;
+                              const ask = (action: Exclude<InvoiceAsk['action'], 'invoiceMake'>) => () => setAsking({ action, invoice });
+
+                              return (
+                                  <RowActions
+                                      label={invoice.number ? `Ask the shop about invoice ${invoice.number}` : 'Ask the shop about this draft'}
+                                      actions={[
+                                          { label: 'Issue', hidden: invoice.status !== 'draft', onSelect: ask('invoiceIssue') },
+                                          {
+                                              label: 'E-mail',
+                                              hidden: invoice.status !== 'issued' && invoice.status !== 'paid',
+                                              onSelect: ask('invoiceEmail'),
+                                          },
+                                          { label: 'Check it is paid', hidden: invoice.status !== 'issued', onSelect: ask('invoicePaid') },
+                                          {
+                                              label: 'Void',
+                                              destructive: true,
+                                              hidden: invoice.status !== 'draft' && invoice.status !== 'issued',
+                                              onSelect: ask('invoiceVoid'),
+                                          },
+                                      ]}
+                                  />
+                              );
+                          },
+                      },
+                  ]
+                : invoiceColumns,
+        [canRequest],
+    );
     const { abilities } = usePage<SharedData>().props;
     const [view, setView] = useState<'accounts' | 'lists' | 'invoices'>('accounts');
     const [account, setAccount] = useState<{ open: boolean; row: DryCleanAccountRow | null }>({ open: false, row: null });
@@ -78,7 +131,11 @@ export default function DryCleaningAccounts({ accounts, priceLists, items, invoi
         <DryCleaningPageLayout
             tab="accounts"
             title="Accounts"
-            description="Hotels, businesses and agents that pay monthly. Invoices are made, sent and marked paid on the till."
+            description={
+                canRequest
+                    ? "Hotels, businesses and agents that pay monthly. Invoices are asked of the shop's till; payments are taken at its counter."
+                    : 'Hotels, businesses and agents that pay monthly. Invoices are made, sent and marked paid on the till.'
+            }
         >
             <PageTabs
                 label="Account sections"
@@ -238,9 +295,18 @@ export default function DryCleaningAccounts({ accounts, priceLists, items, invoi
                 </SectionCard>
             )}
 
+            {view === 'invoices' && canRequest && (
+                <div className="flex justify-end">
+                    <Button variant="outline" onClick={() => setAsking({ action: 'invoiceMake' })} disabled={!accounts.some((a) => a.isActive)}>
+                        <Plus />
+                        Make an invoice
+                    </Button>
+                </div>
+            )}
+
             {view === 'invoices' && (
                 <DataTable
-                    columns={invoiceColumns}
+                    columns={columns}
                     data={invoices.data}
                     meta={invoices.meta}
                     onChange={update}
@@ -262,6 +328,8 @@ export default function DryCleaningAccounts({ accounts, priceLists, items, invoi
                     empty={<EmptyState icon={FileText} title="No account invoices" body="Invoices issued on the till appear here." />}
                 />
             )}
+
+            <InvoiceRequestDialog ask={asking} onClose={() => setAsking(null)} accounts={accounts} shops={filters.shops} shop={filters.shop} />
 
             {canEdit && (
                 <>

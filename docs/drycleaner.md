@@ -249,8 +249,31 @@ and sent UTC; `basedOnRowVersion` is the row version the page showed (none for a
 offers what fits the alteration's status (the till still decides: `step_not_allowed`). The answers show under Requests.
 Tests: `DryCleaningShopRequestsTest`.
 
-Next, each only on the owner's go-ahead: D5d groups (c) and (d) invoices and claims, D5e group (e) uncollected goods
-(letters printed from `bodySnapshot`, disposal owner-only).
+## D5d: account invoices and claims (groups c and d)
+
+Same route as D5c (`POST /app/dry-cleaning/requests`, `drycleaning.manage`, a one-shop manager for their shop's rows);
+`DryCleaning\Requests\InvoiceRequestPayload` and `ClaimRequestPayload` build them. **No money moves:** an account
+payment is taken on the till (Take payment) and `invoicePaid` only has it read its ledger; an offer is recorded and
+the till's own refund pays it at the counter; a re-clean is a new ticket taken in there.
+
+| Action | Where | Target, payload | Checked on the portal first (the till's own rule) |
+|---|---|---|---|
+| `invoiceMake` | Accounts › Invoices: Make an invoice | the account (basedOn its version); `periodFrom`, `periodTo` (shop dates) | an account; the shop (filter, only shop, or picked); to ≥ from; a year at most |
+| `invoiceIssue` | invoice ⋯ Issue | the invoice; `note` (empty sends null: keeps the draft's details) | a draft with lines; note ≤ 500 |
+| `invoiceEmail` | ⋯ E-mail | the invoice (no basedOn); `address` (empty = the account's) | issued or paid; a valid address, or the account has one |
+| `invoiceVoid` | ⋯ Void | the invoice; `reason` | draft or issued; reason 3–200 |
+| `invoicePaid` | ⋯ Check it is paid | the invoice (no basedOn); `{}` | issued |
+| `claimOpen` | ticket page: Open a claim | the ticket; `pieceId` (null = whole ticket), `kind`, `description`, `customerWants`, `declaredValue`, `itemAgeMonths`, `deadlineAt` (UK picked, UTC; null = 14 days) | a piece of the ticket; description 1–2000, wants ≤ 500, value in £ (2 dp), age 0–600, deadline to come |
+| `claimStep` | claim ⋯ Customer accepted / turned it down, Add a note, Reject, Reopen | the claim; `step`, `reason` | accepted / declined need an offer waiting; reopen a closed or rejected claim; nothing else on a closed one; a reason except for accepted |
+| `claimOffer` | ⋯ Make an offer | the claim; `remedy` (price reduction, refund, compensation), `amount`, `includePriceBack`, `reason`, `whyNoReclean` | not closed; amount > £0; compensation only for damage / loss / wrong item; work not done without a re-clean needs why not; compensation other than the table's figure needs a reason |
+| `claimClose` | ⋯ Close | the claim; `reason` | not closed; a reason unless the customer accepted |
+
+The Claims list shows each claim's `charged` (the piece's price, or the ticket's total) and the compensation table's
+figure (declared value × the band's percent, to the penny) to guide the offer; whether an amount is over what was
+charged, and a refund being the whole price, the till answers. Tests: `DryCleaningInvoiceClaimRequestsTest`.
+
+Next, only on the owner's go-ahead: D5e group (e) uncollected goods (letters printed from `bodySnapshot`, disposal
+owner-only).
 
 ## What comes next (EPOS answers of 2026-12-02)
 
@@ -259,4 +282,4 @@ Next, each only on the owner's go-ahead: D5d groups (c) and (d) invoices and cla
 | D2 | Read-only screens | Done (above): Tickets, Production, Alterations, Uncollected, Claims, the customer card's Dry cleaning tab |
 | D3 | Editable master data | Done (above) |
 | D4 | Reports | Done (above, "D4") |
-| D5 | Requests | Pack 2026-12-03 arrived. D5a (the request row, sync, the Requests list and cancel) and D5b (ticket page) live; D5c (Production, Alterations) built; D5d–D5e add the remaining screens' request forms. Counter-only, never a request: taking garments in and tags, handing back and taking the money, rack audit, intake photos |
+| D5 | Requests | Pack 2026-12-03 arrived. D5a (the request row, sync, the Requests list and cancel), D5b (ticket page) and D5c (Production, Alterations) live; D5d (Accounts invoices, Claims) built; D5e adds Uncollected's request forms. Counter-only, never a request: taking garments in and tags, handing back and taking the money, rack audit, intake photos |

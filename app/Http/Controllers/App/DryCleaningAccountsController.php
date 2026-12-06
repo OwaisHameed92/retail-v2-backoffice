@@ -7,6 +7,7 @@ use App\Domain\DryCleaning\Actions\SaveDryCleanAccount;
 use App\Domain\DryCleaning\Queries\AccountsPage;
 use App\Domain\DryCleaning\Support\DryCleaningAccess;
 use App\Domain\Tenancy\CurrentCompany;
+use App\Domain\Tenancy\Enums\Ability;
 use App\Domain\TillData\Models\Customer;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\App\DryCleaning\AccountPriceListRequest;
@@ -36,6 +37,8 @@ class DryCleaningAccountsController extends Controller
             ...AccountsPage::for($request, $filters),
             'filters' => $filters->toArray(),
             'canEdit' => DryCleaningAccess::canEditLists($this->tenancy),
+            // D5d: may ask a shop's till to make, issue, e-mail, void or check an invoice (a one-shop manager: their shop's).
+            'canRequest' => $this->tenancy->can(Ability::DryCleaningManage),
         ]);
     }
 
