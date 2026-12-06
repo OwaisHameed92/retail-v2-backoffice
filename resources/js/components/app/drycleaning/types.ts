@@ -225,6 +225,10 @@ export interface ProductionProps {
         id: string;
         number: string;
         plant: string | null;
+        shopId: string;
+        rowVersion: number;
+        /** Pieces still out on it (D5c "Back from the plant"). */
+        out: SendablePiece[];
         shop: string | null;
         sentAt: string | null;
         receivedAt: string | null;
@@ -233,16 +237,58 @@ export interface ProductionProps {
         note: string | null;
     }[];
     rackAudits: { id: string; at: string | null; shop: string | null; scanned: number; missing: number; missingValue: string; note: string | null }[];
-    plants: { id: string; name: string; address: string | null; phone: string | null; isActive: boolean; shop: string | null }[];
+    plants: {
+        id: string;
+        name: string;
+        shopId: string;
+        rowVersion: number;
+        address: string | null;
+        phone: string | null;
+        isActive: boolean;
+        shop: string | null;
+    }[];
+    /** Pieces that may go to a plant (D5c), at most 300. */
+    sendable: SendablePiece[];
     filters: DryCleaningFilters;
+    canRequest: boolean;
+}
+
+/** A piece as the send-out dialogs list it. */
+export interface SendablePiece {
+    id: string;
+    shopId: string;
+    pieceNo: number;
+    ticketNo: number | null;
+    description: string;
+    stage: string | null;
 }
 
 export interface AlterationsProps {
-    alterations: Paginated<AlterationRow & { ticketNo: number | null; customerName: string | null; lastOutcome: string | null; shop: string | null }>;
+    alterations: Paginated<
+        AlterationRow & {
+            ticketNo: number | null;
+            customerName: string | null;
+            lastOutcome: string | null;
+            shop: string | null;
+            shopId: string;
+            tailorId: string | null;
+            rowVersion: number;
+        }
+    >;
     counts: { status: string; count: number }[];
     status: string;
-    tailors: { id: string; name: string; phone: string | null; isExternal: boolean; isActive: boolean; shop: string | null }[];
+    tailors: {
+        id: string;
+        name: string;
+        shopId: string;
+        rowVersion: number;
+        phone: string | null;
+        isExternal: boolean;
+        isActive: boolean;
+        shop: string | null;
+    }[];
     filters: DryCleaningFilters;
+    canRequest: boolean;
 }
 
 export interface UncollectedProps {

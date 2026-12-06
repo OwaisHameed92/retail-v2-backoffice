@@ -10,22 +10,60 @@ import {
     TILL_ONLY,
     word,
 } from '@/components/app/drycleaning/format';
+import { ShopRequestDialog, type AlterationStep, type ShopAsk } from '@/components/app/drycleaning/shop-request-dialog';
 import { type AlterationsProps } from '@/components/app/drycleaning/types';
 import { FilterSelect } from '@/components/app/setup/fields';
 import { DataTable, useTableQuery } from '@/components/shared/data-table';
 import { EmptyState } from '@/components/shared/empty-state';
+import { RowActions, type RowAction } from '@/components/shared/row-actions';
 import { SectionCard } from '@/components/shared/section-card';
 import { StatusPill } from '@/components/shared/status-badge';
 import { money, number } from '@/components/shared/trading/format';
+import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table';
 import { type ColumnDef } from '@tanstack/react-table';
-import { Ruler } from 'lucide-react';
+import { Archive, ArchiveRestore, Pencil, Plus, Ruler } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
-const ONLY = ['alterations', 'counts', 'status', 'tailors', 'filters'];
+const ONLY = ['alterations', 'counts', 'status', 'tailors', 'filters', 'canRequest'];
 
 type Row = AlterationsProps['alterations']['data'][number];
 
-const columns: ColumnDef<Row>[] = [
+/**
+ * What may be asked of the till for an alteration in this status (the till still decides: drycleaner/requests/f-…md).
+ * Done alterations can only be sent back for a re-alter.
+ */
+function offered(row: Row, ask: (a: ShopAsk) => void): RowAction[] {
+    const status = row.status ?? '';
+    const step = (s: AlterationStep, label: string): RowAction => ({
+        label,
+        onSelect: () => ask({ action: 'alterationStatus', alteration: row, step: s }),
+    });
+
+    return [
+        {
+            label: 'Hand to a tailor',
+            hidden: status === 'done' || status === 'fitted',
+            onSelect: () => ask({ action: 'alterationTailor', alteration: row }),
+        },
+        { ...step('backFromTailor', 'Back from the tailor'), hidden: status !== 'withTailor' },
+        {
+            label: 'Book or move the fitting',
+            hidden: status === 'done' || status === 'fitted',
+            onSelect: () => ask({ action: 'alterationFitting', alteration: row, record: false }),
+        },
+        {
+            label: 'Record the fitting',
+            hidden: status !== 'readyForFitting',
+            onSelect: () => ask({ action: 'alterationFitting', alteration: row, record: true }),
+        },
+        { ...step('fitted', 'Fitted'), hidden: status !== 'readyForFitting' },
+        { ...step('noShow', 'Did not come'), hidden: status !== 'readyForFitting' },
+        { ...step('reAlter', 'Re-alter'), hidden: status === 'pinned' || status === 'reAlter' },
+    ];
+}
+
+const baseColumns: ColumnDef<Row>[] = [
     {
         id: 'work',
         header: 'Alteration',
@@ -75,15 +113,38 @@ const columns: ColumnDef<Row>[] = [
     },
 ];
 
-/** D2, PORTAL-ADMIN §3.5: alterations and the shop's tailors, read only. */
-export default function DryCleaningAlterations({ alterations, counts, status, tailors, filters }: AlterationsProps) {
+/**
+ * D2, PORTAL-ADMIN §3.5: alterations and the shop's tailors. D5c: owners and managers ask the shop's till to move an
+ * alteration on, book or record a fitting, and add, change or archive tailors (request groups b and f).
+ */
+export default function DryCleaningAlterations({ alterations, counts, status, tailors, filters, canRequest }: AlterationsProps) {
     const { update, loading } = useTableQuery({ only: ONLY });
+    const [asking, setAsking] = useState<ShopAsk | null>(null);
+    const columns = useMemo<ColumnDef<Row>[]>(
+        () =>
+            canRequest
+                ? [
+                      ...baseColumns,
+                      {
+                          id: 'actions',
+                          header: () => <span className="sr-only">Actions</span>,
+                          meta: { align: 'right', mobile: 'actions' },
+                          cell: ({ row }) => <RowActions label="Ask the shop about this alteration" actions={offered(row.original, setAsking)} />,
+                      },
+                  ]
+                : baseColumns,
+        [canRequest],
+    );
 
     return (
         <DryCleaningPageLayout
             tab="alterations"
             title="Alterations"
-            description={`Hems, take-ins and repairs, from pinning to the last fitting. ${TILL_ONLY}`}
+            description={
+                canRequest
+                    ? "Hems, take-ins and repairs, from pinning to the last fitting. Use … on a row to ask the shop's till to move one on."
+                    : `Hems, take-ins and repairs, from pinning to the last fitting. ${TILL_ONLY}`
+            }
         >
             <div className="flex flex-wrap gap-2">
                 {counts.map((c) => (
@@ -119,9 +180,21 @@ export default function DryCleaningAlterations({ alterations, counts, status, ta
                 empty={<EmptyState icon={Ruler} title="No alterations" body="Alterations taken in on the till appear here." />}
             />
 
-            <SectionCard title="Tailors" description="Added, changed and archived on the till." flush>
+            <SectionCard
+                title="Tailors"
+                description={canRequest ? 'In the shop or outside.' : 'Added, changed and archived on the till.'}
+                flush
+                actions={
+                    canRequest && (
+                        <Button variant="outline" size="sm" onClick={() => setAsking({ action: 'tailorSave' })}>
+                            <Plus className="size-4" />
+                            Add a tailor
+                        </Button>
+                    )
+                }
+            >
                 {tailors.length === 0 ? (
-                    <EmptyState size="sm" title="No tailors" body="The shop has not set up a tailor on its till." />
+                    <EmptyState size="sm" title="No tailors" body="The shop has not set up a tailor yet." />
                 ) : (
                     <Table>
                         <TableBody>
@@ -134,12 +207,36 @@ export default function DryCleaningAlterations({ alterations, counts, status, ta
                                     <TableCell className="text-right">
                                         {t.isActive ? <StatusPill tone="success">Working</StatusPill> : <StatusPill>Archived</StatusPill>}
                                     </TableCell>
+                                    {canRequest && (
+                                        <TableCell className="w-0 text-right">
+                                            <RowActions
+                                                label={`Actions for ${t.name}`}
+                                                actions={[
+                                                    { label: 'Change', icon: Pencil, onSelect: () => setAsking({ action: 'tailorSave', tailor: t }) },
+                                                    t.isActive
+                                                        ? {
+                                                              label: 'Archive',
+                                                              icon: Archive,
+                                                              destructive: true,
+                                                              onSelect: () => setAsking({ action: 'tailorArchive', tailor: t }),
+                                                          }
+                                                        : {
+                                                              label: 'Bring back',
+                                                              icon: ArchiveRestore,
+                                                              onSelect: () => setAsking({ action: 'tailorArchive', tailor: t }),
+                                                          },
+                                                ]}
+                                            />
+                                        </TableCell>
+                                    )}
                                 </TableRow>
                             ))}
                         </TableBody>
                     </Table>
                 )}
             </SectionCard>
+
+            <ShopRequestDialog ask={asking} onClose={() => setAsking(null)} shops={filters.shops} shop={filters.shop} tailors={tailors} />
         </DryCleaningPageLayout>
     );
 }

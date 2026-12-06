@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\DB;
 /**
  * The Alterations screen (D2, PORTAL-ADMIN §3.5), read only: alterations by status (pinned → with the tailor → ready for
  * fitting → fitted / done; re-alter goes back to the tailor), kind, measurement, tailor, fitting day and the last
- * fitting's outcome, and the shop's tailors. Branch-owned: every change happens on the till.
+ * fitting's outcome, and the shop's tailors. Branch-owned: the portal changes them only through requests the till does
+ * (D5c, groups b and f).
  */
 final class AlterationList
 {
@@ -51,6 +52,7 @@ final class AlterationList
             'alterations' => TableQuery::from($request)->sortable(['fitting_at', 'created_at'])->defaultSort('fitting_at', 'asc')->defaultPerPage(25)
                 ->paginate($rows, fn (DryCleanAlteration $a) => [
                     ...Rows::alteration($a, $names),
+                    'shopId' => (string) $a->branch_id, 'tailorId' => Rows::text($a->tailor_id), 'rowVersion' => (int) $a->row_version,
                     'ticketNo' => $a->getAttribute('ticket_no') !== null ? (int) $a->getAttribute('ticket_no') : null,
                     'customerName' => Rows::text($a->getAttribute('ticket_customer')),
                     'lastOutcome' => Rows::text($a->getAttribute('last_outcome')),
@@ -60,6 +62,7 @@ final class AlterationList
             'status' => $status,
             'tailors' => $tailors->map(fn (DryCleanTailor $t) => [
                 'id' => (string) $t->id, 'name' => (string) $t->name, 'phone' => Rows::text($t->phone),
+                'shopId' => (string) $t->branch_id, 'rowVersion' => (int) $t->row_version,
                 'isExternal' => (bool) $t->is_external, 'isActive' => (bool) $t->is_active, 'shop' => $filters->shopName($t->branch_id),
             ])->values()->all(),
         ];

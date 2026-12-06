@@ -1,17 +1,21 @@
 import { DryCleaningPageLayout, SERVICE, shopDateTime, ShopFilter, STAGE, TicketLink, TILL_ONLY, word } from '@/components/app/drycleaning/format';
+import { ShopRequestDialog, type ShopAsk } from '@/components/app/drycleaning/shop-request-dialog';
 import { type ProductionProps } from '@/components/app/drycleaning/types';
 import { FilterSelect } from '@/components/app/setup/fields';
 import { DataTable, useTableQuery } from '@/components/shared/data-table';
 import { EmptyState } from '@/components/shared/empty-state';
+import { RowActions } from '@/components/shared/row-actions';
 import { SectionCard } from '@/components/shared/section-card';
 import { StatusPill } from '@/components/shared/status-badge';
 import { money, number } from '@/components/shared/trading/format';
+import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 import { type ColumnDef } from '@tanstack/react-table';
-import { Factory, Shirt } from 'lucide-react';
+import { Archive, ArchiveRestore, Factory, Pencil, Plus, Send, Shirt } from 'lucide-react';
+import { useState } from 'react';
 
-const ONLY = ['stages', 'stage', 'pieces', 'sendOuts', 'rackAudits', 'plants', 'filters'];
+const ONLY = ['stages', 'stage', 'pieces', 'sendOuts', 'rackAudits', 'plants', 'sendable', 'filters', 'canRequest'];
 
 type PieceRow = ProductionProps['pieces']['data'][number];
 
@@ -71,13 +75,30 @@ const columns: ColumnDef<PieceRow>[] = [
     },
 ];
 
-/** D2, PORTAL-ADMIN §3.5: pieces through production, plant send-outs and rail checks, read only. */
-export default function DryCleaningProduction({ stages, stage, pieces, sendOuts, rackAudits, plants, filters }: ProductionProps) {
+/**
+ * D2, PORTAL-ADMIN §3.5: pieces through production, plant send-outs and rail checks. D5c: owners and managers ask the
+ * shop's till to send pieces to a plant, take them back, and add, change or archive plants (request groups b and f).
+ */
+export default function DryCleaningProduction({
+    stages,
+    stage,
+    pieces,
+    sendOuts,
+    rackAudits,
+    plants,
+    sendable,
+    filters,
+    canRequest,
+}: ProductionProps) {
     const { update, loading } = useTableQuery({ only: ONLY });
+    const [asking, setAsking] = useState<ShopAsk | null>(null);
     const total = stages.reduce((sum, s) => sum + s.count, 0);
+    const description = canRequest
+        ? "Pieces in the shop's hands, stage by stage. Send-outs and plants are asked of the shop's till below; moving a piece and the rail check happen on the till."
+        : `Pieces in the shop's hands, stage by stage. ${TILL_ONLY}`;
 
     return (
-        <DryCleaningPageLayout tab="production" title="Production" description={`Pieces in the shop's hands, stage by stage. ${TILL_ONLY}`}>
+        <DryCleaningPageLayout tab="production" title="Production" description={description}>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
                 {stages.map((s) => (
                     <button
@@ -122,7 +143,19 @@ export default function DryCleaningProduction({ stages, stage, pieces, sendOuts,
             />
 
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 [&>*]:min-w-0">
-                <SectionCard title="Sent to the plant" description="Manifests sent out and what has come back." flush>
+                <SectionCard
+                    title="Sent to the plant"
+                    description="Manifests sent out and what has come back."
+                    flush
+                    actions={
+                        canRequest && (
+                            <Button variant="outline" size="sm" onClick={() => setAsking({ action: 'sendOutCreate' })}>
+                                <Send className="size-4" />
+                                Send to the plant
+                            </Button>
+                        )
+                    }
+                >
                     {sendOuts.length === 0 ? (
                         <EmptyState size="sm" icon={Factory} title="Nothing sent out" body="Send-outs made on the till appear here." />
                     ) : (
@@ -132,6 +165,7 @@ export default function DryCleaningProduction({ stages, stage, pieces, sendOuts,
                                     <TableHead>Send-out</TableHead>
                                     <TableHead>Sent</TableHead>
                                     <TableHead className="text-right">Back</TableHead>
+                                    {canRequest && <TableHead className="w-0" />}
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -148,6 +182,19 @@ export default function DryCleaningProduction({ stages, stage, pieces, sendOuts,
                                             {number(s.piecesBack)} of {number(s.pieces)}
                                             {s.receivedAt && <div className="text-muted-foreground text-xs">{shopDateTime(s.receivedAt)}</div>}
                                         </TableCell>
+                                        {canRequest && (
+                                            <TableCell className="text-right">
+                                                {(s.out.length > 0 || !s.receivedAt) && (
+                                                    <Button
+                                                        variant="outline"
+                                                        size="sm"
+                                                        onClick={() => setAsking({ action: 'sendOutReceive', sendOut: s })}
+                                                    >
+                                                        Receive
+                                                    </Button>
+                                                )}
+                                            </TableCell>
+                                        )}
                                     </TableRow>
                                 ))}
                             </TableBody>
@@ -192,9 +239,25 @@ export default function DryCleaningProduction({ stages, stage, pieces, sendOuts,
                 </SectionCard>
             </div>
 
-            <SectionCard title="Plants" description="The cleaning plants the shop sends work to. Added and changed on the till." flush>
+            <SectionCard
+                title="Plants"
+                description={
+                    canRequest
+                        ? 'The cleaning plants the shop sends work to.'
+                        : 'The cleaning plants the shop sends work to. Added and changed on the till.'
+                }
+                flush
+                actions={
+                    canRequest && (
+                        <Button variant="outline" size="sm" onClick={() => setAsking({ action: 'plantSave' })}>
+                            <Plus className="size-4" />
+                            Add a plant
+                        </Button>
+                    )
+                }
+            >
                 {plants.length === 0 ? (
-                    <EmptyState size="sm" title="No plants" body="The shop has not set up a plant on its till." />
+                    <EmptyState size="sm" title="No plants" body="The shop has not set up a plant yet." />
                 ) : (
                     <Table>
                         <TableBody>
@@ -207,12 +270,43 @@ export default function DryCleaningProduction({ stages, stage, pieces, sendOuts,
                                     <TableCell className="text-right">
                                         {p.isActive ? <StatusPill tone="success">In use</StatusPill> : <StatusPill>Archived</StatusPill>}
                                     </TableCell>
+                                    {canRequest && (
+                                        <TableCell className="w-0 text-right">
+                                            <RowActions
+                                                label={`Actions for ${p.name}`}
+                                                actions={[
+                                                    { label: 'Change', icon: Pencil, onSelect: () => setAsking({ action: 'plantSave', plant: p }) },
+                                                    p.isActive
+                                                        ? {
+                                                              label: 'Archive',
+                                                              icon: Archive,
+                                                              destructive: true,
+                                                              onSelect: () => setAsking({ action: 'plantArchive', plant: p }),
+                                                          }
+                                                        : {
+                                                              label: 'Bring back',
+                                                              icon: ArchiveRestore,
+                                                              onSelect: () => setAsking({ action: 'plantArchive', plant: p }),
+                                                          },
+                                                ]}
+                                            />
+                                        </TableCell>
+                                    )}
                                 </TableRow>
                             ))}
                         </TableBody>
                     </Table>
                 )}
             </SectionCard>
+
+            <ShopRequestDialog
+                ask={asking}
+                onClose={() => setAsking(null)}
+                shops={filters.shops}
+                shop={filters.shop}
+                plants={plants}
+                sendable={sendable}
+            />
         </DryCleaningPageLayout>
     );
 }

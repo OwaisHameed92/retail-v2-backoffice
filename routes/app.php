@@ -24,6 +24,7 @@ use App\Http\Controllers\App\DryCleaningListsController;
 use App\Http\Controllers\App\DryCleaningPriceListController;
 use App\Http\Controllers\App\DryCleaningRequestsController;
 use App\Http\Controllers\App\DryCleaningSettingsController;
+use App\Http\Controllers\App\DryCleaningShopRequestsController;
 use App\Http\Controllers\App\DryCleaningTicketRequestsController;
 use App\Http\Controllers\App\HandheldUserController;
 use App\Http\Controllers\App\HeadOfficeOrderController;
@@ -499,6 +500,8 @@ Route::middleware(['auth:web', 'verified', 'company', 'two-factor:web'])->group(
         Route::get('requests', [DryCleaningRequestsController::class, 'index'])->name('requests');
         Route::post('tickets/{ticket}/requests', [DryCleaningTicketRequestsController::class, 'store'])->name('ticket.requests.store')
             ->whereUlid('ticket')->middleware(['company.can:drycleaning.manage', 'throttle:30,1']);
+        Route::post('requests', [DryCleaningShopRequestsController::class, 'store'])->name('requests.store')
+            ->middleware(['company.can:drycleaning.manage', 'throttle:30,1']);
         Route::post('requests/{portalRequest}/cancel', [DryCleaningRequestsController::class, 'cancel'])->name('requests.cancel')
             ->whereAlphaNumeric('portalRequest')->middleware(['company.can:drycleaning.manage', 'throttle:60,1']);
         // D3: the price list (items and upcharges), hub-owned and sent to the dry cleaner's tills; changes need

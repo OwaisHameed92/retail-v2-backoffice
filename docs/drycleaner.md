@@ -227,9 +227,30 @@ changed it since. Whether every piece is in, and whether the customer has a phon
 answers `pieces_not_in` / `msg.no_contact`. The page lists the ticket's and its pieces' requests (newest 20) with the
 till's answer. Tests: `DryCleaningTicketRequestsTest`.
 
-Next, each only on the owner's go-ahead: D5c groups (b) and (f) plants / tailors and
-alterations / send-out, D5d groups (c) and (d) invoices and claims, D5e group (e) uncollected goods (letters printed from
-`bodySnapshot`, disposal owner-only).
+## D5c: plants, tailors, alterations and the send-out (groups b and f)
+
+From Production and Alterations (`drycleaning.manage`, a one-shop manager for their shop's rows): `POST
+/app/dry-cleaning/requests` sends one of the nine actions of `drycleaner/requests/b-plants-tailors.md` and
+`f-alterations-send-out.md`, built by `DryCleaning\Requests\ShopRequestPayload` (shared input helpers in
+`RequestInput`). One dialog (`shop-request-dialog.tsx`) serves every action.
+
+| Action | Where | Target, payload | Checked on the portal first (the till's own rule) |
+|---|---|---|---|
+| `plantSave` / `tailorSave` | Plants / Tailors card: Add, ⋯ Change | none to add (the shop picked) or the row; plant `name`, `address`, `phone`; tailor `name`, `phone`, `isExternal` | name 1–120, free among the shop's active ones (spaces and capitals ignored); address ≤ 500, phone ≤ 40 |
+| `plantArchive` / `tailorArchive` | ⋯ Archive / Bring back | the row; `archived` | bringing one back: its name still free |
+| `sendOutCreate` | Sent to the plant: Send to the plant | none (the till answers the new id); `plantId`, `pieceIds`, `codes: []`, `note` | an active plant of the shop; pieces of the shop still in it and not out (`sendable`, the 300 lowest tickets listed) |
+| `sendOutReceive` | a send-out: Receive | the send-out; `pieceIds`, `codes: []`, `close` | pieces still out on it; pieces or close; close only once |
+| `alterationTailor` | an alteration: ⋯ Hand to a tailor | the alteration; `tailorId`, `note`, `printJobSheet` | an active tailor of the same shop |
+| `alterationStatus` | ⋯ Back from the tailor / Fitted / Did not come / Re-alter | the alteration; `step`, `note`, `nextFittingAt` (no-show only) | re-alter needs a note; the next fitting still to come |
+| `alterationFitting` | ⋯ Book or move the fitting / Record the fitting | the alteration; `fittingAt` (empty takes it off), `outcome` (none, `fitted`, `reAlter`, `noShow`), `note` | still to come; re-alter needs a note |
+
+Every alteration action is refused when its ticket is collected, cancelled or disposed of. Times are picked in UK time
+and sent UTC; `basedOnRowVersion` is the row version the page showed (none for an add or a new send-out). The menu
+offers what fits the alteration's status (the till still decides: `step_not_allowed`). The answers show under Requests.
+Tests: `DryCleaningShopRequestsTest`.
+
+Next, each only on the owner's go-ahead: D5d groups (c) and (d) invoices and claims, D5e group (e) uncollected goods
+(letters printed from `bodySnapshot`, disposal owner-only).
 
 ## What comes next (EPOS answers of 2026-12-02)
 
@@ -238,4 +259,4 @@ alterations / send-out, D5d groups (c) and (d) invoices and claims, D5e group (e
 | D2 | Read-only screens | Done (above): Tickets, Production, Alterations, Uncollected, Claims, the customer card's Dry cleaning tab |
 | D3 | Editable master data | Done (above) |
 | D4 | Reports | Done (above, "D4") |
-| D5 | Requests | Pack 2026-12-03 arrived. D5a (the request row, sync, the Requests list and cancel) done (above, "D5a"); D5b–D5e add each screen's request forms. Counter-only, never a request: taking garments in and tags, handing back and taking the money, rack audit, intake photos |
+| D5 | Requests | Pack 2026-12-03 arrived. D5a (the request row, sync, the Requests list and cancel) and D5b (ticket page) live; D5c (Production, Alterations) built; D5d–D5e add the remaining screens' request forms. Counter-only, never a request: taking garments in and tags, handing back and taking the money, rack audit, intake photos |

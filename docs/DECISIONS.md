@@ -1382,6 +1382,7 @@ in v1.4.1. We wrote the contract proposal for the EPOS till team and built the p
 | Never automatic | Only a person's click sends a request; no job, timer or rule sends one (REQUESTS.md §2, the uncollected-goods law) |
 | D5a scope | The row, sync, the list and cancel. Each screen's request forms come in D5b–D5e, one group at a time |
 | D5b forms | On the ticket page, not the list: the user sees the ticket and its version before asking. The portal checks what it can see of the till's rules (times, statuses, lengths, pieces) so a request it knows will be refused is never sent; the till still decides. Times are picked in UK time and sent UTC. No check against a waiting request of the same kind: the till does them oldest first |
+| D5c forms | On Production and Alterations, beside the rows they change, through one route (`requests.store`) and one dialog. Adding a plant or tailor, or a send-out, needs the shop: the shop filter's, else the only one, else picked. "Send to the plant" lists at most 300 sendable pieces (lowest tickets first); `codes` (scanned barcodes) stay empty, scanning is the counter's. The alteration menu offers only what fits its status; the till still decides |
 
 ## Dry cleaning reports (D4) (2026-12-04; `docs/drycleaner.md` "D4")
 
