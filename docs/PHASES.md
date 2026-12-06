@@ -138,7 +138,7 @@ Contract: v1.4.1 §18.4. Roles: business owner, **shop manager** (one branch onl
 | 7.2 | Gap analysis (competitors, UK compliance, legacy parity; `docs/research/`) | done (docs/research/gap-analysis.md; must-haves built: alerts, GDPR, exports, labels, catalogue, 2FA, audit log) |
 | 7.3 | Security review | Review done; Fix A (H2, M1–M6, L1–L10, npm audit) done; H1 two-factor sign-in done (with audit log screens) | done |
 | 7.4 | Deploy (MySQL server, HTTPS, queues, scheduler, backups, signing key generated on the server) | Kit ready, no server yet: `docs/deploy.md` runbook, `deploy/` (Ubuntu setup, Nginx, PHP-FPM, Supervisor, cron, logrotate, nightly backup, zero-downtime deploy + rollback), `.env.production.example`. Suite also runs on MySQL 8 (`composer test:mysql`, CI `mysql` job) |
-| 7.5 | End-to-end testing with the EPOS team, go-live checklist | todo |
+| 7.5 | End-to-end testing with the EPOS team, go-live checklist | Dry cleaner: checklist ready (`docs/handoff/epos-drycleaner-e2e-checklist.md`), till 0.1.99 out 2026-12-06; the test day waits for the EPOS team's test shop |
 | 7.6 | Scale: partitioning, archiving, sharding, load test with 1,000 synthetic shops (`docs/scaling.md`; groundwork `companies.data_connection` done in 2.1) | todo |
 
 ## Partner onboarding API (owner 2026-10-12) — done
