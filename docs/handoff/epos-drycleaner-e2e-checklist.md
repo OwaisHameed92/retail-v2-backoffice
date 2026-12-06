@@ -4,7 +4,8 @@
 **Portal:** https://retail-v2-portal.sspos.co.uk → Dry cleaning
 **Contract pack:** `drycleaner-2026-12-03` (`REQUESTS.md`, `requests/a…f`)
 
-On test day, work down the tables and tick each row. For each request, write its reference (`PR-…`) in the Ref
+On test day, work down the tables and tick each row: §3–§5 are the requests, §6 the master data and money
+checks the pack asks for before a real dry cleaner is connected. For each request, write its reference (`PR-…`) in the Ref
 column, so that both sides look at the same request.
 
 ## 1. Before the day
@@ -26,6 +27,7 @@ column, so that both sides look at the same request.
 | **T6** | A ticket with an **alteration** (pinned, not yet with a tailor) |
 | **ACC** | An **account customer** (hotel or business) with tickets on account collected in **each of the last two months**; the account has an invoice e-mail |
 | **P1 / TL1** | One active **plant** and one active **tailor** |
+| **G1** | A **second shop of the same business that is not a dry cleaner** (e.g. a grocery), syncing on any till version. Used in §6 to check that nothing of dry cleaning reaches it |
 
 ### Portal side
 
@@ -136,14 +138,51 @@ the portal cannot see:
 |---|---|---|---|---|
 | x1 | Turn the test till's cloud sync **off**. On the portal send a **Ticket note** for T2, then **Cancel** it under Requests. Turn sync back **on** | The request is **Cancelled**; the till never does it (no note, no AuditLog row) | | |
 
-## 6. After the test
+## 6. Master data and money (the pack's README §9 and PORTAL-ADMIN §8)
+
+These are not requests. The portal changes master data directly, and the till applies it at its next pull. The
+portal's automated tests already cover each one; this checks them on a real till. Unless a row says otherwise, use the
+owner login.
+
+### Master data from the portal reaches the till
+
+| # | On the portal | Expected on the till | ✓ |
+|---|---|---|---|
+| m1 | Dry cleaning › **Price list** › Items: **Add** "Test Coat", Dry clean, £12.00, 2 pieces, ready in 3 days | The till's Price list shows it, under the department "Dry cleaning", category "Dry clean". A new ticket with it prices **£12.00**, makes 2 tags and is ready in 3 working days | |
+| m2 | Edit "Test Coat": price £13.50, ready in 4 days | The next new ticket prices £13.50 and is ready in 4 working days | |
+| m3 | **Archive** "Test Coat" | No longer offered on a new ticket; the old tickets keep it | |
+| m4 | Price list › **Upcharges**: add "Test Express" £5.00 a ticket and set it as **Express** | It is the only express charge, **on the portal and on the till**: the old express upcharge is no longer express on either | |
+| m5 | Change an upcharge's amount (e.g. "Test Express" to £6.00) | A new express ticket at the till adds £6.00 | |
+| m6 | Dry cleaning › **Settings** for the test shop: **Ready time** 17:30 | A new ticket at the till uses 17:30. **Only that shop** gets it: the other shop (G1 in §1) is unchanged | |
+| m7 | Settings: try a value outside its limits, e.g. **Tags per piece** 5 (allowed 1–3) | **Refused on the portal**, with a message; nothing is sent | |
+| m8 | Staff › **Roles**: give the **Manager** role the right "Dispose of uncollected goods" (`drycleaner.dispose`) | A manager signed in at the till can dispose. Take the right away again: it is greyed out on the till | |
+| m9 | A customer's card › **Dry cleaning** tab: starch heavy, folded, note "Portal test" | The next new ticket for that customer at the till prints these preferences | |
+| m10 | Dry cleaning › **Accounts** › Price lists: give ACC's price list a price for one item; make sure ACC's account uses that list | A new ticket for ACC at the till prices that item at the account price | |
+| m11 | Dry cleaning › **Claims** › Compensation table: save a band (e.g. 0–12 months, 80 %) | The till's compensation table shows the band, no longer marked as an example | |
+
+### Shops that are not dry cleaners
+
+| # | Check | Expected | ✓ |
+|---|---|---|---|
+| s1 | The other shop G1 (not a dry cleaner) syncs after m1–m11 | Its till shows nothing of dry cleaning, and its log has no refused `DryClean*` row, `drycleaner.*` setting or right: the portal never sends one there | |
+| s2 | On the portal, pick G1 in the shop picker | No Dry cleaning screens or reports for it | |
+
+### Money and uncollected days
+
+| # | At the till, then on the portal | Expected | ✓ |
+|---|---|---|---|
+| k1 | At the till: a drop-off with a £5.00 deposit, and the collection of another ticket paying its balance. Run the **Z** for the day. On the portal, open that day's takings and Reports › Dry cleaning › **Deposits held** | The portal's takings equal the Z's. The collection is a sale; the £5.00 deposit is **not** a sale and is not counted twice; it shows under Deposits held | |
+| k2 | Compare one ticket on Uncollected (portal) with the till's Uncollected tab | The same number of days, counted from the day it was marked ready | |
+| k3 | Look at the portal after all of the above | Nothing on the portal closed, expired or disposed of a ticket by itself | |
+
+## 7. After the test
 
 - [ ] Every row ticked, or written down with what went wrong (portal or till).
 - [ ] Dry cleaning › Requests on the portal: nothing left "Waiting for the shop" except what was meant to wait.
 - [ ] The till's Sync status screen: no flagged requests.
 - [ ] Write down anything to change, on either side, before go-live.
 
-## 7. Go-live checklist (after a clean test day)
+## 8. Go-live checklist (after a clean test day)
 
 - [ ] Live shops that will use requests are on till **0.1.99 or later**, with cloud sync on at the main till.
 - [ ] Each live shop has the dry cleaner switch on, and shows under Dry cleaning on the portal.
