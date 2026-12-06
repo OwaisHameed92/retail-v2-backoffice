@@ -149,6 +149,17 @@ it('lets owners and managers ask, a one-shop manager only for their shop, and on
         ->toBe([['uncollectedContact', $leedsManager->name], ['uncollectedDispose', $this->owner->name]]);
 });
 
+it('never sends a disposal without a person\'s name: the till refuses one, and "Head office" is no person', function () {
+    $this->owner->forceFill(['name' => '  '])->save();
+
+    ($this->ask)(['action' => 'uncollectedDispose', 'kind' => 'destroyed'])
+        ->assertSessionHasErrors(['action' => "Disposing of goods needs a person's name: add your name to your profile, then ask again."]);
+    expect(DB::table('dry_clean_portal_requests')->count())->toBe(0);
+
+    ($this->ask)(['action' => 'uncollectedContact', 'note' => 'No answer'])->assertSessionHasNoErrors();   // other steps still go
+    expect(($this->last)()->requested_by)->toBe('Head office');
+});
+
 it('gives the Uncollected screen and the ticket page what the forms need, disposal to the owner only', function () {
     $manager = F::member($this->company, CompanyRole::Manager);
 

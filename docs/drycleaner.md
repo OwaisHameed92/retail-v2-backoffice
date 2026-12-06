@@ -292,6 +292,20 @@ A letter is printed in the browser from the till's `bodySnapshot` (Print, under 
 wording. The uncollected period, an address, a sale date too soon and goods that may not be the customer's the till
 answers. Tests: `DryCleaningUncollectedRequestsTest`.
 
+**EPOS reply (2026-12-06).** The till side ships in **till 0.1.99** (stable feed, 6 December; each till updates in its
+own window, so some shops take a day or more). Only a shop's main till (or its single till) with cloud sync answers,
+10–30 seconds after its pull; an older till leaves requests waiting. Confirmed:
+
+- `""`, `null` or leaving the field out mean the till's default: `saleDate` 3 months and 7 days from the day it carries
+  the request out, `postedOn` that day (UK shop date). `invoiceMake` dates have no default (the portal requires both).
+- `resultMessage` is plain English for shop staff (≤ 500): shown word for word. Any logic goes on `resultCode` only.
+- `appliedAt` is filled on a refusal too (the time the till answered). Asking again is always a new request.
+- `uncollectedDispose` needs a person's name in `requestedBy` (else `drycleaner.request.uncollected.person_needed`):
+  `SendDryCleanRequest` refuses a disposal from a user with no name instead of sending "Head office".
+- The till also accepts `method: "recorded"` on `posted`; the portal does not offer it (not in the pack's list).
+
+Next: an end-to-end test with the EPOS team on a test-only dry cleaner shop on till 0.1.99 (PHASES 7.5).
+
 ## What comes next (EPOS answers of 2026-12-02)
 
 | # | Module | Notes |
@@ -299,4 +313,4 @@ answers. Tests: `DryCleaningUncollectedRequestsTest`.
 | D2 | Read-only screens | Done (above): Tickets, Production, Alterations, Uncollected, Claims, the customer card's Dry cleaning tab |
 | D3 | Editable master data | Done (above) |
 | D4 | Reports | Done (above, "D4") |
-| D5 | Requests | Pack 2026-12-03 arrived. D5a (the request row, sync, the Requests list and cancel), D5b (ticket page), D5c (Production, Alterations), D5d (Accounts invoices, Claims) and D5e (Uncollected, letters, disposal) live: the portal side is complete, the till side waits for its release (`docs/handoff/epos-drycleaner-requests.md`). Counter-only, never a request: taking garments in and tags, handing back and taking the money, rack audit, intake photos |
+| D5 | Requests | Pack 2026-12-03 arrived. D5a (the request row, sync, the Requests list and cancel), D5b (ticket page), D5c (Production, Alterations), D5d (Accounts invoices, Claims) and D5e (Uncollected, letters, disposal) live: the portal side is complete, the till side ships in till 0.1.99 (6 December; `docs/handoff/epos-drycleaner-requests.md`); an end-to-end test with the EPOS team comes next. Counter-only, never a request: taking garments in and tags, handing back and taking the money, rack audit, intake photos |
