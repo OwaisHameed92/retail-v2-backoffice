@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sspos:web-portal-api:v1:DryCleanNotice",
+  "title": "DryCleanNotice",
+  "description": "Payload of a DryCleanNotice row.",
+  "type": "object",
+  "properties": {
+    "ticketId": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "noticeToCollect",
+        "noticeOfIntentionToSell",
+        "reminder"
+      ]
+    },
+    "sentAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "method": {
+      "enum": [
+        "hand",
+        "post",
+        "recorded",
+        "signedFor",
+        "specialDelivery",
+        "email",
+        "sms"
+      ]
+    },
+    "trackingNo": {
+      "type": "string"
+    },
+    "saleDate": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "amountOwed": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "addressSnapshot": {
+      "type": "string"
+    },
+    "bodySnapshot": {
+      "type": "string"
+    },
+    "createdByUserId": {
+      "type": "string"
+    },
+    "branchId": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "companyId": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "rowVersion": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)$"
+    },
+    "deletedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "isDeleted": {
+      "type": "boolean"
+    },
+    "domainEvents": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "pattern": "^-?(?:0|[1-9]\\d*)$"
+          }
+        },
+        "required": [
+          "eventId",
+          "occurredAt",
+          "version"
+        ]
+      }
+    }
+  },
+  "required": [
+    "ticketId",
+    "kind",
+    "sentAt",
+    "method",
+    "trackingNo",
+    "saleDate",
+    "amountOwed",
+    "addressSnapshot",
+    "bodySnapshot",
+    "createdByUserId",
+    "branchId",
+    "id",
+    "companyId",
+    "createdAt",
+    "updatedAt",
+    "rowVersion",
+    "deletedAt",
+    "isDeleted",
+    "domainEvents"
+  ]
+}

@@ -1,0 +1,197 @@
+{
+  "note": "Group (b): plants and tailors. plantSave / tailorSave with no targetId adds one (name needed; resultId = the new DryCleanPlant / DryCleanTailor id); with targetId = that row\u0027s id it changes it, keeping every field you leave out. plantArchive / tailorArchive: archived true (or left out) archives, false brings it back. Two active plants (or tailors) of a shop never share a name.",
+  "requests": [
+    {
+      "sent": {
+        "reference": "PR-000200",
+        "action": "plantSave",
+        "targetId": "",
+        "payloadJson": "{\u0022name\u0022:\u0022Northern Cleaning Works\u0022,\u0022address\u0022:\u0022Unit 4, Mill Lane, Leeds LS11 5AB\u0022,\u0022phone\u0022:\u00220113 496 0000\u0022}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000200",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.production",
+      "appliedMessage": "Plant Northern Cleaning Works added.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.request.plants.name_taken",
+          "message": "This shop already has a plant with that name."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000201",
+        "action": "plantSave",
+        "targetId": "01KBDCPL000000000000000001",
+        "payloadJson": "{\u0022phone\u0022:\u00220113 496 0001\u0022}",
+        "basedOnRowVersion": 2,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000201",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.production",
+      "appliedMessage": "Plant Northern Cleaning Works saved.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.request.plants.name_taken",
+          "message": "This shop already has a plant with that name."
+        },
+        {
+          "code": "drycleaner.plant_not_found",
+          "message": "Pick a plant from the list."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000202",
+        "action": "plantArchive",
+        "targetId": "01KBDCPL000000000000000001",
+        "payloadJson": "{\u0022archived\u0022:true}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000202",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.production",
+      "appliedMessage": "Plant Northern Cleaning Works archived.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.plant_not_found",
+          "message": "Pick a plant from the list."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000203",
+        "action": "tailorSave",
+        "targetId": "",
+        "payloadJson": "{\u0022name\u0022:\u0022Stitch and Mend Alterations\u0022,\u0022phone\u0022:\u002207700 900123\u0022,\u0022isExternal\u0022:true}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000203",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.settings",
+      "appliedMessage": "Tailor Stitch and Mend Alterations added.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.request.tailors.name_taken",
+          "message": "This shop already has a tailor with that name."
+        }
+      ]
+    },
+    {
+      "sent": {
+        "reference": "PR-000204",
+        "action": "tailorArchive",
+        "targetId": "01KBDCTL000000000000000001",
+        "payloadJson": "{\u0022archived\u0022:false}",
+        "basedOnRowVersion": null,
+        "requestedBy": "Head office",
+        "requestedByUserId": null,
+        "requestedAt": "2026-12-02T10:05:00Z",
+        "status": "pending",
+        "resultCode": "",
+        "resultMessage": "",
+        "resultId": null,
+        "appliedAt": null,
+        "branchId": "01K5T0Q8C4000000000000B001",
+        "id": "01KBDCRQ000000000000000204",
+        "companyId": "01K5T0Q8C4000000000000C001",
+        "createdAt": "2026-12-02T10:05:00Z",
+        "updatedAt": "2026-12-02T10:05:00Z",
+        "rowVersion": 1,
+        "deletedAt": null,
+        "isDeleted": false,
+        "domainEvents": []
+      },
+      "rightNeeded": "drycleaner.settings",
+      "appliedMessage": "Tailor Stitch and Mend Alterations brought back.",
+      "tillRuleRefusals": [
+        {
+          "code": "drycleaner.request.tailors.name_taken",
+          "message": "This shop already has a tailor with that name."
+        },
+        {
+          "code": "drycleaner.tailor_not_found",
+          "message": "That tailor could not be found. Choose one from the list."
+        }
+      ]
+    }
+  ],
+  "anyActionMayAnswer": [
+    {
+      "code": "drycleaner.request.not_found",
+      "message": "What the request is about is not in this shop."
+    },
+    {
+      "code": "drycleaner.request.stale",
+      "message": "It was changed in the shop after you looked at it. Look again and send a new request."
+    },
+    {
+      "code": "drycleaner.request.bad_payload",
+      "message": "The request\u0027s details could not be read."
+    }
+  ]
+}

@@ -84,6 +84,14 @@ export const CLAIM_STATUS: Record<string, { label: string; tone: StatusTone }> =
     closed: { label: 'Closed', tone: 'neutral' },
 };
 
+/** A portal request's status (D5a, REQUESTS.md): the till applies or refuses it. */
+export const REQUEST_STATUS: Record<string, { label: string; tone: StatusTone }> = {
+    pending: { label: 'Waiting for the shop', tone: 'warning' },
+    applied: { label: 'Done', tone: 'success' },
+    refused: { label: 'Refused', tone: 'danger' },
+    cancelled: { label: 'Cancelled', tone: 'neutral' },
+};
+
 export const CLAIM_EVENT: Record<string, string> = {
     opened: 'Opened',
     note: 'Note',
@@ -214,7 +222,7 @@ export function TicketLink({ id, ticketNo }: { id: string; ticketNo: number | nu
     );
 }
 
-type Tab = 'tickets' | 'production' | 'alterations' | 'uncollected' | 'claims' | 'priceList' | 'accounts' | 'settings';
+type Tab = 'tickets' | 'production' | 'alterations' | 'uncollected' | 'claims' | 'requests' | 'priceList' | 'accounts' | 'settings';
 
 /** The Dry cleaning frame: header, the section tabs (PORTAL-ADMIN §3, in the till's order), then the page. */
 export function DryCleaningPageLayout({
@@ -243,6 +251,7 @@ export function DryCleaningPageLayout({
                             { label: 'Alterations', href: route('app.drycleaning.alterations'), active: tab === 'alterations' },
                             { label: 'Uncollected', href: route('app.drycleaning.uncollected'), active: tab === 'uncollected' },
                             { label: 'Claims', href: route('app.drycleaning.claims'), active: tab === 'claims' },
+                            { label: 'Requests', href: route('app.drycleaning.requests'), active: tab === 'requests' },
                             { label: 'Price list', href: route('app.drycleaning.price-list'), active: tab === 'priceList' },
                             { label: 'Accounts', href: route('app.drycleaning.accounts'), active: tab === 'accounts' },
                             { label: 'Settings', href: route('app.drycleaning.settings'), active: tab === 'settings' },

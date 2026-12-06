@@ -3,6 +3,7 @@
 namespace App\Domain\Sync\Support;
 
 use App\Domain\DryCleaning\Support\DryCleanerPull;
+use App\Domain\DryCleaning\Support\DryCleanRequestFields;
 use App\Domain\Salon\Support\SalonBookingFields;
 use App\Domain\Salon\Support\SalonPull;
 use App\Domain\TillData\Registry\EntityDefinition;
@@ -29,7 +30,8 @@ use Illuminate\Database\Query\Builder;
  * | Company / Branch            | every branch / that branch (portal edits only)                                 |
  * | Salon* hub rows (W2)        | salon shops only (SalonPull); SalonOnlineBooking only to the shop it names     |
  * | `salon.*` setting / right   | salon shops only                                                               |
- * | DryClean* hub rows (D1)     | dry cleaner shops only (DryCleanerPull)                                        |
+ * | DryClean* hub rows (D1)     | dry cleaner shops only (DryCleanerPull); DryCleanPortalRequest (D5a) only to   |
+ * |                             | the shop it names                                                              |
  * | `drycleaner.*` setting/right| dry cleaner shops only                                                         |
  * | a shop row that moved away  | a `D` to the shop it left (BranchDepartures, read by PullFeed)                 |
  */
@@ -65,6 +67,7 @@ final class PullVisibility
                 ->when(! $shop->salon, fn (Builder $q) => SalonPull::withoutSalonRights($q))
                 ->when(! $shop->dryCleaner, fn (Builder $q) => DryCleanerPull::withoutDryCleanerRights($q)),
             $def->entity === SalonBookingFields::ENTITY => SalonPull::bookingsFor($query, $branchId),
+            $def->entity === DryCleanRequestFields::ENTITY => DryCleanerPull::requestsFor($query, $branchId),
             $def->hasScopeColumn('branch_id') => $query->where(
                 fn (Builder $w) => $w->whereNull('branch_id')->orWhere('branch_id', '')->orWhere('branch_id', $branchId),
             ),

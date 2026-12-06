@@ -15,7 +15,8 @@ use Illuminate\Database\Query\Builder;
  * nothing: those rows do not exist, so its pull is exactly as before.
  *
  * To a dry cleaner: the company-wide hub rows (item details, upcharges, compensation bands, customers' preferences,
- * account price lists, prices and accounts) like Product. Branch-owned dry cleaning rows are never in any pull (they are
+ * account price lists, prices and accounts) like Product, and its own portal requests (DryCleanPortalRequest, D5a:
+ * only the shop the request names). Branch-owned dry cleaning rows are never in any pull (they are
  * not in the feed: HubVersions).
  */
 final class DryCleanerPull
@@ -24,6 +25,12 @@ final class DryCleanerPull
     public static function skips(EntityDefinition $def, bool $dryCleaner): bool
     {
         return ! $dryCleaner && DryCleanerShops::isDryCleanEntity($def->entity);
+    }
+
+    /** A portal request (D5a) goes to the shop it names, and only there; one with no shop goes nowhere. */
+    public static function requestsFor(Builder $query, string $branchId): Builder
+    {
+        return $query->where('branch_id', $branchId);
     }
 
     /** No `drycleaner.*` / `vertical.drycleaner` setting for a shop that is not a dry cleaner. */

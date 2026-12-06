@@ -9009,6 +9009,74 @@
                     }
                 }
             }
+        },
+        {
+            "release": "drycleaner-2026-12-03",
+            "migrations": [
+                "2026_12_22_100000_create_till_drycleaner_2026_12_03_tables.php"
+            ],
+            "tables": {
+                "dry_clean_portal_requests": {
+                    "columns": {
+                        "id": "string('id', 26)->primary()",
+                        "company_id": "string('company_id', 26)",
+                        "branch_id": "string('branch_id', 26)->nullable()",
+                        "reference": "string('reference', 255)->nullable()",
+                        "action": "string('action', 40)->nullable()",
+                        "target_id": "string('target_id', 64)->nullable()",
+                        "payload_json": "longText('payload_json')->nullable()",
+                        "based_on_row_version": "integer('based_on_row_version')->nullable()",
+                        "requested_by": "string('requested_by', 255)->nullable()",
+                        "requested_by_user_id": "string('requested_by_user_id', 64)->nullable()",
+                        "requested_at": "dateTime('requested_at')->nullable()",
+                        "status": "string('status', 40)->nullable()",
+                        "result_code": "string('result_code', 255)->nullable()",
+                        "result_message": "text('result_message')->nullable()",
+                        "result_id": "string('result_id', 64)->nullable()",
+                        "applied_at": "dateTime('applied_at')->nullable()",
+                        "row_version": "unsignedBigInteger('row_version')->default(0)",
+                        "created_at": "dateTime('created_at')->nullable()",
+                        "updated_at": "dateTime('updated_at')->nullable()",
+                        "deleted_at": "dateTime('deleted_at')->nullable()",
+                        "hub_version": "unsignedBigInteger('hub_version')->nullable()",
+                        "hub_edited_at": "dateTime('hub_edited_at')->nullable()",
+                        "hub_hash": "char('hub_hash', 64)->nullable()",
+                        "origin_branch_id": "string('origin_branch_id', 26)->nullable()",
+                        "synced_at": "dateTime('synced_at')->nullable()",
+                        "sync_seq": "unsignedBigInteger('sync_seq')->nullable()",
+                        "extra": "json('extra')->nullable()",
+                        "portal_received_at": "dateTime('portal_received_at')->nullable()"
+                    },
+                    "indexes": {
+                        "dry_clean_portal_requests_company_id_updated_at_index": [
+                            "company_id",
+                            "updated_at"
+                        ],
+                        "dry_clean_portal_requests_company_id_branch_id_index": [
+                            "company_id",
+                            "branch_id"
+                        ],
+                        "dry_clean_portal_requests_company_id_branch_id_status_index": [
+                            "company_id",
+                            "branch_id",
+                            "status"
+                        ],
+                        "dry_clean_portal_requests_155c5fbf_idx": [
+                            "company_id",
+                            "branch_id",
+                            "requested_at"
+                        ],
+                        "dry_clean_portal_requests_company_id_reference_index": [
+                            "company_id",
+                            "reference"
+                        ],
+                        "dry_clean_portal_requests_company_id_target_id_index": [
+                            "company_id",
+                            "target_id"
+                        ]
+                    }
+                }
+            }
         }
     ]
 }

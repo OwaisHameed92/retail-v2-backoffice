@@ -1,0 +1,155 @@
+{
+  "note": "Every action a dry cleaner\u0027s till may be asked to do, by group. An action whose group this till version has not got is refused drycleaner.request.not_supported; a refusal by one of the till\u0027s own rules carries that rule\u0027s code.",
+  "actions": [
+    {
+      "action": "ticketCollectionDate",
+      "group": "a-tickets"
+    },
+    {
+      "action": "ticketNote",
+      "group": "a-tickets"
+    },
+    {
+      "action": "pieceNote",
+      "group": "a-tickets"
+    },
+    {
+      "action": "ticketReady",
+      "group": "a-tickets"
+    },
+    {
+      "action": "pieceStage",
+      "group": "a-tickets"
+    },
+    {
+      "action": "ticketRackSlot",
+      "group": "a-tickets"
+    },
+    {
+      "action": "ticketResendReady",
+      "group": "a-tickets"
+    },
+    {
+      "action": "ticketDispute",
+      "group": "a-tickets"
+    },
+    {
+      "action": "plantSave",
+      "group": "b-plants-tailors"
+    },
+    {
+      "action": "plantArchive",
+      "group": "b-plants-tailors"
+    },
+    {
+      "action": "tailorSave",
+      "group": "b-plants-tailors"
+    },
+    {
+      "action": "tailorArchive",
+      "group": "b-plants-tailors"
+    },
+    {
+      "action": "invoiceMake",
+      "group": "c-invoices"
+    },
+    {
+      "action": "invoiceIssue",
+      "group": "c-invoices"
+    },
+    {
+      "action": "invoiceEmail",
+      "group": "c-invoices"
+    },
+    {
+      "action": "invoiceVoid",
+      "group": "c-invoices"
+    },
+    {
+      "action": "invoicePaid",
+      "group": "c-invoices"
+    },
+    {
+      "action": "claimOpen",
+      "group": "d-claims"
+    },
+    {
+      "action": "claimStep",
+      "group": "d-claims"
+    },
+    {
+      "action": "claimOffer",
+      "group": "d-claims"
+    },
+    {
+      "action": "claimClose",
+      "group": "d-claims"
+    },
+    {
+      "action": "uncollectedContact",
+      "group": "e-uncollected"
+    },
+    {
+      "action": "uncollectedNotice",
+      "group": "e-uncollected"
+    },
+    {
+      "action": "uncollectedDispose",
+      "group": "e-uncollected"
+    },
+    {
+      "action": "alterationStatus",
+      "group": "f-alterations-send-out"
+    },
+    {
+      "action": "alterationTailor",
+      "group": "f-alterations-send-out"
+    },
+    {
+      "action": "alterationFitting",
+      "group": "f-alterations-send-out"
+    },
+    {
+      "action": "sendOutCreate",
+      "group": "f-alterations-send-out"
+    },
+    {
+      "action": "sendOutReceive",
+      "group": "f-alterations-send-out"
+    }
+  ],
+  "channelCodes": [
+    {
+      "code": "drycleaner.request.bad_payload",
+      "message": "The request\u0027s details could not be read."
+    },
+    {
+      "code": "drycleaner.request.counter_only",
+      "message": "This is done at the shop\u0027s counter only."
+    },
+    {
+      "code": "drycleaner.request.failed",
+      "message": "The shop\u0027s till could not do it just now. Try again with a new request."
+    },
+    {
+      "code": "drycleaner.request.not_allowed",
+      "message": "The user named on the request may not do this in the shop."
+    },
+    {
+      "code": "drycleaner.request.not_found",
+      "message": "What the request is about is not in this shop."
+    },
+    {
+      "code": "drycleaner.request.not_supported",
+      "message": "This till cannot do that from the web portal yet. Update the till, then send it again."
+    },
+    {
+      "code": "drycleaner.request.stale",
+      "message": "It was changed in the shop after you looked at it. Look again and send a new request."
+    },
+    {
+      "code": "drycleaner.request.unknown_user",
+      "message": "The user named on the request is not an active user of this shop."
+    }
+  ]
+}

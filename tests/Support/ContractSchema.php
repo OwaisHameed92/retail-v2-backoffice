@@ -34,10 +34,10 @@ final class ContractSchema
     public const SALON = 'docs/contracts/salon-barber-2026-11-08/docs/web-portal-api';
 
     /**
-     * The dry cleaner pack (D1, till 0.1.89+): overlays SALON. Its 28 DryClean* entity schemas are used for those
-     * entities; dryCleanerErrors() checks against its own copy.
+     * The dry cleaner pack (D1, till 0.1.89+; the 2026-12-03 copy, D5a: plus DryCleanPortalRequest): overlays SALON.
+     * Its 29 DryClean* entity schemas are used for those entities; dryCleanerErrors() checks against its own copy.
      */
-    public const DRYCLEANER = 'docs/contracts/drycleaner-2026-12-02/docs/web-portal-api';
+    public const DRYCLEANER = 'docs/contracts/drycleaner-2026-12-03/docs/web-portal-api';
 
     private const PREFIX = 'https://contract.sspos.test/';
 
