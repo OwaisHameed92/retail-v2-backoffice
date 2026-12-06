@@ -70,6 +70,7 @@ final class TicketDetail
             // D5b: what the portal asked the till to do with this ticket or its pieces, and who may ask.
             'requests' => TicketRequests::for($ticket, $pieces, $pieceNo),
             'canRequest' => $tenancy !== null && DryCleanRequestRights::may($tenancy, (string) $ticket->branch_id, DryCleanPortalAction::TicketNote),
+            'canDispose' => $tenancy !== null && DryCleanRequestRights::may($tenancy, (string) $ticket->branch_id, DryCleanPortalAction::UncollectedDispose),
             'events' => DryCleanPieceEvent::query()->where('ticket_id', $ticket->id)->orderByDesc('at')->orderByDesc('id')->limit(200)->get()
                 ->map(fn (DryCleanPieceEvent $e) => [
                     'id' => (string) $e->id, 'at' => Rows::at($e, 'at'), 'pieceNo' => $pieceNo[(string) $e->piece_id] ?? null,
@@ -102,7 +103,7 @@ final class TicketDetail
                 'events' => DryCleanClaimEvent::query()->where('claim_id', $c->id)->orderBy('at')->get()
                     ->map(fn (DryCleanClaimEvent $e) => ['id' => (string) $e->id, 'at' => Rows::at($e, 'at'), 'kind' => Rows::value($e, 'kind'), 'note' => Rows::text($e->note), 'amount' => CashLookup::money($e->amount), 'by' => Rows::text($e->user_name)])->values()->all(),
             ])->values()->all(),
-            'notices' => DryCleanNotice::query()->where('ticket_id', $ticket->id)->orderBy('sent_at')->get()->map(fn (DryCleanNotice $n) => Rows::notice($n))->values()->all(),
+            'notices' => DryCleanNotice::query()->where('ticket_id', $ticket->id)->orderBy('created_at')->get()->map(fn (DryCleanNotice $n) => Rows::notice($n))->values()->all(),
             'contacts' => DryCleanTraceEntry::query()->where('ticket_id', $ticket->id)->orderByDesc('at')->get()
                 ->map(fn (DryCleanTraceEntry $e) => ['id' => (string) $e->id, 'at' => Rows::at($e, 'at'), 'kind' => Rows::value($e, 'kind'), 'note' => Rows::text($e->note), 'by' => Rows::text($e->user_name)])->values()->all(),
             'disposals' => DryCleanDisposal::query()->where('ticket_id', $ticket->id)->orderBy('at')->get()->map(fn (DryCleanDisposal $d) => Rows::disposal($d))->values()->all(),

@@ -20,7 +20,7 @@ use Illuminate\Support\Facades\DB;
  * The Uncollected screen (D2, PORTAL-ADMIN §3.7, README §2), read only: ready tickets nobody has collected, aged from the
  * day the work was finished (`readyStampedAt`, never the promised `readyAt`) in 14+ / 30+ / 60+ / 90+ days, with what
  * each still owes, the letters sent, the last contact and disputes; and the disposals. The portal never sends a letter,
- * expires, closes or disposes of a ticket: each is a person's action on the till.
+ * expires, closes or disposes of a ticket by itself: each step is a person's request to the till (D5e, group e).
  */
 final class UncollectedList
 {
@@ -38,7 +38,7 @@ final class UncollectedList
         $age = (int) $request->choice('age', array_map('strval', self::AGES), '0');
 
         $rows = TicketSql::withMoney($ready()->select('dry_clean_tickets.*'))
-            ->selectSub(self::notices('count(*)'), 'notices')
+            ->selectSub(self::notices('count(sent_at)'), 'notices')   // given letters only: one made but not yet given is not sent
             ->selectSub(self::notices('max(sent_at)'), 'last_notice_at')
             ->selectSub(DB::table('dry_clean_trace_entries')->selectRaw('max(at)')->whereColumn('dry_clean_trace_entries.ticket_id', 'dry_clean_tickets.id')
                 ->whereNull('dry_clean_trace_entries.deleted_at'), 'last_contact_at')
@@ -68,6 +68,7 @@ final class UncollectedList
                     'lastNoticeAt' => CashLookup::iso($t->getAttribute('last_notice_at')),
                     'lastContactAt' => CashLookup::iso($t->getAttribute('last_contact_at')),
                     'lastReminderAt' => Rows::at($t, 'last_reminder_at'),
+                    'rowVersion' => (int) $t->row_version,   // D5e: the version a disposal is based on
                 ]),
             'waiting' => $ready()->count(),
             'buckets' => $buckets,

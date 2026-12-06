@@ -7,6 +7,7 @@ use App\Domain\DryCleaning\Data\DryCleaningFilters;
 use App\Domain\DryCleaning\Requests\ClaimRequestPayload;
 use App\Domain\DryCleaning\Requests\InvoiceRequestPayload;
 use App\Domain\DryCleaning\Requests\ShopRequestPayload;
+use App\Domain\DryCleaning\Requests\UncollectedRequestPayload;
 use App\Domain\DryCleaning\Support\DryCleaningAccess;
 use App\Domain\DryCleaning\Support\DryCleanRequestRights;
 use App\Domain\Tenancy\CurrentCompany;
@@ -20,8 +21,9 @@ use Illuminate\Validation\ValidationException;
 /**
  * Requests from the Production and Alterations screens (D5c: plants and tailors, group b; alterations and the plant
  * send-out, group f), the Accounts screen (D5d: invoices, group c), the Claims screen and the ticket page (D5d: a
- * claim, group d). `drycleaning.manage` (route) and DryCleanRequestRights (a one-shop manager: their shop). The till
- * does it and answers on the Requests list.
+ * claim, group d), the Uncollected screen and the ticket page (D5e: uncollected goods, group e; disposing: owner only).
+ * `drycleaning.manage` (route) and DryCleanRequestRights (a one-shop manager: their shop). The till does it and answers
+ * on the Requests list.
  */
 class DryCleaningShopRequestsController extends Controller
 {
@@ -39,6 +41,7 @@ class DryCleaningShopRequestsController extends Controller
             in_array($action, ShopRequestPayload::ACTIONS, true) => ShopRequestPayload::build($action, $request->all(), $filters, $now),
             in_array($action, InvoiceRequestPayload::ACTIONS, true) => InvoiceRequestPayload::build($action, $request->all(), $filters),
             in_array($action, ClaimRequestPayload::ACTIONS, true) => ClaimRequestPayload::build($action, $request->all(), $filters, $now),
+            in_array($action, UncollectedRequestPayload::ACTIONS, true) => UncollectedRequestPayload::build($action, $request->all(), $filters, $now),
             default => throw ValidationException::withMessages(['action' => 'That request is not sent from this screen.']),
         };
         abort_unless(DryCleanRequestRights::may($this->tenancy, $built['shop'], $action), 403);
