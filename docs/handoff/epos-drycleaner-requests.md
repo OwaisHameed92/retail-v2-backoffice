@@ -116,3 +116,14 @@ yet", and is not counted as sent on the Uncollected list.
   that each shop sees only its own requests and only the owner can dispose of goods.
 - **Browser, on a local copy:** a contact, a notice, a letter recorded as given, Print, and the refusals (disputed
   ticket, disposal before the intention to sell).
+
+## After the EPOS team's reply (6 December 2026)
+
+- **Till release:** 0.1.99, published 6 December. Requests to shops on older tills stay waiting.
+- **Confirmed:** `""` / `null` / no field means the till's default for `saleDate` and `postedOn`; `resultMessage` is
+  shown word for word and any logic uses `resultCode`; `appliedAt` is set on refusals too.
+- **Changed on the portal:** a disposal is never sent without a person's name in `requestedBy` (the till would refuse
+  it with `drycleaner.request.uncollected.person_needed`).
+- **Not used:** `method: "recorded"` (accepted by the till, not in the pack's list).
+- **Next:** the joint end-to-end test on a test-only dry cleaner shop on till 0.1.99. Its licence is made on the
+  portal for testing only; the EPOS team gets its business and branch ids.

@@ -22,7 +22,8 @@ use Illuminate\Validation\ValidationException;
  * - Only to a dry cleaner shop (`vertical.drycleaner` "true"): the till of any other shop refuses and logs it.
  * - `reference` is the business's next `PR-000001`, `PR-000002`… (the company row is locked while it is taken).
  * - `payloadJson`: the action's own fields as a JSON string, at most 4,000 characters.
- * - `requestedBy`: the portal user's name as the shop's staff see it; `requestedByUserId` always null (the portal
+ * - `requestedBy`: the portal user's name as the shop's staff see it ("Head office" when blank, except a disposal:
+ *   that needs a person's name and is refused here without one); `requestedByUserId` always null (the portal
  *   checked its own rights: the caller uses DryCleanRequestRights).
  * - `basedOnRowVersion`: the target row's version the user was looking at (the till refuses `stale` when the shop
  *   changed it since), or null for no check.
@@ -58,6 +59,12 @@ final class SendDryCleanRequest
         }
 
         $by = mb_substr(trim($requestedBy), 0, DryCleanRequestFields::REQUESTED_BY_MAX);
+
+        // The law's last step is a named person's decision: the till refuses a disposal with no name
+        // (`drycleaner.request.uncollected.person_needed`, EPOS reply 2026-12-06), so "Head office" never stands in.
+        if ($action === DryCleanPortalAction::UncollectedDispose && $by === '') {
+            throw ValidationException::withMessages(['action' => 'Disposing of goods needs a person\'s name: add your name to your profile, then ask again.']);
+        }
 
         return $this->tenancy->runAs($company, fn (): DryCleanPortalRequest => DB::transaction(function () use ($company, $branchId, $action, $targetId, $json, $basedOnRowVersion, $by): DryCleanPortalRequest {
             Company::query()->whereKey($company->id)->lockForUpdate()->first();
