@@ -116,6 +116,10 @@ fails it puts the previous release back and exits 1. The last 5 releases are kep
   `Retry-After` and retry; portal users see the maintenance page for the minute it takes).
 - Before a deploy with heavy migrations, take a backup: `/usr/local/bin/retail-v2-backup-db`.
 - CI (`.github/workflows/ci.yml`) must be green on the commit, including the MySQL 8 job.
+- `deploy/push-release.sh` (the shared VPS: build here, ship the release) builds with this machine's Node: it stops if
+  Node is older than 20 (`.nvmrc` says 22, as CI; `nvm use` first) and if the build made no fresh
+  `public/build/manifest.json`. An old Node fails Vite's build yet exits 0, so the script once shipped the stale `public/build`
+  left on disk (2026-12-06).
 
 ## 5. Rollback
 
