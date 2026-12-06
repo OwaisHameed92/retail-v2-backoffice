@@ -5,7 +5,10 @@ namespace App\Domain\DryCleaning\Queries;
 use App\Domain\Cash\Support\CashLookup;
 use App\Domain\DryCleaning\Data\DryCleaningFilters;
 use App\Domain\DryCleaning\Support\DryCleaningRows as Rows;
+use App\Domain\DryCleaning\Support\DryCleanRequestRights;
 use App\Domain\DryCleaning\Support\TicketSql;
+use App\Domain\Tenancy\CurrentCompany;
+use App\Domain\TillData\Enums\DryCleanPortalAction;
 use App\Domain\TillData\Models\CustomerOrderPayment;
 use App\Domain\TillData\Models\DryCleanAlteration;
 use App\Domain\TillData\Models\DryCleanClaim;
@@ -24,7 +27,7 @@ use App\Domain\TillData\Models\Sale;
 use Carbon\CarbonImmutable;
 
 /**
- * One ticket (D2, PORTAL-ADMIN §3.4 "Ticket detail"), read only: its pieces, stage history, payments and collection
+ * One ticket (D2, PORTAL-ADMIN §3.4 "Ticket detail"), as the till sent it (changes go as requests, D5b): its pieces, stage history, payments and collection
  * sales, messages, alterations and fittings, claims and their history, letters and contact attempts, disposals, and
  * the photos the main till holds (listed only: the pictures never leave it, §6 item 1). 404 for another business's
  * ticket or, for a one-shop user, another shop's.
@@ -34,7 +37,7 @@ final class TicketDetail
     /**
      * @return array<string, mixed>
      */
-    public static function for(DryCleaningFilters $filters, string $id): array
+    public static function for(DryCleaningFilters $filters, string $id, ?CurrentCompany $tenancy = null): array
     {
         $ticket = TicketSql::withMoney($filters->scope(DryCleanTicket::query())->select('dry_clean_tickets.*'))->whereKey($id)->firstOrFail();
         $pieces = DryCleanPiece::query()->where('ticket_id', $ticket->id)->orderBy('piece_no')->get();
@@ -61,8 +64,12 @@ final class TicketDetail
                 'disputeNote' => Rows::text($ticket->dispute_note),
                 'poNumber' => Rows::text($ticket->po_number),
                 'lastReminderAt' => Rows::at($ticket, 'last_reminder_at'),
+                'rowVersion' => (int) $ticket->row_version,
             ],
-            'pieces' => $pieces->map(fn (DryCleanPiece $p) => Rows::piece($p))->values()->all(),
+            'pieces' => $pieces->map(fn (DryCleanPiece $p) => [...Rows::piece($p), 'rowVersion' => (int) $p->row_version])->values()->all(),
+            // D5b: what the portal asked the till to do with this ticket or its pieces, and who may ask.
+            'requests' => TicketRequests::for($ticket, $pieces, $pieceNo),
+            'canRequest' => $tenancy !== null && DryCleanRequestRights::may($tenancy, (string) $ticket->branch_id, DryCleanPortalAction::TicketNote),
             'events' => DryCleanPieceEvent::query()->where('ticket_id', $ticket->id)->orderByDesc('at')->orderByDesc('id')->limit(200)->get()
                 ->map(fn (DryCleanPieceEvent $e) => [
                     'id' => (string) $e->id, 'at' => Rows::at($e, 'at'), 'pieceNo' => $pieceNo[(string) $e->piece_id] ?? null,

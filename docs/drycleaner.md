@@ -204,7 +204,30 @@ alterations, plants, tailors): it writes a **request**, and the shop's main till
 Tests: `tests/Feature/DryCleaning/DryCleanerRequestsTest.php` (pull to one shop, the answer wins, cancel, model rules,
 the page and who may cancel); the push, generator and label tests count the new table and lists.
 
-Next, each only on the owner's go-ahead: D5b group (a) tickets, D5c groups (b) and (f) plants / tailors and
+## D5b: a ticket's requests (group a)
+
+From the ticket page (`/app/dry-cleaning/tickets/{id}`), section **Ask the shop** (`drycleaning.manage`, a one-shop
+manager for their shop's tickets): `POST …/tickets/{id}/requests` sends one of the eight actions of
+`drycleaner/requests/a-tickets.md`, built by `DryCleaning\Requests\TicketRequestPayload` with the pack's payload.
+The buttons follow the ticket: in progress — move collection date, mark ready, move pieces to a stage, notes, dispute;
+on the rail — rail slot, resend the ready message, move pieces, notes, dispute; otherwise notes only.
+
+| Action | Target, payload | Checked on the portal first (the till's own rule) |
+|---|---|---|
+| `ticketCollectionDate` | ticket; `readyAt` (UK time picked, sent UTC `…Z`), `reason`, `notify` | in progress; in the future; later than promised |
+| `ticketNote` / `pieceNote` | ticket / the piece; `note` | ≤ 1000 / ≤ 500; a piece of this ticket |
+| `ticketReady` | ticket; `rackSlot`, `overrideReason`, `notify` | in progress; not an unlisted quick drop; slot ≤ 20 |
+| `pieceStage` | ticket; `stage` (received … quality check, ready), `pieceIds` (none = every piece in) | pieces of this ticket still in the shop |
+| `ticketRackSlot` | ticket; `rackSlot` | on the rail; 1–20 characters |
+| `ticketResendReady` | ticket; `{}` | on the rail |
+| `ticketDispute` | ticket; `isDisputed`, `note` | a note when setting it |
+
+`basedOnRowVersion` is the version of the ticket (or piece) the page showed, so the till refuses `stale` when the shop
+changed it since. Whether every piece is in, and whether the customer has a phone or e-mail, only the till knows: it
+answers `pieces_not_in` / `msg.no_contact`. The page lists the ticket's and its pieces' requests (newest 20) with the
+till's answer. Tests: `DryCleaningTicketRequestsTest`.
+
+Next, each only on the owner's go-ahead: D5c groups (b) and (f) plants / tailors and
 alterations / send-out, D5d groups (c) and (d) invoices and claims, D5e group (e) uncollected goods (letters printed from
 `bodySnapshot`, disposal owner-only).
 

@@ -143,6 +143,21 @@ export interface NoticeRow {
     body: string | null;
 }
 
+/** A request about this ticket or one of its pieces (D5b), with the till's answer as sent. */
+export interface TicketRequestRow {
+    id: string;
+    reference: string;
+    action: string | null;
+    actionLabel: string;
+    pieceNo: number | null;
+    requestedBy: string | null;
+    requestedAt: string | null;
+    status: string | null;
+    resultCode: string | null;
+    resultMessage: string | null;
+    appliedAt: string | null;
+}
+
 export interface TicketDetailProps {
     ticket: TicketRow & {
         readyOverrideReason: string | null;
@@ -156,8 +171,11 @@ export interface TicketDetailProps {
         disputeNote: string | null;
         poNumber: string | null;
         lastReminderAt: string | null;
+        rowVersion: number;
     };
-    pieces: PieceRow[];
+    pieces: (PieceRow & { rowVersion: number })[];
+    requests: TicketRequestRow[];
+    canRequest: boolean;
     events: {
         id: string;
         at: string | null;

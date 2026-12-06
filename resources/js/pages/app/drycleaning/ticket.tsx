@@ -15,6 +15,7 @@ import {
     PAYMENT_KIND,
     PHOTO_KIND,
     Pill,
+    REQUEST_STATUS,
     SERVICE,
     shopDateTime,
     STAGE,
@@ -22,17 +23,49 @@ import {
     TILL_ONLY,
     word,
 } from '@/components/app/drycleaning/format';
+import { TicketRequestDialog, type TicketAction } from '@/components/app/drycleaning/ticket-request-dialog';
 import { type TicketDetailProps } from '@/components/app/drycleaning/types';
 import { DescriptionList } from '@/components/shared/description-list';
 import { PageHeader } from '@/components/shared/page-header';
 import { SectionCard } from '@/components/shared/section-card';
 import { StatusPill } from '@/components/shared/status-badge';
 import { money, number } from '@/components/shared/trading/format';
+import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/app-layout';
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+
+/** What may be asked of the till for a ticket in this status (drycleaner/requests/a-tickets.md). */
+function offered(status: string | null): { action: TicketAction; label: string }[] {
+    const notes: { action: TicketAction; label: string }[] = [
+        { action: 'ticketNote', label: 'Ticket note' },
+        { action: 'pieceNote', label: 'Garment note' },
+    ];
+
+    if (status === 'inProgress') {
+        return [
+            { action: 'ticketCollectionDate', label: 'Move collection date' },
+            { action: 'ticketReady', label: 'Mark ready' },
+            { action: 'pieceStage', label: 'Move pieces to a stage' },
+            ...notes,
+            { action: 'ticketDispute', label: 'Dispute' },
+        ];
+    }
+
+    if (status === 'ready') {
+        return [
+            { action: 'ticketRackSlot', label: 'Rail slot' },
+            { action: 'ticketResendReady', label: 'Resend ready message' },
+            { action: 'pieceStage', label: 'Move pieces to a stage' },
+            ...notes,
+            { action: 'ticketDispute', label: 'Dispute' },
+        ];
+    }
+
+    return notes;
+}
 
 function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
     return (
@@ -46,9 +79,14 @@ function Muted({ children }: { children: ReactNode }) {
     return <span className="text-muted-foreground text-xs">{children}</span>;
 }
 
-/** D2, PORTAL-ADMIN §3.4 "Ticket detail": one ticket as the till sent it, read only. */
+/**
+ * D2, PORTAL-ADMIN §3.4 "Ticket detail": one ticket as the till sent it. D5b: changes go as requests the shop's till does
+ * (group a), listed here with its answers.
+ */
 export default function DryCleaningTicket(props: TicketDetailProps) {
-    const { ticket, pieces, events, payments, sales, messages, alterations, claims, notices, contacts, disposals, photos } = props;
+    const { ticket, pieces, events, payments, sales, messages, alterations, claims, notices, contacts, disposals, photos, requests, canRequest } =
+        props;
+    const [asking, setAsking] = useState<TicketAction | null>(null);
     const { abilities } = usePage<SharedData>().props;
     const canSales = abilities.includes('sales.view');
     const canCustomers = abilities.includes('customers.view');
@@ -67,7 +105,11 @@ export default function DryCleaningTicket(props: TicketDetailProps) {
             <Head title={`Ticket ${ticket.ticketNo} · Dry cleaning`} />
             <PageHeader
                 title={`Ticket #${ticket.ticketNo}`}
-                description={TILL_ONLY}
+                description={
+                    canRequest
+                        ? "As the shop's till sent it. Ask the shop below; handing garments back and taking money happen at the counter."
+                        : TILL_ONLY
+                }
                 back={{ href: route('app.drycleaning.tickets'), label: 'Tickets' }}
                 status={<TicketStatus status={ticket.status} overdue={ticket.overdue} />}
             />
@@ -146,6 +188,66 @@ export default function DryCleaningTicket(props: TicketDetailProps) {
                         />
                     </SectionCard>
                 </div>
+
+                {(canRequest || requests.length > 0) && (
+                    <Section
+                        title="Ask the shop"
+                        description="The shop's main till does each request with its own rules, usually within a minute of its next sync, and answers here."
+                    >
+                        {canRequest && (
+                            <div className="flex flex-wrap gap-2 p-4">
+                                {offered(ticket.status).map((o) => (
+                                    <Button key={o.action} variant="outline" size="sm" onClick={() => setAsking(o.action)}>
+                                        {o.label}
+                                    </Button>
+                                ))}
+                            </div>
+                        )}
+                        {requests.length > 0 && (
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Sent</TableHead>
+                                        <TableHead>Request</TableHead>
+                                        <TableHead>Shop's answer</TableHead>
+                                        <TableHead>Status</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {requests.map((r) => (
+                                        <TableRow key={r.id}>
+                                            <TableCell className="whitespace-nowrap">
+                                                <div className="grid leading-5">
+                                                    <span className="font-medium">{r.reference}</span>
+                                                    <Muted>{[shopDateTime(r.requestedAt), r.requestedBy].filter(Boolean).join(' · ')}</Muted>
+                                                </div>
+                                            </TableCell>
+                                            <TableCell>
+                                                {r.actionLabel}
+                                                {r.pieceNo !== null && <Muted>{` · piece ${r.pieceNo}`}</Muted>}
+                                            </TableCell>
+                                            <TableCell>
+                                                {r.resultMessage || r.resultCode ? (
+                                                    <div className="grid max-w-md leading-5">
+                                                        {r.resultMessage && <span>{r.resultMessage}</span>}
+                                                        <Muted>
+                                                            {[r.resultCode, r.appliedAt && shopDateTime(r.appliedAt)].filter(Boolean).join(' · ')}
+                                                        </Muted>
+                                                    </div>
+                                                ) : (
+                                                    <span className="text-muted-foreground">—</span>
+                                                )}
+                                            </TableCell>
+                                            <TableCell>
+                                                <Pill map={REQUEST_STATUS} value={r.status} />
+                                            </TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        )}
+                    </Section>
+                )}
 
                 <Section title="Pieces" description="Each tagged garment piece. A line's price sits on its first piece.">
                     <Table>
@@ -468,6 +570,7 @@ export default function DryCleaningTicket(props: TicketDetailProps) {
                     </Section>
                 </div>
             </div>
+            <TicketRequestDialog action={asking} onClose={() => setAsking(null)} ticket={ticket} pieces={pieces} />
         </AppLayout>
     );
 }
