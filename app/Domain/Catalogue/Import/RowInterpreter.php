@@ -4,6 +4,7 @@ namespace App\Domain\Catalogue\Import;
 
 use App\Domain\Shared\Country\Country;
 use App\Domain\Shared\Country\TillProfile;
+use App\Domain\Shared\Support\CsvText;
 use App\Domain\TillData\Enums\AgeRule;
 
 /**
@@ -26,7 +27,8 @@ final class RowInterpreter
     public function read(int $line, array $cells): ImportRow
     {
         $errors = [];
-        $cell = fn (string $field): ?string => isset($this->mapping[$field]) && ($cells[$this->mapping[$field]] ?? '') !== '' ? $cells[$this->mapping[$field]] : null;
+        // A text cell our own export made formula-safe ('=…) is read back as written (CsvText).
+        $cell = fn (string $field): ?string => isset($this->mapping[$field]) && ($cells[$this->mapping[$field]] ?? '') !== '' ? CsvText::read($cells[$this->mapping[$field]]) : null;
         $attributes = [];
 
         $barcode = $cell('barcode');

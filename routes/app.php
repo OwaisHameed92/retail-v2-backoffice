@@ -164,6 +164,8 @@ Route::middleware(['auth:web', 'verified', 'company', 'two-factor:web'])->group(
             Route::delete('categories/{category}', [CatalogueGroupController::class, 'destroyCategory'])->name('categories.destroy')->whereUlid('category');
             Route::get('imports', [ProductImportController::class, 'index'])->name('imports.index');
             Route::get('imports/template', [ProductImportController::class, 'template'])->name('imports.template');
+            // Every product as a CSV in the import's own columns (backup, spreadsheet edits, or another business).
+            Route::get('export', [ProductImportController::class, 'export'])->name('export')->middleware('throttle:10,1');
             Route::post('imports', [ProductImportController::class, 'store'])->name('imports.store');
             Route::get('imports/{import}', [ProductImportController::class, 'show'])->name('imports.show')->whereUlid('import');
             Route::post('imports/{import}/preview', [ProductImportController::class, 'preview'])->name('imports.preview')->whereUlid('import');

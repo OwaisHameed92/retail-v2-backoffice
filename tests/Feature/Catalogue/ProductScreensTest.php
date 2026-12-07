@@ -45,6 +45,7 @@ test('accountants get 403 everywhere; staff may look but not change anything', f
         $this->actingAs($user)->post('/app/products/departments', ['name' => 'X'])->assertForbidden();
         $this->actingAs($user)->delete("/app/products/categories/{$this->ids['sub']}")->assertForbidden();
         $this->actingAs($user)->get('/app/products/imports')->assertForbidden();
+        $this->actingAs($user)->get('/app/products/export')->assertForbidden();
     }
 
     expect(DB::table('products')->count())->toBe(1)->and(DB::table('products')->value('sell_price'))->toEqual('1.45');
@@ -71,6 +72,7 @@ test('a one-shop manager may look at the catalogue but not change it (it reaches
     $this->actingAs($manager)->delete("/app/products/categories/{$this->ids['sub']}")->assertForbidden();
     $this->actingAs($manager)->get('/app/products/imports')->assertForbidden();
     $this->actingAs($manager)->get('/app/products/imports/template')->assertForbidden();
+    $this->actingAs($manager)->get('/app/products/export')->assertForbidden();
     $this->actingAs($manager)->post('/app/products/imports', [])->assertForbidden();
 
     expect(DB::table('products')->count())->toBe(1)->and(DB::table('products')->value('sell_price'))->toEqual('1.45')
