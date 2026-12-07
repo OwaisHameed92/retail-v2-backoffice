@@ -22,6 +22,12 @@ shows as "Starter set" until a licensed file replaces it. Running it again leave
 The set is UK products: a Pakistan instance (`COUNTRY=PK`, profile flag `ukStarterSet` off) has no button, the route
 answers 404 and the command is refused (Pakistan plan P10).
 
+**Taking it out again:** `php artisan catalogue:remove-starter --dry-run` counts the rows still marked "Starter set",
+then `php artisan catalogue:remove-starter` deletes them (audited as `master_catalogue.starter_removed`). Rows an admin
+edited or an import updated are no longer starter rows and stay; so does a starter row another product was merged into
+or a review decision names. Businesses' own products are never touched: what a business added from the catalogue is
+its own copy.
+
 ## Loading a bigger dataset
 
 Use a dataset you are licensed to redistribute to customers (a wholesaler or data supplier's product file, GS1 UK
