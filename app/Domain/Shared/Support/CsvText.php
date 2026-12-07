@@ -8,10 +8,18 @@ namespace App\Domain\Shared\Support;
  */
 final class CsvText
 {
+    private const FORMULA_STARTS = ['=', '+', '-', '@', "\t", "\r"];
+
     public static function safe(mixed $value): string
     {
         $value = (string) $value;
 
-        return $value !== '' && in_array($value[0], ['=', '+', '-', '@', "\t", "\r"], true) ? "'".$value : $value;
+        return $value !== '' && in_array($value[0], self::FORMULA_STARTS, true) ? "'".$value : $value;
+    }
+
+    /** The reverse, for a CSV read back (the product import): drops the apostrophe safe() put in front. */
+    public static function read(string $value): string
+    {
+        return strlen($value) > 1 && $value[0] === "'" && in_array($value[1], self::FORMULA_STARTS, true) ? substr($value, 1) : $value;
     }
 }

@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { formatNumber } from '@/lib/country';
 import { Head, Link, router } from '@inertiajs/react';
-import { Archive, BookOpenCheck, FolderTree, Package, Plus, Sparkles, Tags, Upload } from 'lucide-react';
+import { Archive, BookOpenCheck, Download, FolderTree, Package, Plus, Sparkles, Tags, Upload } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 export default function Products(props: ProductIndexProps) {
@@ -41,6 +41,13 @@ export default function Products(props: ProductIndexProps) {
                                         <Upload />
                                         Import CSV
                                     </Link>
+                                </Button>
+                                <Button variant="outline" asChild>
+                                    {/* A file download, not an Inertia visit. */}
+                                    <a href={route('app.products.export')} download>
+                                        <Download />
+                                        Export CSV
+                                    </a>
                                 </Button>
                                 <Button variant="outline" asChild>
                                     <Link href={route('app.products.catalogue.index')}>
