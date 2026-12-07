@@ -1,6 +1,6 @@
-# Plan: scale, module 7.6 (for the owner's approval)
+# Plan: scale, module 7.6
 
-**Status:** proposed 2026-12-07, not started. Nothing here changes the live portal until each step is approved.
+**Status:** approved by the owner 2026-12-07 (decisions below). Each step that changes the live portal is still its own branch and deploy.
 **Background:** `docs/scaling.md` (the groundwork done in 2.1 and 3.1, and the push path fixed on 2026-09-30).
 
 ## Why now, and why not all at once
@@ -26,13 +26,12 @@ measurements show it is needed, not before.
 | 5 | **Archiving (later):** keep 24 months hot. With the portal live since October 2026, that is not before late 2028. Write it down now, build it then | Smaller hot tables | Later |
 | 6 | **Sharding (later):** only when one server is not enough after steps 3–4 | More than one database server | Later |
 
-## Decisions for the owner
+## Decisions (owner, 2026-12-07)
 
-1. **A test server for the load test.** The live VPS also runs the old portal and pak-pos, so load-testing on it
-   would slow real shops. We need either a short-lived VPS (paid by the hour or the month) or a time window agreed
-   with you. **Recommended:** a short-lived VPS of the same size as the live one, removed after the test.
-2. **The targets:** push p95 under 1 s and no lock wait over 1 s at 1,000 shops. Agree, or change them.
-3. **Partitioning and archiving:** do them only when the numbers call for it (recommended), or now regardless.
+1. **Test server:** a short-lived VPS of the same size as the live one, rented for the load test and removed after.
+   The owner creates it and gives SSH access; nothing runs the load test on the live VPS.
+2. **Targets:** at 1,000 shops (1–3 tills each, pushing every 30 s), push p95 under 1 s and no lock wait over 1 s.
+3. **Partitioning and archiving:** only when the numbers (step 0 and step 2) call for it.
 
 ## Estimate
 
