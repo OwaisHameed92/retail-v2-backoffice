@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { BannerCarousel } from './banner-carousel';
 import { departmentIcon } from './department-icon';
 import { ProductGrid, ProductRail } from './product-card';
+import { SectionHeading } from './section-heading';
 import { COPY, featuredCopy, templateOf } from './theme';
 import {
     type BannerSlide,
@@ -16,35 +17,11 @@ import {
     type StoreTemplate,
 } from './types';
 
-export { AboutSection, ClockNote, HowItWorksSection, ShopCard, ShopsSection } from './info-sections';
-
 /*
  * The home page's sections (OS-2, OS-5, OS-8), drawn the same way by both templates (fonts and colours come from the
  * template and the store's colour): banners, departments, featured products, offers, department rows, how it works,
  * shops and about. Butcher's Block swaps a few for its own (butcher-sections.tsx).
  */
-
-export function SectionHeading({ title, sub, link, id }: { title: string; sub?: string; link?: { href: string; label: string }; id?: string }) {
-    return (
-        <div className="flex items-end justify-between gap-4">
-            <div className="flex min-w-0 flex-col gap-1">
-                <h2 id={id} className="font-display text-[22px] leading-tight font-bold tracking-[-0.02em] break-words sm:text-[28px]">
-                    {title}
-                </h2>
-                {sub && <p className="text-muted text-sm">{sub}</p>}
-            </div>
-            {link && (
-                <Link
-                    href={link.href}
-                    className="text-brand-text group inline-flex min-h-11 shrink-0 items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline"
-                >
-                    {link.label}
-                    <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" />
-                </Link>
-            )}
-        </div>
-    );
-}
 
 /** A banner's button: its own link and label, else the template's "Start shopping". */
 export function SlideButton({ slide, fallback, label, className }: { slide: BannerSlide; fallback: string; label: string; className: string }) {

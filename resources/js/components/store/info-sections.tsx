@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import { Clock, CreditCard, MapPin, Phone, ShoppingBasket, Timer, Truck } from 'lucide-react';
 import { type ReactNode } from 'react';
 import { money } from './format';
-import { SectionHeading } from './home-sections';
+import { SectionHeading } from './section-heading';
 import { COPY, templateOf } from './theme';
 import { type OpeningDay, type ShopInfo, type StoreInfo, type StoreTemplate } from './types';
 
