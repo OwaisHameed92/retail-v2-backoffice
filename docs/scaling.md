@@ -1,6 +1,6 @@
 # Scaling: partitioning, archiving, sharding
 
-Groundwork only (module 2.1); the work itself is module 7.6. Nothing below changes behaviour today.
+Groundwork only (module 2.1); the work itself is module 7.6, planned in `docs/scale-plan.md`. Nothing below changes behaviour today.
 
 ## What makes it possible
 
