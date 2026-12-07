@@ -1,5 +1,5 @@
 import { money } from '@/components/store/format';
-import { ShopCard } from '@/components/store/home-sections';
+import { ShopCard } from '@/components/store/info-sections';
 import { OrderItems, type OrderPageLine } from '@/components/store/order-items';
 import { StoreLayout } from '@/components/store/store-layout';
 import { type ShopInfo } from '@/components/store/types';

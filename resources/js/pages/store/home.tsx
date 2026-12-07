@@ -1,14 +1,6 @@
 import { ButcherPicks, MeatTiles } from '@/components/store/butcher-sections';
-import {
-    AboutSection,
-    DepartmentRowsSection,
-    DepartmentsSection,
-    FeaturedSection,
-    HeroSection,
-    HowItWorksSection,
-    OffersSection,
-    ShopsSection,
-} from '@/components/store/home-sections';
+import { DepartmentRowsSection, DepartmentsSection, FeaturedSection, HeroSection, OffersSection } from '@/components/store/home-sections';
+import { AboutSection, HowItWorksSection, ShopsSection } from '@/components/store/info-sections';
 import { StoreLayout } from '@/components/store/store-layout';
 import { templateOf } from '@/components/store/theme';
 import {

@@ -1,9 +1,9 @@
 import { Breadcrumbs } from '@/components/store/breadcrumbs';
 import { defaultQuantity, lineEstimate, money, priceLabel, quantityLabel } from '@/components/store/format';
-import { SectionHeading } from '@/components/store/home-sections';
 import { Badge, ProductRail, productSubline } from '@/components/store/product-card';
 import { ProductPhoto } from '@/components/store/product-photo';
 import { QtyStepper } from '@/components/store/qty-stepper';
+import { SectionHeading } from '@/components/store/section-heading';
 import { StoreLayout } from '@/components/store/store-layout';
 import { type NextSlot, type StoreProduct } from '@/components/store/types';
 import { useAddToBasket, useStore } from '@/components/store/use-store';
