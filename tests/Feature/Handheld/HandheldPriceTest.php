@@ -105,3 +105,29 @@ test('another business\'s product is 404 and an archived product is 422 PRODUCT_
     ($this->price)($token, F::WATER, '9.99')->assertStatus(422)->assertJsonPath('code', 'PRODUCT_ARCHIVED');
     ($this->price)($token, 'not-a-ulid', '9.99')->assertNotFound();
 });
+
+test('a product whose department and category are not on the portal (as many from the tills) still takes a price and a cost change', function () {
+    DB::table('products')->where('id', F::COLA)->update(['department_id' => '01JZZZZZZZZZZZZZZZZZZZZZZZ', 'category_id' => '01JZZZZZZZZZZZZZZZZZZZZZZY']);
+    DB::table('products')->where('id', F::WATER)->update(['vat_rate_id' => '01JZZZZZZZZZZZZZZZZZZZZZZX']);
+    $token = H::token($this, H::user($this->company, $this->sync->leeds, ['can_change_prices' => true, 'can_change_cost' => true]));
+
+    ($this->price)($token, F::COLA, '1.79')->assertOk()->assertJsonPath('success', true);
+    ($this->price)($token, F::WATER, '0.89')->assertOk();
+    $this->putJson('/api/pda/products/'.F::COLA.'/cost', ['cost' => '0.7500'], H::headers($token))->assertOk();
+
+    expect(($this->sellPrice)(F::COLA))->toEqual('1.79')->and(($this->sellPrice)(F::WATER))->toEqual('0.89')
+        ->and(DB::table('products')->where('id', F::COLA)->value('cost_price'))->toEqual('0.7500')
+        ->and(DB::table('products')->where('id', F::COLA)->value('department_id'))->toBe('01JZZZZZZZZZZZZZZZZZZZZZZZ');
+    $products = collect(Pull::changes($this->sync->pull($this->since)))->where('entity', 'Product')->keyBy('entityId');
+    expect($products->keys()->sort()->values()->all())->toBe(collect([F::COLA, F::WATER])->sort()->values()->all())
+        ->and($products[F::COLA]['payload']['departmentId'])->toBe('01JZZZZZZZZZZZZZZZZZZZZZZZ');
+});
+
+test('a product with no department at all is still refused, with what to do (the till contract needs one)', function () {
+    DB::table('products')->where('id', F::COLA)->update(['department_id' => null]);
+    $token = H::token($this, H::user($this->company, $this->sync->leeds, ['can_change_prices' => true]));
+
+    ($this->price)($token, F::COLA, '1.79')->assertStatus(422)
+        ->assertJsonPath('errors.product.0', 'Fix this product on the portal first: This product has no department. Choose one on its product page.');
+    expect(($this->sellPrice)(F::COLA))->toEqual('1.45')->and(Pull::changes($this->sync->pull($this->since)))->toBe([]);
+});

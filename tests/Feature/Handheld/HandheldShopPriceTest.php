@@ -177,3 +177,10 @@ test('unit price rules: required for the business scope, limits, scope values, a
 
     expect(DB::table('product_units')->where('id', $this->colaCase)->value('sell_price_inc_vat'))->toEqual('30.00');
 });
+
+test('a unit price for the business works on a product whose department is not on the portal', function () {
+    DB::table('products')->where('id', F::COLA)->update(['department_id' => '01JZZZZZZZZZZZZZZZZZZZZZZZ', 'category_id' => '01JZZZZZZZZZZZZZZZZZZZZZZY']);
+
+    ($this->unitPrice)(['retail_price' => '28.50'])->assertOk()->assertJsonPath('data.scope', 'business');
+    expect(DB::table('product_units')->where('id', $this->colaCase)->value('sell_price_inc_vat'))->toEqual('28.50');
+});

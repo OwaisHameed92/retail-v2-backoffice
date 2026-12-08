@@ -14,6 +14,13 @@ use Illuminate\Validation\ValidationException;
 /**
  * The product checks that need the business's data (SaveProduct). Every query runs in the company scope, so an id of
  * another business is simply "not found". Errors are keyed as the product form names its fields.
+ *
+ * A new product is checked in full. A save of an existing one checks only what it changes: the department and
+ * category when either of them (or the sub-category) is sent, the VAT rate when it is sent. So a price or cost change
+ * (the handheld's, or "price for every shop") works on a product whose department or category is not on the portal,
+ * as with many products from the tills (PDA team 2026-12-09: 422 "Choose a department." on a price change; live had
+ * 20,893 such products). The product form sends them all, so it still asks for a real one. A product with no
+ * department at all is still refused: the till contract needs `departmentId` as a string, so it could not be sent.
  */
 final class CatalogueRules
 {
@@ -26,28 +33,15 @@ final class CatalogueRules
     {
         $errors = [];
         $value = fn (string $key) => array_key_exists($key, $attributes) ? $attributes[$key] : $product->getAttribute($key);
-        $departmentId = (string) $value('department_id');
-        $categoryId = (string) $value('category_id');
-        $subCategoryId = $value('sub_category_id');
+        $sent = fn (string ...$keys) => ! $product->exists || array_intersect($keys, array_keys($attributes)) !== [];
 
-        if (! Department::query()->whereKey($departmentId)->exists()) {
-            $errors['department_id'] = 'Choose a department.';
+        if ($sent('department_id', 'category_id', 'sub_category_id')) {
+            $errors += $this->placeErrors((string) $value('department_id'), (string) $value('category_id'), $value('sub_category_id'));
+        } elseif (blank($product->getAttribute('department_id'))) {   // null on some products from the tills
+            $errors['department_id'] = 'This product has no department. Choose one on its product page.';
         }
 
-        $category = Category::query()->find($categoryId);
-
-        if ($category === null) {
-            $errors['category_id'] = 'Choose a category.';
-        } elseif ($category->department_id !== $departmentId) {
-            $errors['category_id'] = 'This category belongs to another department.';
-        }
-
-        if ($subCategoryId !== null && $subCategoryId !== ''
-            && ! Category::query()->whereKey((string) $subCategoryId)->where('parent_category_id', $categoryId)->exists()) {
-            $errors['sub_category_id'] = 'This sub-category is not under the chosen category.';
-        }
-
-        if (! VatRate::query()->whereKey((string) $value('vat_rate_id'))->exists()) {
+        if ($sent('vat_rate_id') && ! VatRate::query()->whereKey((string) $value('vat_rate_id'))->exists()) {
             $errors['vat_rate_id'] = Country::tax('Choose a VAT rate.');
         }
 
@@ -72,6 +66,35 @@ final class CatalogueRules
         if ($errors !== []) {
             throw ValidationException::withMessages($errors);
         }
+    }
+
+    /**
+     * The department, category and sub-category belong together.
+     *
+     * @return array<string, string>
+     */
+    private function placeErrors(string $departmentId, string $categoryId, mixed $subCategoryId): array
+    {
+        $errors = [];
+
+        if (! Department::query()->whereKey($departmentId)->exists()) {
+            $errors['department_id'] = 'Choose a department.';
+        }
+
+        $category = Category::query()->find($categoryId);
+
+        if ($category === null) {
+            $errors['category_id'] = 'Choose a category.';
+        } elseif ($category->department_id !== $departmentId) {
+            $errors['category_id'] = 'This category belongs to another department.';
+        }
+
+        if ($subCategoryId !== null && $subCategoryId !== ''
+            && ! Category::query()->whereKey((string) $subCategoryId)->where('parent_category_id', $categoryId)->exists()) {
+            $errors['sub_category_id'] = 'This sub-category is not under the chosen category.';
+        }
+
+        return $errors;
     }
 
     /**
