@@ -186,3 +186,20 @@ test('flag on, the purchase order view fills quantity_returned and total_returne
         ->assertJsonPath('data.items.0.quantity_returned', '0.0000')->assertJsonPath('data.items.0.quantity_pending', '0.0000');
     expect(Pull::changes($this->sync->pull($this->since)))->not->toBe([]);
 });
+
+test('entered_at: the real time it was keyed goes to the till as enteredAt; left out it is now; future or old is 422', function () {
+    $this->postJson('/api/pda/stock-adjustments', ($this->body)(['entered_at' => '2026-10-22T08:15:30+01:00']), $this->headers)->assertCreated()
+        ->assertJsonPath('data.entered_at', '2026-10-22T07:15:30Z');
+    $this->postJson('/api/pda/stock-adjustments', ($this->body)(['client_reference' => null]), $this->headers)->assertCreated()
+        ->assertJsonPath('data.entered_at', '2026-10-22T09:00:00Z');
+    expect(array_map(fn (array $c) => $c['payload']['enteredAt'], S::drafted($this->sync->pull($this->since))))
+        ->toEqualCanonicalizing(['2026-10-22T07:15:30Z', '2026-10-22T09:00:00Z']);
+
+    foreach (['2026-10-22T09:06:00Z' => 'future', '2026-10-15T08:59:00Z' => '7 days', 'yesterday-ish' => 'ISO 8601'] as $at => $says) {
+        $this->postJson('/api/pda/stock-adjustments', ($this->body)(['client_reference' => null, 'entered_at' => $at]), $this->headers)
+            ->assertStatus(422)->assertJsonPath('errors.entered_at.0', fn (string $m) => str_contains($m, $says));
+    }
+
+    $this->postJson('/api/pda/stock-adjustments', ($this->body)(['client_reference' => null, 'entered_at' => '2026-10-22T09:04:00Z']), $this->headers)->assertCreated();   // clock drift
+    expect(StockDraft::withoutCompanyScope()->count())->toBe(3);
+});

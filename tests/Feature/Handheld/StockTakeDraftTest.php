@@ -125,3 +125,21 @@ test('a till where a manager approves handheld counts holds it in review: waitin
     $this->getJson("/api/pda/stock-takes/{$id}", $this->headers)->assertJsonPath('data.portal_state', 'confirmed')
         ->assertJsonPath('data.till_status', 'approved')->assertJsonPath('data.waiting_at_till', false);
 });
+
+test('counted_at: the real time of counting goes to the till on the take and every line; left out it is now (a PUT too); PUT replaces it', function () {
+    $id = $this->postJson('/api/pda/stock-takes', ($this->body)(['counted_at' => '2026-10-22T07:40:00Z']), $this->headers)->assertCreated()
+        ->assertJsonPath('data.counted_at', '2026-10-22T07:40:00Z')->json('data.id');
+    $this->putJson("/api/pda/stock-takes/{$id}", ($this->body)(['counted_at' => '2026-10-22T08:10:00Z']), $this->headers)->assertOk()
+        ->assertJsonPath('data.counted_at', '2026-10-22T08:10:00Z');
+
+    [$take, $cola, $water] = S::drafted($this->sync->pull($this->since));
+    expect($take['payload']['startedAt'])->toBe('2026-10-22T08:10:00Z')
+        ->and([$cola['payload']['countedAt'], $water['payload']['countedAt']])->toBe(['2026-10-22T08:10:00Z', '2026-10-22T08:10:00Z']);
+
+    $this->postJson('/api/pda/stock-takes', ($this->body)(['client_reference' => null]), $this->headers)->assertCreated()->assertJsonPath('data.counted_at', '2026-10-22T09:00:00Z');
+    $this->postJson('/api/pda/stock-takes', ($this->body)(['client_reference' => null, 'counted_at' => '2026-10-23T09:00:00Z']), $this->headers)
+        ->assertStatus(422)->assertJsonStructure(['errors' => ['counted_at']]);
+    $this->postJson('/api/pda/stock-takes', ($this->body)(['client_reference' => null, 'counted_at' => '2026-10-01T09:00:00Z']), $this->headers)
+        ->assertStatus(422)->assertJsonStructure(['errors' => ['counted_at']]);
+    expect(StockDraft::withoutCompanyScope()->count())->toBe(2);
+});

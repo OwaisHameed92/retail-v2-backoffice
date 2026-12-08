@@ -57,6 +57,7 @@ final class StockDraftView
             'entered_quantity' => $draft->entered_quantity === null ? null : self::qty($draft->entered_quantity),
             'conversion_to_base' => $draft->conversion_to_base === null ? null : self::qty($draft->conversion_to_base),
             'stock_on_hand_before' => $draft->stock_on_hand_before === null ? null : self::qty($draft->stock_on_hand_before),
+            'entered_at' => $draft->happened_at->toIso8601ZuluString(),
             ...self::state($draft),
             'quantity_before' => $draft->qty_before === null ? null : self::qty($draft->qty_before),
             'quantity_change' => $draft->qty_delta === null ? null : self::qty($draft->qty_delta),

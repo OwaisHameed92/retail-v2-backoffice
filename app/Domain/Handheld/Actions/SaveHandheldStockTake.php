@@ -20,7 +20,8 @@ use Illuminate\Validation\ValidationException;
  * HS-{shop}-000001). Each line is a product (once) and what is on the shelf in base units (0 allowed); the till works
  * the variance out against its stock when it applies the count. "can adjust stock" only; every product of the
  * business, not archived, tracking stock (the line is named in `errors`). A PUT replaces the lines while the portal
- * owns the count (409 STOCK_TAKE_OWNED_BY_TILL / STOCK_TAKE_CANCELLED after).
+ * owns the count (409 STOCK_TAKE_OWNED_BY_TILL / STOCK_TAKE_CANCELLED after). `counted_at` (optional): when it was
+ * counted (HandheldStockGuard::happenedAt), sent to the till as the take's start and every line's `countedAt`.
  */
 final class SaveHandheldStockTake
 {
@@ -71,7 +72,7 @@ final class SaveHandheldStockTake
         return new StockDraftData(StockDraftKind::StockTake, [
             'name' => mb_substr(trim((string) $input['name']), 0, 120),
             'note' => is_string($input['note'] ?? null) && trim($input['note']) !== '' ? trim($input['note']) : null,
-            'happened_at' => now('UTC'),
+            'happened_at' => HandheldStockGuard::happenedAt($input['counted_at'] ?? null, 'counted_at'),
         ], $lines, $clientReference, $user->id, HandheldStockGuard::enteredBy($user));
     }
 }

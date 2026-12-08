@@ -374,7 +374,7 @@ shop that its till pulls at its next sync, applies against its own stock at that
 ```json
 { "client_reference": "3f2c9a5e-5b1d-4d0e-9a51-3c2f9e8b7a10", "product_id": "01K5T0Q8C4000000000000P002",
   "adjustment_type": "stockDecrease", "quantity": "2.0000", "unit_cost": null, "reason": "Damaged",
-  "product_unit_id": null, "entered_quantity": null, "conversion_to_base": null }
+  "product_unit_id": null, "entered_quantity": null, "conversion_to_base": null, "entered_at": "2026-10-22T08:58:12Z" }
 ```
 - `adjustment_type`: `stockIncrease`, `stockDecrease`, `openingStock`, `stockCount` (else 422; `locationMove` /
   `branchTransferOut` are not offered).
@@ -386,6 +386,10 @@ shop that its till pulls at its next sync, applies against its own stock at that
   are the fixed codes; any other text is kept as it is (code `other`).
 - `product_unit_id` / `entered_quantity` / `conversion_to_base`: display only ("2 × Case of 12" = `quantity` 24); the
   unit must be the product's (`422 errors.product_unit_id`).
+- `entered_at` (optional, ISO 8601): when it was really keyed on the handheld. The till books "this is the count"
+  against its stock at that moment, so send it whenever the app knows it (a count saved offline and sent later).
+  Left out (on a `PUT` too): the time the portal receives it. More than 5 minutes ahead or more than 7 days ago →
+  `422 errors.entered_at`. Returned as `entered_at`.
 
 `201`:
 ```json
@@ -393,7 +397,7 @@ shop that its till pulls at its next sync, applies against its own stock at that
   "data": { "id": "01K80A0J000000000000SA0001", "client_reference": "3f2c9a5e-…", "product_id": "01K5T0Q8C4000000000000P002",
     "product_name": "Coca-Cola 500ml", "adjustment_type": "stockDecrease", "quantity": "2.0000", "unit_cost": null,
     "reason": "Damaged", "reason_code": "damaged", "product_unit_id": null, "entered_quantity": null, "conversion_to_base": null,
-    "stock_on_hand_before": "36.0000", "status": "pending", "portal_state": "pending", "editable": true, "locked_reason": null,
+    "stock_on_hand_before": "36.0000", "entered_at": "2026-10-22T08:58:12Z", "status": "pending", "portal_state": "pending", "editable": true, "locked_reason": null,
     "reject_reason": null, "confirmed_at": null, "quantity_before": null, "quantity_change": null, "quantity_after": null,
     "cancelled_at": null, "cancel_reason": null, "created_at": "2026-10-22T09:00:00Z", "updated_at": "2026-10-22T09:00:00Z" } }
 ```
@@ -414,7 +418,11 @@ shop that its till pulls at its next sync, applies against its own stock at that
   "lines": [ { "product_id": "01K5T0Q8C4000000000000P002", "counted_quantity": "34.0000" },
              { "product_id": "01K5T0Q8C4000000000000P001", "counted_quantity": "0.0000" } ] }
 ```
-A product once per stock take (`422 errors.lines.N.product_id`), up to 500 lines, counts ≥ 0. The document:
+A product once per stock take (`422 errors.lines.N.product_id`), up to 500 lines, counts ≥ 0. Optional
+`counted_at` (ISO 8601): when it was really counted. The till works the variance out against its stock at that moment,
+so a count saved offline and sent later still compares with the right stock. Send it whenever the app knows it. Left
+out (on a `PUT` too): the time the portal receives it. More than 5 minutes ahead or more than 7 days ago →
+`422 errors.counted_at`. The document:
 `{ id, client_reference, reference ("HS-LDS-000001"), name, note, counted_at, status, portal_state, editable,
 locked_reason, reject_reason, confirmed_at, till_status, waiting_at_till, cancelled_at, cancel_reason, created_at,
 updated_at, lines: [{ id, product_id, product_name, counted_quantity, expected_quantity, variance }] }`.
