@@ -341,6 +341,10 @@ cancellation. Same 409s as edit (cancel a till-owned order on the till).
 > **Available when `PDA_STOCK_DRAFTS` is on, after the till supports contract proposal `pda-stock-drafts`**
 > (`docs/contracts/proposals/pda-stock-drafts`). Until then every call below answers **`501 NOT_AVAILABLE_YET`**
 > (for a signed-in user; `401` without a token), exactly as before, and the app keeps "Do this on the till for now".
+> `PDA_STOCK_DRAFTS_COMPANIES` (comma-separated business ids) switches it on for those businesses only; any other
+> business keeps `501` (before the licence check). The shop's main till counts as new enough once it reports
+> `PDA_STOCK_DRAFTS_MIN_TILL` on its licence check-in **or** on its sync calls (`X-SSPOS-App-Version`). The till
+> shows "Head office (handheld)" with the user's name as who entered a document.
 
 In contract v1.4.1 the shop's till is the only writer of stock. So each call below makes a **draft** for the user's
 shop that its till pulls at its next sync, applies against its own stock at that moment, and answers: `confirmed`
@@ -370,7 +374,7 @@ shop that its till pulls at its next sync, applies against its own stock at that
 ```json
 { "client_reference": "3f2c9a5e-5b1d-4d0e-9a51-3c2f9e8b7a10", "product_id": "01K5T0Q8C4000000000000P002",
   "adjustment_type": "stockDecrease", "quantity": "2.0000", "unit_cost": null, "reason": "Damaged",
-  "product_unit_id": null, "entered_quantity": null, "conversion_to_base": null }
+  "product_unit_id": null, "entered_quantity": null, "conversion_to_base": null, "entered_at": "2026-10-22T08:58:12Z" }
 ```
 - `adjustment_type`: `stockIncrease`, `stockDecrease`, `openingStock`, `stockCount` (else 422; `locationMove` /
   `branchTransferOut` are not offered).
@@ -382,6 +386,10 @@ shop that its till pulls at its next sync, applies against its own stock at that
   are the fixed codes; any other text is kept as it is (code `other`).
 - `product_unit_id` / `entered_quantity` / `conversion_to_base`: display only ("2 × Case of 12" = `quantity` 24); the
   unit must be the product's (`422 errors.product_unit_id`).
+- `entered_at` (optional, ISO 8601): when it was really keyed on the handheld. The till books "this is the count"
+  against its stock at that moment, so send it whenever the app knows it (a count saved offline and sent later).
+  Left out (on a `PUT` too): the time the portal receives it. More than 5 minutes ahead or more than 7 days ago →
+  `422 errors.entered_at`. Returned as `entered_at`.
 
 `201`:
 ```json
@@ -389,7 +397,7 @@ shop that its till pulls at its next sync, applies against its own stock at that
   "data": { "id": "01K80A0J000000000000SA0001", "client_reference": "3f2c9a5e-…", "product_id": "01K5T0Q8C4000000000000P002",
     "product_name": "Coca-Cola 500ml", "adjustment_type": "stockDecrease", "quantity": "2.0000", "unit_cost": null,
     "reason": "Damaged", "reason_code": "damaged", "product_unit_id": null, "entered_quantity": null, "conversion_to_base": null,
-    "stock_on_hand_before": "36.0000", "status": "pending", "portal_state": "pending", "editable": true, "locked_reason": null,
+    "stock_on_hand_before": "36.0000", "entered_at": "2026-10-22T08:58:12Z", "status": "pending", "portal_state": "pending", "editable": true, "locked_reason": null,
     "reject_reason": null, "confirmed_at": null, "quantity_before": null, "quantity_change": null, "quantity_after": null,
     "cancelled_at": null, "cancel_reason": null, "created_at": "2026-10-22T09:00:00Z", "updated_at": "2026-10-22T09:00:00Z" } }
 ```
@@ -410,11 +418,20 @@ shop that its till pulls at its next sync, applies against its own stock at that
   "lines": [ { "product_id": "01K5T0Q8C4000000000000P002", "counted_quantity": "34.0000" },
              { "product_id": "01K5T0Q8C4000000000000P001", "counted_quantity": "0.0000" } ] }
 ```
-A product once per stock take (`422 errors.lines.N.product_id`), up to 500 lines, counts ≥ 0. The document:
+A product once per stock take (`422 errors.lines.N.product_id`), up to 500 lines, counts ≥ 0. Optional
+`counted_at` (ISO 8601): when it was really counted. The till works the variance out against its stock at that moment,
+so a count saved offline and sent later still compares with the right stock. Send it whenever the app knows it. Left
+out (on a `PUT` too): the time the portal receives it. More than 5 minutes ahead or more than 7 days ago →
+`422 errors.counted_at`. The document:
 `{ id, client_reference, reference ("HS-LDS-000001"), name, note, counted_at, status, portal_state, editable,
-locked_reason, reject_reason, confirmed_at, cancelled_at, cancel_reason, created_at, updated_at, lines: [{ id,
-product_id, product_name, counted_quantity, expected_quantity, variance }] }`. `expected_quantity` (the till's stock
-when it applied the count) and `variance` (counted − expected) are filled once the till confirms.
+locked_reason, reject_reason, confirmed_at, till_status, waiting_at_till, cancelled_at, cancel_reason, created_at,
+updated_at, lines: [{ id, product_id, product_name, counted_quantity, expected_quantity, variance }] }`.
+`expected_quantity` (the till's stock when the line was counted) and `variance` (counted − expected) are filled once
+the till confirms. Normally the till approves a handheld count straight away. A shop with "Manager approves handheld
+counts" on (till setting `stock.handheld_take_needs_manager`) holds it first: `waiting_at_till: true` (show "Waiting
+at the till"; `status` stays `withTill`, `portal_state` `pending`) until a manager approves it (`confirmed`) or
+cancels it (`rejected` with the reason). `till_status` is the till's own status once it has sent the take back
+(`review`, `approved`, `cancelled`), else `null`.
 
 `GET /api/pda/stock-takes?client_reference=&page=&per_page=`, `GET …/{id}`, `PUT …/{id}` (replaces the lines while
 pending), `POST …/{id}/cancel`; `409 STOCK_TAKE_OWNED_BY_TILL` / `STOCK_TAKE_CANCELLED`.
@@ -458,10 +475,13 @@ pending), `POST …/{id}/cancel`; `409 STOCK_TAKE_OWNED_BY_TILL` / `STOCK_TAKE_C
   `422 OVER_RETURN` naming `items.N.quantity`.
 - `cost_price`: per base unit ex VAT (else the order line's, else the product's). VAT from the product.
 - Line `reason`: "Damaged", "Wrong item", "Expired", "Recalled", "Other" are codes; other text is kept (code `other`).
-- The document: `{ id, client_reference, reference ("HR-LDS-000001"), supplier_id, supplier_name, purchase_order_id,
-  reference_no, return_reason, status, portal_state, editable, locked_reason, reject_reason, confirmed_at, net_total,
-  vat_total, gross_total, cancelled_at, cancel_reason, created_at, updated_at, items: [{ id, product_id, product_name,
-  purchase_order_item_id, quantity, cost_price, vat_percentage, reason, reason_code, line_net }] }`.
+- The document: `{ id, client_reference, reference, portal_reference ("HR-LDS-000001"), till_reference, supplier_id,
+  supplier_name, purchase_order_id, reference_no, return_reason, status, portal_state, editable, locked_reason,
+  reject_reason, confirmed_at, net_total, vat_total, gross_total, cancelled_at, cancel_reason, created_at, updated_at,
+  items: [{ id, product_id, product_name, purchase_order_item_id, quantity, cost_price, vat_percentage, reason,
+  reason_code, line_net }] }`.
+- The till numbers the return itself (`PR-{shop}-00012`). `reference` is that number once the till has sent it back
+  (also in `till_reference`), else ours; `portal_reference` is always ours (`HR-…`). Show `reference`.
 
 `GET /api/pda/purchase-returns?purchase_order_id=&client_reference=&page=&per_page=` (the returns made from the portal
 or the handheld), `PUT …/{id}`, `POST …/{id}/cancel`; `409 RETURN_OWNED_BY_TILL` / `RETURN_CANCELLED`. Orders then

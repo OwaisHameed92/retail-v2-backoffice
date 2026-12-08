@@ -102,3 +102,19 @@ test('pulled by its shop as PurchaseReturn + line (schema-valid); 409 after; the
     $this->getJson("/api/pda/purchase-orders/{$this->orderId}/returnable", $this->headers)->assertJsonPath('data.0.quantity_returned', '2.0000');
     expect(S::drafted($this->sync->pull(0)))->toBe([])->and(StockDraft::withoutCompanyScope()->count())->toBe(2);
 });
+
+test('the till numbers the return itself: the app shows the till\'s PR- number, ours stays as portal_reference', function () {
+    $id = $this->postJson('/api/pda/purchase-returns', ($this->body)(), $this->headers)->assertCreated()
+        ->assertJsonPath('data.reference', 'HR-LDS-000001')->assertJsonPath('data.portal_reference', 'HR-LDS-000001')->assertJsonPath('data.till_reference', null)
+        ->json('data.id');
+    $plain = $this->postJson('/api/pda/purchase-returns', ['supplier_id' => F::SUPPLIER, 'items' => [['product_id' => F::COLA, 'quantity' => 3]]], $this->headers)->json('data.id');
+    [$return, , $return2] = S::drafted($this->sync->pull($this->since));
+
+    // Taken in (still a draft at the till) with its own number; the other keeps ours as the till echoes it.
+    S::pushOutcome($this->sync, [[$return, ['number' => 7, 'reference' => 'PR-LDS-00007']], [$return2, []]])->assertOk();
+    $this->getJson("/api/pda/purchase-returns?client_reference={$this->ref}", $this->headers)->assertJsonPath('data.data.0.id', $id)
+        ->assertJsonPath('data.data.0.reference', 'PR-LDS-00007')->assertJsonPath('data.data.0.portal_reference', 'HR-LDS-000001')
+        ->assertJsonPath('data.data.0.till_reference', 'PR-LDS-00007')->assertJsonPath('data.data.0.portal_state', 'pending');
+    $this->getJson('/api/pda/purchase-returns', $this->headers)->assertJsonPath('data.data.0.id', $plain)
+        ->assertJsonPath('data.data.0.reference', 'HR-LDS-000002')->assertJsonPath('data.data.0.till_reference', null);
+});

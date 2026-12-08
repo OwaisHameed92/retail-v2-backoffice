@@ -158,3 +158,63 @@ test('on: a shop with no live till licence gets 403 FEATURE_NOT_INCLUDED; adding
     Licence::withoutCompanyScope()->where('branch_id', $this->sync->leeds->id)->update(['status' => 'issued', 'live_register_id' => DB::raw('register_id')]);
     $this->getJson('/api/pda/stock-adjustments?per_page=1', $this->headers)->assertOk();
 });
+
+test('on for a list of businesses: any other business keeps 501 (before the licence check) and its pull carries no drafts', function () {
+    S::on();
+    $this->postJson('/api/pda/stock-adjustments', $this->adjust, $this->headers)->assertCreated();
+    config(['handheld.stock_drafts_companies' => ['01JZZZZZZZZZZZZZZZZZZZZZZZ']]);
+
+    $this->getJson('/api/pda/stock-adjustments?per_page=1', $this->headers)->assertStatus(501)->assertJsonPath('code', 'NOT_AVAILABLE_YET');
+    $this->postJson('/api/pda/stock-adjustments', $this->adjust, $this->headers)->assertStatus(501);
+    Licence::withoutCompanyScope()->where('register_id', $this->sync->tills[T::TILL_1]->id)->update(['features' => json_encode(['cloud_sync'])]);
+    $this->getJson('/api/pda/stock-adjustments?per_page=1', $this->headers)->assertStatus(501);   // not 403: the app shows "Coming soon"
+    expect(S::drafted($this->sync->pull(0)))->toBe([]);
+    $order = $this->postJson('/api/pda/purchase-orders', ['supplier_id' => F::SUPPLIER, 'status' => 'sent', 'items' => [['product_id' => F::COLA, 'quantity_ordered' => 6]]], $this->headers)->json('data.id');
+    $this->getJson("/api/pda/purchase-orders/{$order}", $this->headers)->assertJsonPath('data.total_returned', null);
+
+    config(['handheld.stock_drafts_companies' => ['01JZZZZZZZZZZZZZZZZZZZZZZZ', $this->company->id]]);
+    $this->getJson('/api/pda/stock-adjustments?per_page=1', $this->headers)->assertForbidden()->assertJsonPath('code', 'FEATURE_NOT_INCLUDED');
+    Licence::withoutCompanyScope()->where('register_id', $this->sync->tills[T::TILL_1]->id)->update(['features' => json_encode(['purchasing'])]);
+    $this->getJson('/api/pda/stock-adjustments?per_page=1', $this->headers)->assertOk();
+    expect(S::drafted($this->sync->pull(0)))->toHaveCount(1);
+});
+
+test('the business list from the env: comma-separated, spaces and empty entries ignored, empty = every business', function () {
+    $list = function (string $env): mixed {
+        $_ENV['PDA_STOCK_DRAFTS_COMPANIES'] = $_SERVER['PDA_STOCK_DRAFTS_COMPANIES'] = $env;
+
+        try {
+            return (require config_path('handheld.php'))['stock_drafts_companies'];
+        } finally {
+            unset($_ENV['PDA_STOCK_DRAFTS_COMPANIES'], $_SERVER['PDA_STOCK_DRAFTS_COMPANIES']);
+        }
+    };
+
+    expect($list(''))->toBe([])->and($list(' 01A , ,01B,'))->toBe(['01A', '01B']);
+    S::on();
+    config(['handheld.stock_drafts_companies' => []]);
+    $this->getJson('/api/pda/stock-adjustments?per_page=1', $this->headers)->assertOk();
+});
+
+test('on with a minimum till version: the version the main till sends on its sync calls counts too', function () {
+    S::on();
+    config(['handheld.stock_drafts_min_till' => '0.1.100']);
+    [$main, $extra] = [$this->sync->tills[T::TILL_1], $this->sync->tills[T::TILL_2]];
+    tillVersion($main, '0.1.99');   // the licence has not checked in since the update
+    $this->getJson('/api/pda/stock-adjustments?per_page=1', $this->headers)->assertStatus(501);
+
+    // Another till of the shop on the new version does not open it for the main till.
+    $this->sync->pull(0, headers: ['X-SSPOS-Register-Id' => T::TILL_2, 'X-SSPOS-App-Version' => '0.1.100'])->assertOk();
+    expect(DB::table('sync_branch_status')->where('branch_id', $this->sync->leeds->id)->value('last_register_id'))->toBe($extra->id);
+    $this->getJson('/api/pda/stock-adjustments?per_page=1', $this->headers)->assertStatus(501);
+
+    // The main till pulls on 0.1.100: open, and its licence still says 0.1.99.
+    $this->sync->pull(0, headers: ['X-SSPOS-App-Version' => '0.1.100'])->assertOk();
+    $this->getJson('/api/pda/stock-adjustments?per_page=1', $this->headers)->assertOk();
+
+    // Once another till syncs, the main till's licence version is what is left: it checks in on 0.1.100 too.
+    $this->sync->pull(0, headers: ['X-SSPOS-Register-Id' => T::TILL_2, 'X-SSPOS-App-Version' => '0.1.100'])->assertOk();
+    $this->getJson('/api/pda/stock-adjustments?per_page=1', $this->headers)->assertStatus(501);
+    tillVersion($main, '0.1.100');
+    $this->getJson('/api/pda/stock-adjustments?per_page=1', $this->headers)->assertOk();
+});

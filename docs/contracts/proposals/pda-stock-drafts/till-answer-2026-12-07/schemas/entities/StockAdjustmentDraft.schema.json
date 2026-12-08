@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sspos:web-portal-api:v1:StockAdjustmentDraft",
+  "title": "StockAdjustmentDraft",
+  "description": "Payload of a StockAdjustmentDraft row.",
+  "type": "object",
+  "properties": {
+    "productId": {
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "stockIncrease",
+        "stockDecrease",
+        "openingStock",
+        "stockCount"
+      ]
+    },
+    "quantity": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "unitCost": {
+      "type": [
+        "string",
+        "number",
+        "null"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "reason": {
+      "enum": [
+        "damaged",
+        "expired",
+        "theft",
+        "countCorrection",
+        "other",
+        null
+      ]
+    },
+    "note": {
+      "type": "string"
+    },
+    "productUnitId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "enteredQuantity": {
+      "type": [
+        "string",
+        "number",
+        "null"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "conversionToBase": {
+      "type": [
+        "string",
+        "number",
+        "null"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "enteredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "enteredBy": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "confirmed",
+        "rejected"
+      ]
+    },
+    "confirmedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "rejectedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "rejectReason": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "qtyBefore": {
+      "type": [
+        "string",
+        "number",
+        "null"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "qtyDelta": {
+      "type": [
+        "string",
+        "number",
+        "null"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "qtyAfter": {
+      "type": [
+        "string",
+        "number",
+        "null"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d\u002B)?$"
+    },
+    "stockMovementId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "isDone": {
+      "type": "boolean"
+    },
+    "branchId": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "companyId": {
+      "type": "string"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "rowVersion": {
+      "type": [
+        "string",
+        "integer"
+      ],
+      "pattern": "^-?(?:0|[1-9]\\d*)$"
+    },
+    "deletedAt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date-time"
+    },
+    "isDeleted": {
+      "type": "boolean"
+    },
+    "domainEvents": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "properties": {
+          "eventId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "pattern": "^-?(?:0|[1-9]\\d*)$"
+          }
+        },
+        "required": [
+          "eventId",
+          "occurredAt",
+          "version"
+        ]
+      }
+    }
+  },
+  "required": [
+    "productId",
+    "type",
+    "quantity",
+    "unitCost",
+    "reason",
+    "note",
+    "productUnitId",
+    "enteredQuantity",
+    "conversionToBase",
+    "enteredAt",
+    "enteredBy",
+    "status",
+    "confirmedAt",
+    "rejectedAt",
+    "rejectReason",
+    "qtyBefore",
+    "qtyDelta",
+    "qtyAfter",
+    "stockMovementId",
+    "isDone",
+    "branchId",
+    "id",
+    "companyId",
+    "createdAt",
+    "updatedAt",
+    "rowVersion",
+    "deletedAt",
+    "isDeleted",
+    "domainEvents"
+  ]
+}

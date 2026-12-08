@@ -34,6 +34,7 @@ class PdaStockAdjustmentRequest extends FormRequest
             'product_unit_id' => ['nullable', 'string', 'max:64'],
             'entered_quantity' => ['nullable', 'numeric', 'min:0', 'max:1000000', 'decimal:0,4'],
             'conversion_to_base' => ['nullable', 'numeric', 'gt:0', 'max:100000', 'decimal:0,4'],
+            'entered_at' => ['nullable', 'string', 'max:40'],
         ];
     }
 

@@ -7,7 +7,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 /**
  * `POST /api/pda/stock-takes` and `PUT …/{id}` (PDA_PHASE2_REQUEST §1a): a name, a note and up to 500 lines, each a
- * product (once) with the counted quantity in base units (0 allowed, 4 dp); on create `client_reference`.
+ * product (once) with the counted quantity in base units (0 allowed, 4 dp); on create `client_reference`; optional
+ * `counted_at` (ISO 8601, when it was counted; checked in HandheldStockGuard::happenedAt).
  */
 class PdaStockTakeRequest extends FormRequest
 {
@@ -27,6 +28,7 @@ class PdaStockTakeRequest extends FormRequest
             ...$this->clientReferenceRules(),
             'name' => ['required', 'string', 'max:120'],
             'note' => ['nullable', 'string', 'max:500'],
+            'counted_at' => ['nullable', 'string', 'max:40'],
             'lines' => ['required', 'array', 'min:1', 'max:500'],
             'lines.*.product_id' => ['required', 'string', 'max:64', 'distinct'],
             'lines.*.counted_quantity' => ['required', 'numeric', 'min:0', 'max:1000000', 'decimal:0,4'],

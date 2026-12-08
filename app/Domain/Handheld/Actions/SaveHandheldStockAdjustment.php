@@ -27,6 +27,7 @@ use Illuminate\Validation\ValidationException;
  *   "Expired", "Theft", "Count correction", "Other", or any text (kept as the note, code `other`).
  * - `product_unit_id` / `entered_quantity` / `conversion_to_base`: display only; the unit must be the product's.
  * - `stock_on_hand_before`: what the till last reported for this shop.
+ * - `entered_at` (optional): when it was keyed on the handheld (HandheldStockGuard::happenedAt), the till's `enteredAt`.
  * - A repeated `client_reference` makes nothing and answers the first adjustment (200); edits only while the
  *   portal owns it (409 ADJUSTMENT_OWNED_BY_TILL / ADJUSTMENT_CANCELLED).
  */
@@ -102,7 +103,7 @@ final class SaveHandheldStockAdjustment
             'entered_quantity' => isset($input['entered_quantity']) ? Money::normalise($input['entered_quantity'], 4) : null,
             'conversion_to_base' => isset($input['conversion_to_base']) ? Money::normalise($input['conversion_to_base'], 4) : null,
             'stock_on_hand_before' => $stock === null ? null : Money::normalise($stock, 4),
-            'happened_at' => now('UTC'),
+            'happened_at' => HandheldStockGuard::happenedAt($input['entered_at'] ?? null, 'entered_at'),
         ], [], $clientReference, $user->id, HandheldStockGuard::enteredBy($user));
     }
 }

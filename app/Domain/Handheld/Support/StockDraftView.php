@@ -10,12 +10,18 @@ use App\Domain\StockDrafts\Models\StockDraft;
 use App\Domain\StockDrafts\Models\StockDraftLine;
 use App\Domain\StockDrafts\Support\StockDraftPayloads;
 use App\Domain\TillData\Models\Product;
+use Illuminate\Support\Facades\DB;
 
 /**
  * A stock draft in the handheld API (PDA_PHASE2_REQUEST §1, §1a, §3, §4). Every document has `status` (pending /
  * withTill / confirmed / rejected / cancelled), `portal_state` (pending / confirmed / rejected / cancelled),
  * `editable` / `locked_reason`, the till's `reject_reason` and `confirmed_at`, and the app's `client_reference`.
  * Quantities are base units (4 dp strings), money 2 dp.
+ *
+ * From the till's own row once it has pushed it (same id, same shop; till go-live answer 2026-12-07): a purchase
+ * return's `reference` is the till's number (`PR-{branch}-{00000}`) when it gave one, else ours (`HR-…`, always in
+ * `portal_reference`; the till's alone in `till_reference`). A stock take has `till_status` (the till's own status)
+ * and `waiting_at_till` (true while the till holds it in `review` for a manager, "Manager approves handheld counts").
  */
 final class StockDraftView
 {
@@ -51,6 +57,7 @@ final class StockDraftView
             'entered_quantity' => $draft->entered_quantity === null ? null : self::qty($draft->entered_quantity),
             'conversion_to_base' => $draft->conversion_to_base === null ? null : self::qty($draft->conversion_to_base),
             'stock_on_hand_before' => $draft->stock_on_hand_before === null ? null : self::qty($draft->stock_on_hand_before),
+            'entered_at' => $draft->happened_at->toIso8601ZuluString(),
             ...self::state($draft),
             'quantity_before' => $draft->qty_before === null ? null : self::qty($draft->qty_before),
             'quantity_change' => $draft->qty_delta === null ? null : self::qty($draft->qty_delta),
@@ -64,6 +71,9 @@ final class StockDraftView
      */
     private static function stockTake(StockDraft $draft): array
     {
+        $till = self::tillRow($draft, 'stock_takes');
+        $tillStatus = is_string($till?->status) && $till->status !== '' ? $till->status : null;
+
         return [
             'id' => $draft->id,
             'client_reference' => $draft->client_reference,
@@ -72,6 +82,8 @@ final class StockDraftView
             'note' => $draft->note,
             'counted_at' => $draft->happened_at->toIso8601ZuluString(),
             ...self::state($draft),
+            'till_status' => $tillStatus,
+            'waiting_at_till' => $draft->state === StockDraftState::WithTill && $tillStatus === 'review',
             ...self::times($draft),
             'lines' => $draft->lines->map(fn (StockDraftLine $line) => [
                 'id' => $line->id,
@@ -114,11 +126,15 @@ final class StockDraftView
     private static function purchaseReturn(StockDraft $draft): array
     {
         [$net, $vat] = StockDraftPayloads::totals($draft->lines);
+        $till = self::tillRow($draft, 'purchase_returns');
+        $tillReference = is_string($till?->reference) && trim($till->reference) !== '' && $till->reference !== $draft->reference ? $till->reference : null;
 
         return [
             'id' => $draft->id,
             'client_reference' => $draft->client_reference,
-            'reference' => $draft->reference,
+            'reference' => $tillReference ?? $draft->reference,
+            'portal_reference' => $draft->reference,
+            'till_reference' => $tillReference,
             'supplier_id' => $draft->supplier_id,
             'supplier_name' => $draft->supplier_name,
             'purchase_order_id' => $draft->purchase_order_id,
@@ -157,6 +173,17 @@ final class StockDraftView
             'reject_reason' => $draft->state === StockDraftState::Rejected ? $draft->reject_reason : null,
             'confirmed_at' => $draft->state === StockDraftState::Confirmed ? $draft->outcome_at?->toIso8601ZuluString() : null,
         ];
+    }
+
+    /** The till's own document for this draft (same id and shop), once the till has pushed it. */
+    private static function tillRow(StockDraft $draft, string $table): ?object
+    {
+        if ($draft->state === StockDraftState::Pending) {
+            return null;
+        }
+
+        return DB::table($table)->where('company_id', $draft->company_id)->where('branch_id', $draft->branch_id)
+            ->where('id', $draft->id)->first(['reference', 'status']);
     }
 
     /**

@@ -7,6 +7,7 @@ use App\Domain\Plans\Enums\Feature;
 use App\Domain\Tenancy\Models\Branch;
 use App\Domain\Tenancy\Models\Register;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * The `handheld.stock_drafts` switch (env `PDA_STOCK_DRAFTS`, default off) for contract proposal pda-stock-drafts.
@@ -18,8 +19,16 @@ use Illuminate\Database\Eloquent\Collection;
  * marked main) last reported at least that version on its licence; any other shop keeps 501, so the app shows
  * "Coming soon" there instead of drafts its till would never take (owner 2026-11-04).
  *
+ * The till's version is the higher of what it last reported on its licence (validate / check-in) and on its sync calls
+ * (`X-SSPOS-App-Version`, kept in `sync_branch_status` for the shop's last caller): the till team's go-live answer
+ * (2026-12-07) asks for the sync one, and a till that has just updated shows it there first.
+ *
  * The stock calls are part of the `purchasing` licence feature (owner 2026-11-04): a shop whose main till's licence
  * (every live till's when none is marked main) leaves it out gets 403 FEATURE_NOT_INCLUDED (`includedForShop`).
+ *
+ * `handheld.stock_drafts_companies` (env `PDA_STOCK_DRAFTS_COMPANIES`, comma-separated business ids; empty = every
+ * business) switches it on for a few businesses first (go-live 2026-12-08): any other business keeps 501 and its
+ * pull stays as before (`servesCompany`).
  */
 final class StockDraftSwitch
 {
@@ -28,10 +37,22 @@ final class StockDraftSwitch
         return (bool) config('handheld.stock_drafts', false);
     }
 
-    /** Whether the pull of a till reporting this app version carries stock drafts. */
-    public static function servesTill(string $appVersion): bool
+    /** On, and on for this business (every business when `handheld.stock_drafts_companies` is empty). */
+    public static function servesCompany(string $companyId): bool
     {
         if (! self::enabled()) {
+            return false;
+        }
+
+        $companies = self::companies();
+
+        return $companies === [] || in_array($companyId, $companies, true);
+    }
+
+    /** Whether the pull of this business's till reporting this app version carries stock drafts. */
+    public static function servesTill(string $companyId, string $appVersion): bool
+    {
+        if (! self::servesCompany($companyId)) {
             return false;
         }
 
@@ -40,10 +61,10 @@ final class StockDraftSwitch
         return $minimum === '' || ($appVersion !== '' && version_compare($appVersion, $minimum, '>='));
     }
 
-    /** Whether the handheld stock calls are open for this shop (on, and its till new enough). */
+    /** Whether the handheld stock calls are open for this shop (on for its business, and its till new enough). */
     public static function servesShop(Branch $shop): bool
     {
-        if (! self::enabled()) {
+        if (! self::servesCompany($shop->company_id)) {
             return false;
         }
 
@@ -53,10 +74,15 @@ final class StockDraftSwitch
             return true;
         }
 
-        $versions = self::shopLicences($shop)->pluck('last_app_version');
+        $licences = self::shopLicences($shop);
+        $synced = DB::table('sync_branch_status')->where('branch_id', $shop->id)->first(['last_register_id', 'last_app_version']);
 
-        return $versions->isNotEmpty() && $versions->every(fn ($version) => is_string($version) && $version !== ''
-            && version_compare($version, $minimum, '>='));
+        return $licences->isNotEmpty() && $licences->every(function (Licence $licence) use ($synced, $minimum): bool {
+            $versions = array_filter([$licence->last_app_version, $synced?->last_register_id === $licence->register_id ? $synced->last_app_version : null],
+                fn ($version) => is_string($version) && $version !== '');
+
+            return collect($versions)->contains(fn (string $version) => version_compare($version, $minimum, '>='));
+        });
     }
 
     /** Whether the shop's till licence includes the `purchasing` feature the handheld stock calls belong to. */
@@ -65,6 +91,14 @@ final class StockDraftSwitch
         $licences = self::shopLicences($shop);
 
         return $licences->isNotEmpty() && $licences->every(fn (Licence $licence) => $licence->features->contains(Feature::Purchasing));
+    }
+
+    /** @return list<string> */
+    private static function companies(): array
+    {
+        $companies = config('handheld.stock_drafts_companies', []);
+
+        return is_array($companies) ? array_values(array_filter(array_map(fn ($id) => trim((string) $id), $companies), fn (string $id) => $id !== '')) : [];
     }
 
     /**

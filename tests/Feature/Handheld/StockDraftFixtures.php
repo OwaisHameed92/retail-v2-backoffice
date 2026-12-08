@@ -37,7 +37,7 @@ final class StockDraftFixtures
 
     /**
      * The draft rows of a pull (envelopes of the proposal's entities), each payload checked against the proposal
-     * schema and every envelope against sync-change.
+     * schema and the till's own schema (its answer pack), and every envelope against sync-change.
      *
      * @return list<array<string, mixed>>
      */
@@ -49,7 +49,8 @@ final class StockDraftFixtures
 
         foreach ($drafted as $change) {
             expect(ContractSchema::changeErrors($change, $change['entity'], derivedOptional: true))->toBe([])
-                ->and(ProposalSchema::payloadErrors($change['payload'], $change['entity']))->toBe([], $change['entity'].' payload');
+                ->and(ProposalSchema::payloadErrors($change['payload'], $change['entity']))->toBe([], $change['entity'].' payload')
+                ->and(ProposalSchema::tillErrors($change['payload'], $change['entity']))->toBe([], $change['entity'].' payload (till answer)');
         }
 
         return $drafted;
@@ -66,12 +67,13 @@ final class StockDraftFixtures
         $at = '2026-10-22T09:30:00Z';
         $changes = array_map(function (array $row) use ($at): array {
             [$pulled, $changes] = $row;
-            $payload = [...$pulled['payload'], ...$changes, 'rowVersion' => 1, 'updatedAt' => $at];
+            $version = (int) ($changes['rowVersion'] ?? 1);   // a later change of the same row: pass a higher rowVersion
+            $payload = [...$pulled['payload'], ...$changes, 'rowVersion' => $version, 'updatedAt' => $at];
 
             return [
-                'seq' => ++self::$seq, 'entity' => $pulled['entity'], 'entityId' => $pulled['entityId'], 'op' => 'U', 'version' => 1,
+                'seq' => ++self::$seq, 'entity' => $pulled['entity'], 'entityId' => $pulled['entityId'], 'op' => 'U', 'version' => $version,
                 'companyId' => TillFixtures::COMPANY, 'branchId' => TillFixtures::LEEDS, 'registerId' => '', 'at' => $at,
-                'payload' => $payload, 'key' => "{$pulled['entity']}:{$pulled['entityId']}:1",
+                'payload' => $payload, 'key' => "{$pulled['entity']}:{$pulled['entityId']}:{$version}",
             ];
         }, $rows);
 
