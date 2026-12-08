@@ -22,4 +22,6 @@ return [
     // go only to tills whose X-SSPOS-App-Version is at least this (older tills keep them waiting); empty = every till.
     'stock_drafts' => (bool) env('PDA_STOCK_DRAFTS', false),
     'stock_drafts_min_till' => (string) env('PDA_STOCK_DRAFTS_MIN_TILL', ''),
+    // Comma-separated business (company) ids it is on for; empty = every business. Others keep 501 and their pull.
+    'stock_drafts_companies' => array_values(array_filter(array_map('trim', explode(',', (string) env('PDA_STOCK_DRAFTS_COMPANIES', ''))))),
 ];

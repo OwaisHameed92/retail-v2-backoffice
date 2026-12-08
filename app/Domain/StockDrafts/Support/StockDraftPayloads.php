@@ -37,27 +37,27 @@ final class StockDraftPayloads
                 'unitCost' => in_array($draft->adjustment_type, ['stockIncrease', 'openingStock'], true) ? PullPayload::value('cost', $draft->unit_cost) : null,
                 'reason' => $draft->reason, 'note' => (string) $draft->note, 'productUnitId' => $draft->product_unit_id,
                 'enteredQuantity' => PullPayload::value('quantity', $draft->entered_quantity), 'conversionToBase' => PullPayload::value('quantity', $draft->conversion_to_base),
-                'enteredAt' => PullPayload::dateTime($draft->happened_at), 'enteredBy' => $draft->entered_by, 'status' => 'pending',
+                'enteredAt' => PullPayload::dateTime($draft->happened_at), 'enteredBy' => $draft->entered_by, 'status' => 'pending', 'isDone' => false,
                 'confirmedAt' => null, 'rejectedAt' => null, 'rejectReason' => null, 'qtyBefore' => null, 'qtyDelta' => null, 'qtyAfter' => null, 'stockMovementId' => null,
             ],
             StockDraftKind::StockTake => [
                 'reference' => $draft->reference, 'name' => (string) $draft->name, 'scope' => 'productList', 'scopeId' => '', 'status' => 'review',
                 'isBlind' => false, 'countUncountedAsZero' => false, 'startedByUserId' => '', 'startedAt' => PullPayload::dateTime($draft->happened_at),
                 'approvedByUserId' => '', 'approvedAt' => null, 'cancelledAt' => null, 'recountThresholdValue' => 0, 'recountThresholdPercent' => 0,
-                'approvalOverValue' => 0, 'note' => (string) $draft->note, 'isHighValueCount' => false, 'isClosed' => false, 'origin' => 'headOffice', 'cancelReason' => null,
+                'approvalOverValue' => 0, 'note' => (string) $draft->note, 'isHighValueCount' => false, 'isClosed' => false, 'origin' => 'headOffice', 'isFromHeadOffice' => true, 'cancelReason' => null,
             ],
             StockDraftKind::GoodsReceipt => [
                 'supplierId' => $draft->supplier_id, 'supplierName' => (string) $draft->supplier_name, 'purchaseOrderId' => $draft->purchase_order_id,
                 'deliveryNoteNumber' => (string) $draft->reference_no, 'receivedDate' => self::date($draft), 'status' => 'draft', 'receivedByUserId' => '',
                 'netAmount' => PullPayload::value('money', $net), 'vatAmount' => PullPayload::value('money', $vat), 'grossAmount' => PullPayload::value('money', Money::add($net, $vat, 2)),
-                'postedAt' => null, 'cancelledAt' => null, 'cancelReason' => null, 'note' => $draft->note, 'origin' => 'headOffice',
+                'postedAt' => null, 'cancelledAt' => null, 'cancelReason' => null, 'note' => $draft->note, 'origin' => 'headOffice', 'isFromHeadOffice' => true,
             ],
             StockDraftKind::PurchaseReturn => [
                 'supplierId' => $draft->supplier_id, 'supplierName' => (string) $draft->supplier_name, 'number' => (int) $draft->number, 'reference' => $draft->reference,
                 'status' => 'draft', 'returnDate' => self::date($draft), 'goodsReceiptId' => null, 'purchaseOrderId' => $draft->purchase_order_id,
                 'netAmount' => PullPayload::value('money', $net), 'vatAmount' => PullPayload::value('money', $vat), 'grossAmount' => PullPayload::value('money', Money::add($net, $vat, 2)),
                 'createdByUserId' => '', 'sentAt' => null, 'sentByUserId' => null, 'creditNoteNumber' => '', 'creditDate' => null, 'creditedAt' => null,
-                'supplierCreditNoteId' => null, 'cancelledAt' => null, 'note' => self::returnNote($draft), 'origin' => 'headOffice', 'cancelReason' => null,
+                'supplierCreditNoteId' => null, 'cancelledAt' => null, 'note' => self::returnNote($draft), 'origin' => 'headOffice', 'isFromHeadOffice' => true, 'cancelReason' => null,
             ],
         };
 

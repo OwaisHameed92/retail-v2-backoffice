@@ -51,10 +51,13 @@ final class HandheldStockGuard
         return $product;
     }
 
-    /** What the till shows as "entered by" (our users are not till users). */
+    /**
+     * What the till shows as "entered by" (our users are not till users): the handheld user's name only. The till adds
+     * its own "Head office (handheld)" label (till team's go-live answer, 2026-12-07).
+     */
     public static function enteredBy(HandheldUser $user): string
     {
-        return mb_substr($user->name.' (handheld)', 0, 120);
+        return mb_substr($user->name, 0, 120);
     }
 
     /**

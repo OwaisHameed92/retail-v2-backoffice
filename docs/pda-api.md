@@ -341,6 +341,10 @@ cancellation. Same 409s as edit (cancel a till-owned order on the till).
 > **Available when `PDA_STOCK_DRAFTS` is on, after the till supports contract proposal `pda-stock-drafts`**
 > (`docs/contracts/proposals/pda-stock-drafts`). Until then every call below answers **`501 NOT_AVAILABLE_YET`**
 > (for a signed-in user; `401` without a token), exactly as before, and the app keeps "Do this on the till for now".
+> `PDA_STOCK_DRAFTS_COMPANIES` (comma-separated business ids) switches it on for those businesses only; any other
+> business keeps `501` (before the licence check). The shop's main till counts as new enough once it reports
+> `PDA_STOCK_DRAFTS_MIN_TILL` on its licence check-in **or** on its sync calls (`X-SSPOS-App-Version`). The till
+> shows "Head office (handheld)" with the user's name as who entered a document.
 
 In contract v1.4.1 the shop's till is the only writer of stock. So each call below makes a **draft** for the user's
 shop that its till pulls at its next sync, applies against its own stock at that moment, and answers: `confirmed`
@@ -412,9 +416,14 @@ shop that its till pulls at its next sync, applies against its own stock at that
 ```
 A product once per stock take (`422 errors.lines.N.product_id`), up to 500 lines, counts ≥ 0. The document:
 `{ id, client_reference, reference ("HS-LDS-000001"), name, note, counted_at, status, portal_state, editable,
-locked_reason, reject_reason, confirmed_at, cancelled_at, cancel_reason, created_at, updated_at, lines: [{ id,
-product_id, product_name, counted_quantity, expected_quantity, variance }] }`. `expected_quantity` (the till's stock
-when it applied the count) and `variance` (counted − expected) are filled once the till confirms.
+locked_reason, reject_reason, confirmed_at, till_status, waiting_at_till, cancelled_at, cancel_reason, created_at,
+updated_at, lines: [{ id, product_id, product_name, counted_quantity, expected_quantity, variance }] }`.
+`expected_quantity` (the till's stock when the line was counted) and `variance` (counted − expected) are filled once
+the till confirms. Normally the till approves a handheld count straight away. A shop with "Manager approves handheld
+counts" on (till setting `stock.handheld_take_needs_manager`) holds it first: `waiting_at_till: true` (show "Waiting
+at the till"; `status` stays `withTill`, `portal_state` `pending`) until a manager approves it (`confirmed`) or
+cancels it (`rejected` with the reason). `till_status` is the till's own status once it has sent the take back
+(`review`, `approved`, `cancelled`), else `null`.
 
 `GET /api/pda/stock-takes?client_reference=&page=&per_page=`, `GET …/{id}`, `PUT …/{id}` (replaces the lines while
 pending), `POST …/{id}/cancel`; `409 STOCK_TAKE_OWNED_BY_TILL` / `STOCK_TAKE_CANCELLED`.
@@ -458,10 +467,13 @@ pending), `POST …/{id}/cancel`; `409 STOCK_TAKE_OWNED_BY_TILL` / `STOCK_TAKE_C
   `422 OVER_RETURN` naming `items.N.quantity`.
 - `cost_price`: per base unit ex VAT (else the order line's, else the product's). VAT from the product.
 - Line `reason`: "Damaged", "Wrong item", "Expired", "Recalled", "Other" are codes; other text is kept (code `other`).
-- The document: `{ id, client_reference, reference ("HR-LDS-000001"), supplier_id, supplier_name, purchase_order_id,
-  reference_no, return_reason, status, portal_state, editable, locked_reason, reject_reason, confirmed_at, net_total,
-  vat_total, gross_total, cancelled_at, cancel_reason, created_at, updated_at, items: [{ id, product_id, product_name,
-  purchase_order_item_id, quantity, cost_price, vat_percentage, reason, reason_code, line_net }] }`.
+- The document: `{ id, client_reference, reference, portal_reference ("HR-LDS-000001"), till_reference, supplier_id,
+  supplier_name, purchase_order_id, reference_no, return_reason, status, portal_state, editable, locked_reason,
+  reject_reason, confirmed_at, net_total, vat_total, gross_total, cancelled_at, cancel_reason, created_at, updated_at,
+  items: [{ id, product_id, product_name, purchase_order_item_id, quantity, cost_price, vat_percentage, reason,
+  reason_code, line_net }] }`.
+- The till numbers the return itself (`PR-{shop}-00012`). `reference` is that number once the till has sent it back
+  (also in `till_reference`), else ours; `portal_reference` is always ours (`HR-…`). Show `reference`.
 
 `GET /api/pda/purchase-returns?purchase_order_id=&client_reference=&page=&per_page=` (the returns made from the portal
 or the handheld), `PUT …/{id}`, `POST …/{id}/cancel`; `409 RETURN_OWNED_BY_TILL` / `RETURN_CANCELLED`. Orders then

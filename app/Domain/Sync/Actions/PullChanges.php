@@ -74,7 +74,7 @@ final class PullChanges
 
         $companyId = $caller->company->id;
         $this->versions->stampPending($companyId);
-        $withDrafts = StockDraftSwitch::servesTill($appVersion);
+        $withDrafts = StockDraftSwitch::servesTill($companyId, $appVersion);
 
         if ($withDrafts) {
             $this->drafts->prepare($companyId);

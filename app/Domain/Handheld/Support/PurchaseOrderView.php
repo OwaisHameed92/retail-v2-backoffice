@@ -19,7 +19,7 @@ use Illuminate\Support\Collection;
  * A purchase order in the handheld API (legacy shape where it fits). `portal_state`: `pending` while the portal still
  * owns a head-office order (editable here, waiting for the till), `confirmed` once the shop's till owns it (or for
  * the till's own orders), `cancelled`. Quantities are base units (`quantity_ordered` = cases × case size + loose).
- * `quantity_returned` / `total_returned` are null while PDA_STOCK_DRAFTS is off; on, they count returns, the lines'
+ * `quantity_returned` / `total_returned` are null while PDA_STOCK_DRAFTS is off (or off for the business); on, they count returns, the lines'
  * `quantity_received` includes handheld deliveries the till has not booked yet (`quantity_pending`) and an order
  * with such a delivery is locked (contract proposal pda-stock-drafts §9). `client_reference` is the app's
  * idempotency UUID when the order was created from the handheld with one, else null.
@@ -40,7 +40,8 @@ final class PurchaseOrderView
             ->get(['product_id', 'barcode'])->unique('product_id')->pluck('barcode', 'product_id');
         $suppliers = Supplier::query()->withTrashed()->whereKey($orders->pluck('supplier_id')->unique()->values()->all())->pluck('name', 'id');
         $references = $ids === [] ? collect() : HandheldOrderReference::query()->whereIn('purchase_order_id', $ids)->pluck('client_reference', 'purchase_order_id');
-        $stock = StockDraftSwitch::enabled() ? self::stock($ids, $lines->flatten(1)->pluck('id')->map(fn ($id) => (string) $id)->all()) : null;
+        $company = $orders->first()?->company_id;
+        $stock = is_string($company) && StockDraftSwitch::servesCompany($company) ? self::stock($ids, $lines->flatten(1)->pluck('id')->map(fn ($id) => (string) $id)->all()) : null;
 
         return $orders->map(fn (PurchaseOrder $order) => [
             ...self::one($order, $lines[$order->id] ?? collect(), $products, $barcodes, $suppliers, $stock),

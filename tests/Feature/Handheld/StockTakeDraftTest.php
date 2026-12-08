@@ -105,3 +105,23 @@ test('refusals: permission, a product twice, an unknown or archived product name
     $this->getJson("/api/pda/stock-takes/{$id}", $bradford)->assertNotFound()->assertJsonPath('code', 'NOT_FOUND');
     $this->getJson('/api/pda/stock-takes', $bradford)->assertJsonPath('data.total', 0);
 });
+
+test('a till where a manager approves handheld counts holds it in review: waiting_at_till until approved or cancelled', function () {
+    $id = $this->postJson('/api/pda/stock-takes', ($this->body)(), $this->headers)->assertCreated()
+        ->assertJsonPath('data.till_status', null)->assertJsonPath('data.waiting_at_till', false)->json('data.id');
+    [$take, $cola, $water] = S::drafted($this->sync->pull($this->since));
+    $this->getJson("/api/pda/stock-takes/{$id}", $this->headers)->assertJsonPath('data.status', 'withTill')->assertJsonPath('data.waiting_at_till', false);
+
+    S::pushOutcome($this->sync, [[$take, ['status' => 'review']]])->assertOk();
+    $this->getJson("/api/pda/stock-takes/{$id}", $this->headers)->assertJsonPath('data.status', 'withTill')->assertJsonPath('data.portal_state', 'pending')
+        ->assertJsonPath('data.till_status', 'review')->assertJsonPath('data.waiting_at_till', true);
+    $this->getJson('/api/pda/stock-takes', $this->headers)->assertJsonPath('data.data.0.waiting_at_till', true);
+
+    S::pushOutcome($this->sync, [
+        [$cola, ['snapshotQty' => 35, 'varianceQty' => -1, 'varianceCost' => -0.98, 'unitCost' => 0.98]],
+        [$water, ['snapshotQty' => 0, 'varianceQty' => 0, 'varianceCost' => 0, 'unitCost' => 0.98]],
+        [$take, ['status' => 'approved', 'approvedAt' => '2026-10-22T09:40:00Z', 'rowVersion' => 2]],
+    ])->assertOk();
+    $this->getJson("/api/pda/stock-takes/{$id}", $this->headers)->assertJsonPath('data.portal_state', 'confirmed')
+        ->assertJsonPath('data.till_status', 'approved')->assertJsonPath('data.waiting_at_till', false);
+});

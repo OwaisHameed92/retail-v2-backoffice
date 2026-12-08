@@ -73,7 +73,7 @@ test('the shop\'s pull carries it once (schema-valid); then it is the till\'s: e
     expect($drafted)->toHaveCount(1)
         ->and($drafted[0])->toMatchArray(['entity' => 'StockAdjustmentDraft', 'entityId' => $id, 'op' => 'I', 'branchId' => '01K5T0Q8C4000000000000B001'])
         ->and($drafted[0]['payload'])->toMatchArray(['productId' => F::COLA, 'type' => 'stockDecrease', 'quantity' => 2, 'reason' => 'other',
-            'note' => 'Dropped the crate', 'status' => 'pending', 'enteredBy' => 'Stock room 1 (handheld)', 'rowVersion' => 0, 'qtyBefore' => null])
+            'note' => 'Dropped the crate', 'status' => 'pending', 'enteredBy' => 'Stock room 1', 'rowVersion' => 0, 'qtyBefore' => null])
         ->and(S::drafted($this->sync->pull($this->sinceBradford, bradford: true)))->toBe([]);
 
     $this->putJson("/api/pda/stock-adjustments/{$id}", ($this->body)(), $this->headers)->assertStatus(409)->assertJsonPath('code', 'ADJUSTMENT_OWNED_BY_TILL');

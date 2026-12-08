@@ -91,7 +91,7 @@ each). Every member is written, nulls too (§6). Parents first: header, then its
 | `reason` | `damaged` / `expired` / `theft` / `countCorrection` / `other`; always set for `stockDecrease`, else may be `null` |
 | `note` | free text from the operator, `""` when none (≤ 255) |
 | `productUnitId`, `enteredQuantity`, `conversionToBase` | display only: what was typed ("2 × Case of 12" → `quantity` 24, unit, 2, 12); `null` for the base unit. The stock maths uses `quantity` only |
-| `enteredAt`, `enteredBy` | when and by whom it was entered (`"Stock room 1 (handheld)"`): our users are not till users |
+| `enteredAt`, `enteredBy` | when and by whom it was entered (`"Stock room 1"`, the handheld user's name; the till adds "Head office (handheld)", till answer 2026-12-07): our users are not till users |
 | `status` | `pending` |
 | `confirmedAt`, `rejectedAt`, `rejectReason`, `qtyBefore`, `qtyDelta`, `qtyAfter`, `stockMovementId` | `null`. **Never read from a pull**: the till's outcome (§6) |
 | `branchId`, `id`, `companyId`, `createdAt`, `updatedAt`, `rowVersion` (0), `deletedAt`, `isDeleted`, `domainEvents` | as every row |
