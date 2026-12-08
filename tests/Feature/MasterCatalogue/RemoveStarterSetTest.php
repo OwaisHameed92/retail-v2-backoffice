@@ -40,7 +40,7 @@ test('--dry-run counts the starter rows and changes nothing; the real run remove
 
     expect(MasterProduct::query()->orderBy('name')->pluck('name')->all())->toBe(['Checked by an admin', 'Imported line'])
         ->and($own->fresh())->not->toBeNull()
-        ->and(AuditLog::query()->where('action', 'master_catalogue.starter_removed')->sole()->after)->toBe(['removed' => $starter - 1, 'kept' => 0]);
+        ->and(AuditLog::query()->where('action', 'master_catalogue.starter_removed')->sole()->after)->toEqual(['removed' => $starter - 1, 'kept' => 0]); // MySQL JSON reorders keys
 
     $this->artisan('catalogue:remove-starter')->expectsOutputToContain('no starter set rows')->assertSuccessful();
 });
