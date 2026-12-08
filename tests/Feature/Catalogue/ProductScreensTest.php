@@ -164,3 +164,15 @@ test('departments and categories: tree, create, edit, and delete only when empty
         ->and(DB::table('categories')->where('id', $this->ids['sub'])->value('deleted_at'))->not->toBeNull()
         ->and(DB::table('categories')->where('id', $this->ids['sub'])->value('hub_version'))->not->toBeNull();
 });
+
+test('a product whose department is not on the portal: the form still asks for a real one of this business; sending one saves', function () {
+    DB::table('products')->where('id', $this->productId)->update(['department_id' => '01JZZZZZZZZZZZZZZZZZZZZZZZ', 'category_id' => '01JZZZZZZZZZZZZZZZZZZZZZZY']);
+
+    $this->actingAs($this->owner)->put("/app/products/{$this->productId}", CatalogueFixtures::form($this->ids, ['department_id' => null, 'category_id' => null]))
+        ->assertSessionHasErrors(['department_id', 'category_id']);
+    $this->actingAs($this->owner)->put("/app/products/{$this->productId}", CatalogueFixtures::form($this->ids, ['department_id' => '01JZZZZZZZZZZZZZZZZZZZZZZZ']))
+        ->assertSessionHasErrors('department_id');
+    $this->actingAs($this->owner)->put("/app/products/{$this->productId}", CatalogueFixtures::form($this->ids, ['sell_price' => '1.55']))->assertSessionHasNoErrors();
+
+    expect(DB::table('products')->where('id', $this->productId)->value('department_id'))->toBe($this->ids['department']);
+});
