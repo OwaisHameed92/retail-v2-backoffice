@@ -877,6 +877,13 @@ Plain explanation for staff: `docs/billing-flow.md`.
 - `tenant:purge` removes one business and every row with its `company_id` (plus rows hanging off them, audit rows about
   it, logins in no other business, its files) in one transaction; refuses a business with an activated licence or sales
   unless `--force`; always shows the counts and asks first. `demo:billing --fresh` uses the same code.
+- `tenant:reset-data {company} [--yes]` (2026-12-10) clears one business's trading data and keeps the business: the
+  account, logins and staff, shops, tills and licences, subscription and billing, VAT rates and settings stay
+  (`ResetCompanyData::KEEP`); every other `company_id` table is emptied for it, a new table included unless added to
+  KEEP. Dry run without `--yes`; with it, asks for the exact business name, writes each cleared table to
+  `reset-backups/{company_id}/{stamp}/{table}.jsonl.gz` (local disk) first, then deletes in one transaction. Hard
+  delete on purpose (unlike archiving): for a shop starting again, its tills cleared by the till team at the same time,
+  or the tills send their data back. Files are left alone.
 
 
 ## Till 0.1.51 pack (2026-10-06)
