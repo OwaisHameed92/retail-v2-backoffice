@@ -46,15 +46,16 @@ final class AgreementTerms
     }
 
     /**
-     * The business details shown above the terms and printed on the PDF, label => value.
+     * The business details shown above the terms and printed on the PDF, in order. Stored as a list of label/value
+     * rows, not a label => value object: MySQL re-sorts a JSON object's keys.
      *
-     * @return array<string, string>
+     * @return list<array{label: string, value: string}>
      */
     public function details(Company $company, User $owner): array
     {
         $tills = DB::table('registers')->where('company_id', $company->id)->where('is_active', true)->count();
 
-        return array_filter([
+        $details = array_filter([
             'Business' => $company->name,
             'Account holder' => $owner->name,
             'Email' => $owner->email,
@@ -62,6 +63,8 @@ final class AgreementTerms
             'Tills' => $tills > 0 ? (string) $tills : '',
             'Agreement sent' => MailFormat::date(now()),
         ], fn (string $value) => $value !== '');
+
+        return array_map(fn (string $label, string $value) => ['label' => $label, 'value' => $value], array_keys($details), array_values($details));
     }
 
     /** "Retail Pro, £25.00 per till per month", or '' when the business has no plan. */

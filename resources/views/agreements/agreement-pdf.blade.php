@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Customer agreement – {{ $agreement->details['Business'] ?? '' }}</title>
+<title>Customer agreement – {{ $agreement->detail('Business') }}</title>
 <style>
     @page { margin: 34px 42px 54px 42px; }
     * { box-sizing: border-box; }
@@ -41,8 +41,8 @@
 <div style="margin-top: 12px;">
     <div class="label">Agreement details</div>
     <table class="facts">
-        @foreach ($agreement->details as $label => $value)
-            <tr><td class="k">{{ $label }}</td><td>{{ $value }}</td></tr>
+        @foreach ($agreement->details as $row)
+            <tr><td class="k">{{ $row['label'] }}</td><td>{{ $row['value'] }}</td></tr>
         @endforeach
     </table>
 </div>

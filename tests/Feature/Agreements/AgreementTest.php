@@ -46,8 +46,9 @@ test('a new business is sent the agreement with the terms as they are and its ow
     expect($agreement->email)->toBe($owner->email)
         ->and($agreement->terms_hash)->toBe(hash('sha256', $agreement->terms))
         ->and($agreement->terms)->toContain('Customer agreement and terms of service')->not->toContain('{{supplier_name}}')
-        ->and($agreement->details['Business'])->toBe('Khan Mini Mart')
-        ->and($agreement->details['Tills'])->toBe('2')
+        ->and($agreement->details[0])->toBe(['label' => 'Business', 'value' => 'Khan Mini Mart'])
+        ->and(array_column($agreement->details, 'label'))->toBe(['Business', 'Account holder', 'Email', 'Tills', 'Agreement sent'])
+        ->and($agreement->detail('Tills'))->toBe('2')
         ->and($agreement->signed_at)->toBeNull()
         ->and(Agreement::findByToken(agreementToken($owner->email))?->id)->toBe($agreement->id)
         ->and(AuditLog::query()->where('action', 'agreement.sent')->count())->toBe(1);
