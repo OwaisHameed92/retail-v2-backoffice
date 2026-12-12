@@ -1497,6 +1497,10 @@ in v1.4.1. We wrote the contract proposal for the EPOS till team and built the p
 - Never blocks anything (owner): unsigned only gets reminders, `agreements:remind` daily 10:00 — first after 3 days,
   then every 7, at most 4; each reminder carries a new link (the old one stops working). Suspended and cancelled
   businesses are skipped.
+- Held emails (P11): the set-up email is in the Welcome category, so it waits while Welcome emails are held; staff's
+  own "Send agreement" / "Send again" always goes straight away (`EmailControl::manually`). A new link (send again or
+  a reminder) discards any agreement email still held, since its link no longer works; the card says "Not sent yet"
+  while one is held.
 - `agreements` is kept by `tenant:reset-data` (it is about the account, not trading data).
 - The terms text is a first draft for a solicitor's review (note at the top of the file); remove the note and switch
   `AGREEMENTS_ENABLED` on once approved.

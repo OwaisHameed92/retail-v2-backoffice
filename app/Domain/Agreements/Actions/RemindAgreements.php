@@ -17,6 +17,8 @@ use Illuminate\Support\Str;
  */
 final class RemindAgreements
 {
+    public function __construct(private readonly DiscardStaleAgreementEmails $discardStale) {}
+
     /** @return int reminders sent */
     public function handle(): int
     {
@@ -43,6 +45,8 @@ final class RemindAgreements
                 'reminders_sent' => $agreement->reminders_sent + 1,
                 'last_reminded_at' => now(),
             ])->save();
+
+            $this->discardStale->handle($company->id);
 
             Mail::to($agreement->email)->queue(new AgreementRequestMail(new AgreementRequestData(
                 businessName: $company->name,
