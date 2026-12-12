@@ -6,7 +6,7 @@ import { SectionCard } from '@/components/shared/section-card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Link, router } from '@inertiajs/react';
-import { KeyRound, MailCheck, PauseCircle, Send } from 'lucide-react';
+import { Download, FileSignature, KeyRound, MailCheck, PauseCircle, Send } from 'lucide-react';
 
 const RELOAD = ['emails', 'activity', 'billing'];
 
@@ -124,10 +124,67 @@ export function TenantEmailsPanel({ tenant, emails }: { tenant: Tenant; emails: 
                 </div>
             </SectionCard>
 
+            <AgreementCard tenant={tenant} agreement={emails.agreement} />
+
             <SectionCard title="Sent or discarded from here">
                 <HeldEmailHistory emails={emails.recent} />
             </SectionCard>
         </div>
+    );
+}
+
+/** The customer agreement (owner 2026-12-13): signed or not, reminders sent, send (again) and the PDF. Nothing is blocked while unsigned. */
+function AgreementCard({ tenant, agreement }: { tenant: Tenant; agreement: TenantEmailsData['agreement'] }) {
+    const signed = agreement?.signedAt != null;
+
+    return (
+        <SectionCard
+            title="Customer agreement"
+            description="The owner reads and signs it from an emailed link. Nothing is blocked while it is unsigned: reminders go automatically."
+        >
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-4">
+                <div className="flex items-start gap-2 text-sm">
+                    <FileSignature className="text-muted-foreground mt-0.5 size-4" />
+                    <p>
+                        {agreement === null
+                            ? 'Not sent yet.'
+                            : signed
+                              ? `Signed by ${agreement.signedName} on ${formatDate(agreement.signedAt as string)}.`
+                              : `Sent to ${agreement.email} on ${formatDate(agreement.sentAt)}, not signed yet${
+                                    agreement.reminders > 0 ? ` (${agreement.reminders} reminder${agreement.reminders === 1 ? '' : 's'} sent)` : ''
+                                }.`}
+                    </p>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                    {agreement !== null && (
+                        <Button asChild size="sm" variant="outline">
+                            <a href={route('admin.tenants.agreement.pdf', tenant.id)}>
+                                <Download />
+                                {signed ? 'Signed PDF' : 'PDF'}
+                            </a>
+                        </Button>
+                    )}
+                    {!signed && (
+                        <ConfirmDialog
+                            trigger={
+                                <Button size="sm" variant="outline">
+                                    <Send />
+                                    {agreement === null ? 'Send agreement' : 'Send again'}
+                                </Button>
+                            }
+                            title={`Send the customer agreement to ${tenant.name}?`}
+                            description={
+                                agreement === null
+                                    ? 'The owner gets a link to read and sign it, with the terms as they are now.'
+                                    : 'The owner gets a new link with the terms as they are now. The earlier link stops working.'
+                            }
+                            confirmLabel="Send agreement"
+                            onConfirm={() => post('admin.tenants.agreement.send', tenant.id)}
+                        />
+                    )}
+                </div>
+            </div>
+        </SectionCard>
     );
 }
 

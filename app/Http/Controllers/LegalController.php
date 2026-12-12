@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Domain\Agreements\Support\AgreementTerms;
 use App\Domain\Shared\Country\Country;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -32,7 +33,7 @@ class LegalController extends Controller
         return Inertia::render('legal/show', [
             'page' => $page,
             'title' => self::PAGES[$page],
-            'html' => (string) Str::markdown((string) file_get_contents($path), ['html_input' => 'escape', 'allow_unsafe_links' => false]),
+            'html' => (string) Str::markdown(AgreementTerms::fill((string) file_get_contents($path)), ['html_input' => 'escape', 'allow_unsafe_links' => false]),
             'pages' => array_map(fn (string $key, string $title) => ['key' => $key, 'title' => $title], array_keys(self::PAGES), self::PAGES),
         ]);
     }

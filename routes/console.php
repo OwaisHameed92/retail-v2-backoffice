@@ -70,6 +70,9 @@ Schedule::command('workshop:send-webhooks')->everyMinute()->onOneServer()->witho
 // Shelf labels (gap #6): queue labels for offers that start today or ended yesterday.
 Schedule::command('labels:queue-offers')->dailyAt('00:10')->timezone(Country::zone())->onOneServer()->withoutOverlapping(60);
 
+// Customer agreement (owner 2026-12-13): reminders to owners who have not signed (nothing is blocked).
+Schedule::command('agreements:remind')->dailyAt('10:00')->timezone(Country::zone())->onOneServer()->withoutOverlapping(30);
+
 // Admin dashboard (module 1.9): a heartbeat so System health can show the scheduler is running.
 Schedule::call(fn () => SchedulerHeartbeat::beat())->everyMinute()->name('scheduler:heartbeat')->onOneServer();
 

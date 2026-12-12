@@ -45,7 +45,7 @@ final class ResetCompanyData
         'event_subscriptions', 'online_stores', 'online_store_shops', 'online_store_banners',
         'online_store_closures', 'online_store_mail_settings', 'online_store_old_slugs',
         // Records about the business itself.
-        'audit_logs', 'email_logs', 'held_emails',
+        'audit_logs', 'email_logs', 'held_emails', 'agreements',
     ];
 
     public function __construct(private readonly RecordAudit $audit) {}

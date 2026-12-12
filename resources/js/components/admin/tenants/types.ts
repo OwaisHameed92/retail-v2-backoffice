@@ -187,6 +187,8 @@ export interface TenantEmailsData {
     welcomeHeld: boolean;
     passwordHeld: boolean;
     welcomeSentAt: string | null;
+    /** The latest customer agreement (a signed one wins), null when none was sent (owner 2026-12-13). */
+    agreement: { sentAt: string; email: string; reminders: number; signedAt: string | null; signedName: string | null } | null;
     /** Labels of the email kinds not sent automatically. */
     manualCategories: string[];
 }

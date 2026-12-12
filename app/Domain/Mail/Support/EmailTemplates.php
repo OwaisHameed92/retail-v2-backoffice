@@ -9,6 +9,8 @@ use App\Domain\Mail\Mailables\AdminNewLeadMail;
 use App\Domain\Mail\Mailables\AdminPartnerRequestMail;
 use App\Domain\Mail\Mailables\AdminSubscriptionRequestMail;
 use App\Domain\Mail\Mailables\AdminTillRequestMail;
+use App\Domain\Mail\Mailables\AgreementRequestMail;
+use App\Domain\Mail\Mailables\AgreementSignedMail;
 use App\Domain\Mail\Mailables\AnomalyAlertMail;
 use App\Domain\Mail\Mailables\BrandedMailable;
 use App\Domain\Mail\Mailables\CustomerStatementMail;
@@ -45,6 +47,8 @@ final class EmailTemplates
     /** @var list<class-string<BrandedMailable>> */
     public const MAILABLES = [
         WelcomeTenantMail::class,
+        AgreementRequestMail::class,
+        AgreementSignedMail::class,
         SetPasswordMail::class,
         PortalInvitationMail::class,
         LicenceKeyMail::class,

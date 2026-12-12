@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Domain\Admin\Enums\AdminRole;
 use App\Domain\Admin\Models\Admin;
+use App\Domain\Agreements\Listeners\SendAgreementOnSetUp;
 use App\Domain\Billing\Events\SetupFeePaymentRecorded;
 use App\Domain\Billing\GoCardless\Contracts\GoCardlessClient;
 use App\Domain\Billing\GoCardless\Listeners\SyncDirectDebitOnTillChange;
@@ -89,6 +90,8 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(RegisterDeactivated::class, SuspendLicenceOfDeactivatedTill::class);
         Event::listen(RegisterReactivated::class, UnsuspendLicenceOfReactivatedTill::class);
         Event::listen(TenantCreated::class, SendWelcomeEmailWithKeys::class);
+        // Owner 2026-12-13: the new owner is asked to sign the customer agreement (while AGREEMENTS_ENABLED is on).
+        Event::listen(TenantCreated::class, SendAgreementOnSetUp::class);
 
         // Direct Debit follows the live tills (module 1.12). Queued, after the till's transaction commits.
         Event::listen([RegisterAdded::class, RegisterDeactivated::class, RegisterReactivated::class, BranchAdded::class, BranchDeactivated::class, BranchReactivated::class], SyncDirectDebitOnTillChange::class);
