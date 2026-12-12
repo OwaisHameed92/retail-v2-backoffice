@@ -21,7 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string $name
  * @property string $terms
  * @property string $terms_hash
- * @property array<string, string> $details
+ * @property list<array{label: string, value: string}> $details
  * @property string $token_hash
  * @property Carbon $sent_at
  * @property int $reminders_sent
@@ -85,6 +85,18 @@ class Agreement extends Model
     public function isSigned(): bool
     {
         return $this->signed_at !== null;
+    }
+
+    /** One of the business details by its label, e.g. "Business". */
+    public function detail(string $label): ?string
+    {
+        foreach ($this->details as $row) {
+            if ($row['label'] === $label) {
+                return $row['value'];
+            }
+        }
+
+        return null;
     }
 
     /** The public link that opens it. */

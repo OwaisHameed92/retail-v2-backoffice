@@ -29,7 +29,7 @@ class AgreementController extends Controller
             'supportEmail' => (string) config('sspos.support_email'),
             'agreement' => $agreement === null ? null : [
                 'name' => $agreement->name,
-                'details' => collect($agreement->details)->map(fn (string $value, string $label) => ['label' => $label, 'value' => $value])->values(),
+                'details' => $agreement->details,
                 'html' => AgreementTerms::html($agreement->terms),
                 'signedAt' => $agreement->signed_at?->copy()->setTimezone(Country::zone())->format('j F Y, H:i'),
                 'signedName' => $agreement->signed_name,

@@ -35,7 +35,7 @@ final class SignAgreement
             ])->save();
 
             $this->audit->handle('agreement.signed', $locked, null, null, [
-                'business' => $locked->details['Business'] ?? null,
+                'business' => $locked->detail('Business'),
                 'signed_by' => $locked->signed_name,
                 'terms_hash' => $locked->terms_hash,
             ], companyId: $locked->company_id);
@@ -48,7 +48,7 @@ final class SignAgreement
         }
 
         $mail = fn (bool $staff) => new AgreementSignedMail(new AgreementSignedData(
-            businessName: (string) ($signed->details['Business'] ?? ''),
+            businessName: (string) $signed->detail('Business'),
             recipientName: $signed->name,
             signedName: (string) $signed->signed_name,
             signedAt: $signed->signed_at ?? now(),
