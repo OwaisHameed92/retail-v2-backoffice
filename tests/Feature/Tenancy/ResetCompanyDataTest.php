@@ -62,6 +62,20 @@ test('every kept table exists', function () {
     expect($missing)->toBe([]);
 });
 
+test('every billing table with a company_id is kept (the portal\'s own invoices, their lines, payments)', function () {
+    $billing = [];
+
+    foreach (['2026_09_28_100000_create_billing_accounts_table', '2026_09_28_100001_create_invoices_table', '2026_09_28_100002_create_payments_table', '2026_09_30_100000_add_gocardless_billing'] as $migration) {
+        preg_match_all("/Schema::create\('([a-z_]+)'/", (string) file_get_contents(database_path("migrations/{$migration}.php")), $m);
+        $billing = [...$billing, ...$m[1]];
+    }
+
+    $withCompany = array_values(array_filter($billing, fn (string $t) => Schema::hasColumn($t, 'company_id')));
+
+    expect($withCompany)->toContain('invoice_lines')
+        ->and(array_values(array_diff($withCompany, ResetCompanyData::KEEP)))->toBe([]);
+});
+
 test('resetting clears the trading data, keeps the business, backs up first and leaves other businesses alone', function () {
     $stoney = tradingBusiness($this, 'Stoney Mini Mart', 'STN');
     $khan = tradingBusiness($this, 'Khan Mini Mart', 'KHN');
