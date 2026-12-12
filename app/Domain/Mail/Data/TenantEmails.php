@@ -4,6 +4,7 @@ namespace App\Domain\Mail\Data;
 
 use App\Domain\Agreements\Models\Agreement;
 use App\Domain\Mail\Enums\EmailCategory;
+use App\Domain\Mail\Mailables\AgreementRequestMail;
 use App\Domain\Mail\Mailables\SetPasswordMail;
 use App\Domain\Mail\Mailables\WelcomeTenantMail;
 use App\Domain\Mail\Models\EmailLog;
@@ -45,7 +46,7 @@ final class TenantEmails
     }
 
     /**
-     * @return array{sentAt: string, email: string, reminders: int, signedAt: string|null, signedName: string|null}|null
+     * @return array{sentAt: string, email: string, reminders: int, signedAt: string|null, signedName: string|null, held: bool}|null
      */
     private static function agreement(Company $company): ?array
     {
@@ -57,6 +58,9 @@ final class TenantEmails
             'reminders' => $agreement->reminders_sent,
             'signedAt' => $agreement->signed_at?->toIso8601String(),
             'signedName' => $agreement->signed_name,
+            // Its latest email still waits in the held list (P11): not sent yet.
+            'held' => $agreement->signed_at === null && HeldEmail::query()->waiting()->where('company_id', $company->id)
+                ->where('template', AgreementRequestMail::templateKey())->exists(),
         ];
     }
 }

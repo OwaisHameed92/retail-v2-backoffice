@@ -150,9 +150,11 @@ function AgreementCard({ tenant, agreement }: { tenant: Tenant; agreement: Tenan
                             ? 'Not sent yet.'
                             : signed
                               ? `Signed by ${agreement.signedName} on ${formatDate(agreement.signedAt as string)}.`
-                              : `Sent to ${agreement.email} on ${formatDate(agreement.sentAt)}, not signed yet${
-                                    agreement.reminders > 0 ? ` (${agreement.reminders} reminder${agreement.reminders === 1 ? '' : 's'} sent)` : ''
-                                }.`}
+                              : agreement.held
+                                ? `Not sent yet: the email to ${agreement.email} is waiting in the held emails above. Send it from there, or press Send again.`
+                                : `Sent to ${agreement.email} on ${formatDate(agreement.sentAt)}, not signed yet${
+                                      agreement.reminders > 0 ? ` (${agreement.reminders} reminder${agreement.reminders === 1 ? '' : 's'} sent)` : ''
+                                  }.`}
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -175,8 +177,8 @@ function AgreementCard({ tenant, agreement }: { tenant: Tenant; agreement: Tenan
                             title={`Send the customer agreement to ${tenant.name}?`}
                             description={
                                 agreement === null
-                                    ? 'The owner gets a link to read and sign it, with the terms as they are now.'
-                                    : 'The owner gets a new link with the terms as they are now. The earlier link stops working.'
+                                    ? 'The owner gets a link to read and sign it, with the terms as they are now. It is sent straight away.'
+                                    : 'The owner gets a new link with the terms as they are now, sent straight away. The earlier link stops working and any held copy is discarded.'
                             }
                             confirmLabel="Send agreement"
                             onConfirm={() => post('admin.tenants.agreement.send', tenant.id)}

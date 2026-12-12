@@ -24,6 +24,7 @@ final class SendAgreement
     public function __construct(
         private readonly AgreementTerms $terms,
         private readonly RecordAudit $audit,
+        private readonly DiscardStaleAgreementEmails $discardStale,
     ) {}
 
     /** @throws ValidationException when the business has signed, or has no active owner with an email */
@@ -61,6 +62,8 @@ final class SendAgreement
 
             return $agreement;
         });
+
+        $this->discardStale->handle($company->id);
 
         Mail::to($owner->email)->queue(new AgreementRequestMail(new AgreementRequestData(
             businessName: $company->name,
