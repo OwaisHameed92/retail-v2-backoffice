@@ -53,6 +53,7 @@ use App\Http\Controllers\Admin\Partners\PartnerSettingsController;
 use App\Http\Controllers\Admin\PlanController;
 use App\Http\Controllers\Admin\PlanLifecycleController;
 use App\Http\Controllers\Admin\SyncJobsController;
+use App\Http\Controllers\Admin\TenantAgreementController;
 use App\Http\Controllers\Admin\TenantBranchController;
 use App\Http\Controllers\Admin\TenantController;
 use App\Http\Controllers\Admin\TenantRegisterController;
@@ -325,6 +326,9 @@ Route::middleware(['auth:admin', AdminIsActive::class, BlockAdminWhileImpersonat
             Route::post('welcome', [HeldEmailController::class, 'welcome'])->name('welcome')->middleware('throttle:10,1');
             Route::post('password-link', [HeldEmailController::class, 'passwordLink'])->name('password-link')->middleware('throttle:10,1');
         });
+        // Customer agreement (owner 2026-12-13): send it (again, with a new link, while unsigned) and its PDF.
+        Route::post('tenants/{company}/agreement', [TenantAgreementController::class, 'send'])->name('tenants.agreement.send')->middleware('throttle:10,1');
+        Route::get('tenants/{company}/agreement/pdf', [TenantAgreementController::class, 'pdf'])->name('tenants.agreement.pdf')->middleware('throttle:30,1');
 
         // Change plan (owner 2026-10-07): Billing tab → "Change plan". The preview writes nothing; POST applies it.
         Route::prefix('tenants/{company}/plan-change')->name('tenants.plan-change.')->group(function () {

@@ -1480,3 +1480,23 @@ in v1.4.1. We wrote the contract proposal for the EPOS till team and built the p
 | Topic | Decision |
 |---|---|
 | Admin Sync & jobs | `/admin/sync-jobs` (sidebar Operations → "Sync & jobs", was "Soon"), `can:audit.view` (owner, support; no new ability) on the page, the error detail, Retry and Delete. Shows: health strip (scheduler heartbeat, red after 3 minutes or never; queue backlog of the default connection with the oldest ready job, amber from 5 minutes, red from 30; failed jobs in 24 h, amber from 1, red from 10; sync problems in 24 h, red when a till push was refused, amber for unknown entities or open conflicts), every scheduled task in `routes/console.php` (last run, result, duration, runs and failures in 7 days, "Late" when the last run started before its last due time, next due), failed jobs (newest first, search, queue filter, business from the payload's queued models or a `companyId` property, best effort and never unserialised), sync problems (read only, cross-tenant through the query builder: `sync_branch_status` last push error in 7 days, `till_unknown_rows` in 7 days, every open `sync_conflicts`, grouped by business + shop + till + entity, links to the tenant, Till health and Cloud link), recent till traffic (10 most recent pushes from `sync_branch_status`) and quiet tills (trading businesses with a push in 30 days but none in 24 h, amber). Retry = `queue:retry {uuid}` per job (a payload that cannot be read back stays in the list), "Retry all shown" = the rows on the page (≤ 100), Delete = the failer's `forget`; each job audited `failed_job.retried` / `failed_job.deleted` with uuid, job, queue, connection, failed at. Run recording: new table `scheduled_task_runs` (ULID, task = the command without the PHP binary with class names shortened, or the callback's name, + cron expression, started/finished, duration ms, succeeded, exit code, short error) written by `ScheduledTaskRecorder` from `ScheduledTaskStarting/Finished/Failed` (+ background finished), registered in `AppServiceProvider`, so `routes/console.php` gained only its prune line (`model:prune`, 30 days, 03:55); every recording failure is swallowed (reported at most) so the scheduler never breaks. Redaction: `Operations\Support\SecretText` cleans every exception, task error and sync error before storage or display (shared `Redactor` key names in `name=value`, JSON and PHP-serialised form, bearer/basic credentials, URL passwords, `?key=`, licence keys, provider keys, 40+ hex and 32+ mixed random strings); the detail dialog gets the cleaned exception (≤ 20,000 characters) and the queued records' type + id, never the raw payload |
+
+## Customer agreement (2026-12-13; `app/Domain/Agreements`)
+
+- When a business is set up (TenantCreated) its owner is emailed a link to read and sign the customer agreement
+  (`AgreementRequestMail`, Welcome category). Only while `AGREEMENTS_ENABLED=true`; staff can send it from the business
+  page (Emails tab, billing.manage) at any time, which is also how existing customers get it.
+- The agreement is the terms page (`resources/legal/terms.md`, or the country's own copy) with the supplier's details
+  filled in (`LEGAL_ENTITY_NAME`, `LEGAL_COMPANY_NUMBER`, `LEGAL_REGISTERED_ADDRESS`). Each agreement row keeps the
+  exact Markdown sent and its SHA-256, plus the business details shown (plan and price, tills), so a later change to
+  the page never changes what someone signed.
+- Signing: typed full name + "I agree" on the public page `/agreement/{token}` (random 48-character token; only its
+  SHA-256 is stored). Recorded: time, name, IP, browser. The signer gets the signed PDF (dompdf) and
+  `SSPOS_STAFF_EMAIL` a copy (`AgreementSignedMail`, always sent). Signing twice is a no-op. A signed business cannot be
+  sent another (a new terms version would be a new feature).
+- Never blocks anything (owner): unsigned only gets reminders, `agreements:remind` daily 10:00 — first after 3 days,
+  then every 7, at most 4; each reminder carries a new link (the old one stops working). Suspended and cancelled
+  businesses are skipped.
+- `agreements` is kept by `tenant:reset-data` (it is about the account, not trading data).
+- The terms text is a first draft for a solicitor's review (note at the top of the file); remove the note and switch
+  `AGREEMENTS_ENABLED` on once approved.

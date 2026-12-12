@@ -17,6 +17,7 @@ final class ScheduledTaskLabel
         'billing:run' => 'Billing run (invoices, Direct Debits, reminders)',
         'invoice-imports:purge-files' => 'Delete old supplier invoice files',
         'labels:queue-offers' => 'Queue shelf labels for offers',
+        'agreements:remind' => 'Remind owners to sign their customer agreement',
         'licence:keys:prune' => 'Tidy old licence keys',
         'licences:refresh' => 'Refresh licence statuses',
         'model:prune --model=AiConversation --model=AiPendingAction --model=AiUsage' => 'Clear old assistant chats',

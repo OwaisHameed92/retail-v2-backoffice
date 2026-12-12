@@ -47,7 +47,7 @@ final class InvoicePdf implements RendersAttachment
     }
 
     /** The logo, scaled to print size and flattened on white (a large alpha PNG makes dompdf slow). Cached per process. */
-    private static function logo(): ?string
+    public static function logo(): ?string
     {
         if (self::$logo !== null) {
             return self::$logo ?: null;

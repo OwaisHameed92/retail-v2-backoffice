@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Accounts\Export\ExportTarget;
+use App\Domain\Agreements\Support\AgreementTerms;
 use App\Domain\Billing\Data\InvoiceDocument;
 use App\Domain\Mail\Mailables\AccountReactivatedMail;
 use App\Domain\Mail\Mailables\AdminNewLeadMail;
@@ -116,7 +117,8 @@ it('lets BILLING_SELLER_REGISTERED_IN name another UK jurisdiction', function ()
 });
 
 it('keeps the UK legal pages byte for byte on GB', function (string $page, string $ukText) {
-    $expected = (string) Str::markdown((string) file_get_contents(resource_path("legal/{$page}.md")), ['html_input' => 'escape', 'allow_unsafe_links' => false]);
+    // The supplier's details are filled in (customer agreement, owner 2026-12-13); otherwise the file as it is.
+    $expected = (string) Str::markdown(AgreementTerms::fill((string) file_get_contents(resource_path("legal/{$page}.md"))), ['html_input' => 'escape', 'allow_unsafe_links' => false]);
 
     $this->get('/legal/'.$page)->assertOk()->assertInertia(fn ($p) => $p->component('legal/show')
         ->where('page', $page)
@@ -125,7 +127,7 @@ it('keeps the UK legal pages byte for byte on GB', function (string $page, strin
         ->has('pages', 4));
 })->with([
     ['privacy', "complain to the Information Commissioner's Office (ico.org.uk)"],
-    ['terms', 'Governing law: England and Wales.'],
+    ['terms', 'governed by the law of England and Wales'],
     ['dpa', '(UK GDPR'],
     ['subprocessors', 'GoCardless'],
 ]);
