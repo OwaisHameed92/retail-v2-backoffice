@@ -35,7 +35,7 @@ final class ResetCompanyData
         'shop_opening_hours', 'branch_hours_overrides', 'hardware_checks', 'printer_profiles', 'update_runs',
         'backup_runs', 'cloud_uploads',
         // Subscription and billing (the portal's invoices to the business).
-        'billing_accounts', 'invoices', 'payments', 'payment_allocations', 'credit_notes', 'gocardless_events',
+        'billing_accounts', 'invoices', 'invoice_lines', 'payments', 'payment_allocations', 'credit_notes', 'gocardless_events',
         'gocardless_payments', 'ai_usage', 'ai_conversations', 'ai_pending_actions',
         // VAT rates and settings.
         'vat_rates', 'tax_rules', 'till_settings', 'payment_types', 'reasons', 'units', 'exchange_rates',
