@@ -28,6 +28,7 @@ final class HandheldSession
                 'can_change_prices' => $user->can_change_prices,
                 'can_change_cost' => $user->can_change_cost,
                 'can_adjust_stock' => $user->can_adjust_stock,
+                'can_manage_products' => $user->can_manage_products,
                 'last_login_at' => $user->last_login_at?->toIso8601ZuluString(),
             ],
             'tenant' => [

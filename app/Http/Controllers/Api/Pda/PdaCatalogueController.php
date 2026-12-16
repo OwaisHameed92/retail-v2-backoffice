@@ -24,7 +24,7 @@ class PdaCatalogueController extends Controller
 {
     public function products(PdaListRequest $request, HandheldProductList $list): JsonResponse
     {
-        $page = $list->handle(AuthenticateHandheldToken::shop($request), $request->text('search'), $request->text('barcode'), $request->perPage(), $request->pageNumber());
+        $page = $list->handle(AuthenticateHandheldToken::shop($request), $request->text('search'), $request->text('barcode'), $request->perPage(), $request->pageNumber(), $request->boolean('archived'));
 
         return response()->json(['success' => true, 'data' => $page]);
     }

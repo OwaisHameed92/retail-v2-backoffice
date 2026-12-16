@@ -15,12 +15,12 @@ use Illuminate\Validation\ValidationException;
  */
 final class UpdateHandheldUser
 {
-    private const FIELDS = ['name', 'email', 'branch_id', 'can_change_prices', 'can_change_cost', 'can_adjust_stock'];
+    private const FIELDS = ['name', 'email', 'branch_id', 'can_change_prices', 'can_change_cost', 'can_adjust_stock', 'can_manage_products'];
 
     public function __construct(private readonly RecordAudit $audit) {}
 
     /**
-     * @param  array{name: string, email: string, branch_id: string, can_change_prices?: bool, can_change_cost?: bool, can_adjust_stock?: bool}  $data
+     * @param  array{name: string, email: string, branch_id: string, can_change_prices?: bool, can_change_cost?: bool, can_adjust_stock?: bool, can_manage_products?: bool}  $data
      *
      * @throws ValidationException
      */
@@ -36,6 +36,7 @@ final class UpdateHandheldUser
             'can_change_prices' => (bool) ($data['can_change_prices'] ?? false),
             'can_change_cost' => (bool) ($data['can_change_cost'] ?? false),
             'can_adjust_stock' => (bool) ($data['can_adjust_stock'] ?? false),
+            'can_manage_products' => (bool) ($data['can_manage_products'] ?? false),
         ]);
 
         $changed = array_keys($handheld->getDirty());

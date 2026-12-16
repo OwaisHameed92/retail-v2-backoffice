@@ -27,6 +27,7 @@ class HandheldUserRequest extends FormRequest
             'can_change_prices' => $this->boolean('can_change_prices'),
             'can_change_cost' => $this->boolean('can_change_cost'),
             'can_adjust_stock' => $this->boolean('can_adjust_stock'),
+            'can_manage_products' => $this->boolean('can_manage_products'),
         ]);
     }
 
@@ -47,6 +48,7 @@ class HandheldUserRequest extends FormRequest
             'can_change_prices' => ['required', 'boolean'],
             'can_change_cost' => ['required', 'boolean'],
             'can_adjust_stock' => ['required', 'boolean'],
+            'can_manage_products' => ['required', 'boolean'],
             ...($creating ? ['password' => ['required', 'string', 'max:255', 'confirmed', Password::defaults()]] : []),
         ];
     }
@@ -64,11 +66,11 @@ class HandheldUserRequest extends FormRequest
     }
 
     /**
-     * @return array{name: string, email: string, branch_id: string, password: string, can_change_prices: bool, can_change_cost: bool, can_adjust_stock: bool}
+     * @return array{name: string, email: string, branch_id: string, password: string, can_change_prices: bool, can_change_cost: bool, can_adjust_stock: bool, can_manage_products: bool}
      */
     public function handheld(): array
     {
-        /** @var array{name: string, email: string, branch_id: string, password?: string, can_change_prices: bool, can_change_cost: bool, can_adjust_stock: bool} $data */
+        /** @var array{name: string, email: string, branch_id: string, password?: string, can_change_prices: bool, can_change_cost: bool, can_adjust_stock: bool, can_manage_products: bool} $data */
         $data = $this->validated();
 
         return [...$data, 'password' => $data['password'] ?? ''];

@@ -1504,3 +1504,16 @@ in v1.4.1. We wrote the contract proposal for the EPOS till team and built the p
 - `agreements` is kept by `tenant:reset-data` (it is about the account, not trading data).
 - The terms text is a first draft for a solicitor's review (note at the top of the file); remove the note and switch
   `AGREEMENTS_ENABLED` on once approved.
+
+## Handheld (PDA) product add / edit / archive (2026-12-16; `docs/pda-api.md` §2.4)
+
+- Owner asked for adding, updating and deleting products from the PDA. New permission per handheld user,
+  `can_manage_products` ("Can add and edit products"), off by default; login / me return it.
+- Same path as the portal's product form: `SaveProduct` (all its checks, hub-owned save so every till pulls it, audit
+  as the handheld user), `ArchiveProduct`, `RestoreProduct`. "Delete" is archive: sales, stock and orders still point
+  at the product, and it can be restored.
+- Add needs name, department, category and price; the rest takes the portal's defaults (VAT rate from the category,
+  department or the business default; age rule from the category; `pcs`; stock tracked; cost 0).
+- Edit takes only the members sent and never prices (the price and cost calls keep their own permissions). Barcodes
+  change with `add_barcodes` / `remove_barcodes`, so case and pack barcodes the app does not show are never lost.
+- Pick lists `GET /api/pda/catalogue-options` and `GET /api/pda/products/{id}` are open to every handheld user.
