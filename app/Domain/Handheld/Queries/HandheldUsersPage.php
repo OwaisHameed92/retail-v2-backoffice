@@ -48,6 +48,7 @@ final class HandheldUsersPage
                 'canChangePrices' => $user->can_change_prices,
                 'canChangeCost' => $user->can_change_cost,
                 'canAdjustStock' => $user->can_adjust_stock,
+                'canManageProducts' => $user->can_manage_products,
                 'devices' => $live->count(),
                 'lastLoginAt' => $user->last_login_at?->toIso8601ZuluString(),
                 'lastUsedAt' => $lastUsed?->toIso8601ZuluString(),

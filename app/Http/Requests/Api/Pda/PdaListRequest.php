@@ -6,7 +6,7 @@ use App\Domain\Handheld\Support\PdaPage;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Query of the handheld lists: `search`, `barcode` (products), `status` and `client_reference` (purchase orders), `page`, `per_page`
+ * Query of the handheld lists: `search`, `barcode`, `archived` (products), `status` and `client_reference` (purchase orders), `page`, `per_page`
  * (default 25, at most 100).
  */
 class PdaListRequest extends FormRequest
@@ -24,6 +24,7 @@ class PdaListRequest extends FormRequest
         return [
             'search' => ['nullable', 'string', 'max:100'],
             'barcode' => ['nullable', 'string', 'max:50'],
+            'archived' => ['nullable', 'boolean'],
             'status' => ['nullable', 'string', 'max:20'],
             'client_reference' => ['nullable', 'string', 'max:64'],
             'product_id' => ['nullable', 'string', 'max:64'],

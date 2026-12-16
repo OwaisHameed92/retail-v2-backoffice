@@ -67,11 +67,12 @@ export function HandheldUsersPanel({ users, shops, onCommand }: HandheldUsersPan
         </span>
     );
     const permissionsCell = (user: HandheldUser) =>
-        user.canChangePrices || user.canChangeCost || user.canAdjustStock ? (
+        user.canChangePrices || user.canChangeCost || user.canAdjustStock || user.canManageProducts ? (
             <span className="inline-flex flex-wrap gap-1.5">
                 {user.canChangePrices && <Badge variant="info">Prices</Badge>}
                 {user.canChangeCost && <Badge variant="info">Cost</Badge>}
                 {user.canAdjustStock && <Badge variant="info">Stock</Badge>}
+                {user.canManageProducts && <Badge variant="info">Products</Badge>}
             </span>
         ) : (
             <span className="text-muted-foreground">Look up only</span>

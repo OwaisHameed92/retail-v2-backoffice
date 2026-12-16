@@ -14,6 +14,8 @@ export interface HandheldUser {
     canChangeCost: boolean;
     /** Read by the app now; the stock calls come when the till contract has them. */
     canAdjustStock: boolean;
+    /** May add products, change their details, archive and restore them from the handheld. */
+    canManageProducts: boolean;
     devices: number;
     lastLoginAt: string | null;
     lastUsedAt: string | null;

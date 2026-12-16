@@ -45,6 +45,8 @@ final class PdaErrors
 
     public const COST_CHANGE_NOT_ALLOWED = 'COST_CHANGE_NOT_ALLOWED';
 
+    public const PRODUCT_CHANGE_NOT_ALLOWED = 'PRODUCT_CHANGE_NOT_ALLOWED';
+
     public const PRODUCT_ARCHIVED = 'PRODUCT_ARCHIVED';
 
     public const PO_OWNED_BY_TILL = 'PO_OWNED_BY_TILL';
@@ -125,6 +127,11 @@ final class PdaErrors
     public static function costChangeNotAllowed(): ApiException
     {
         return new ApiException(self::COST_CHANGE_NOT_ALLOWED, 'This handheld account may not change costs. Ask your manager to allow it on the portal.', 403);
+    }
+
+    public static function productChangeNotAllowed(): ApiException
+    {
+        return new ApiException(self::PRODUCT_CHANGE_NOT_ALLOWED, 'This handheld account may not add or edit products. Ask your manager to allow it on the portal.', 403);
     }
 
     public static function productArchived(string $what = 'price'): ApiException

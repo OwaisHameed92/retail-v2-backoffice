@@ -60,7 +60,8 @@ Validation errors are **422** `VALIDATION_FAILED` with `errors` (field → messa
 | 409 | `PO_OWNED_BY_TILL` | The shop's till owns the order now (sent/cancelled/received on the till, or the till's own order) |
 | 409 | `PO_CANCELLED` | The order is cancelled: it cannot be edited or re-opened |
 | 422 | `VALIDATION_FAILED` | Body or query not valid (`errors` lists the fields) |
-| 422 | `PRODUCT_ARCHIVED` | Price, cost or stock change on an archived product |
+| 422 | `PRODUCT_ARCHIVED` | Price, cost, stock or details change on an archived product |
+| 403 | `PRODUCT_CHANGE_NOT_ALLOWED` | Add, edit, archive or restore a product by a user without "can add and edit products" (§2.4) |
 | 403 | `STOCK_CHANGE_NOT_ALLOWED` | A stock write (adjustment, stock take, receiving, return) by a user without "can adjust stock" (stock documents) |
 | 403 | `FEATURE_NOT_INCLUDED` | Every stock call (adjustments, stock takes, receiving, receipts, returnable, returns) for a shop whose till licence leaves out the **Purchasing** feature (the shop's main till's licence; every live till's when none is marked main; a shop with no live licence too). Checked once `PDA_STOCK_DRAFTS` is on, before the till-version check (owner 2026-11-04). Show "Not in licence"; keep the session |
 | 409 | `ADJUSTMENT_OWNED_BY_TILL` / `STOCK_TAKE_OWNED_BY_TILL` / `RETURN_OWNED_BY_TILL` | Edit or cancel after the shop's till took the document (stock documents) |
@@ -102,14 +103,15 @@ the reply was `409 TENANT_REQUIRED`.
   "token_type": "Bearer",
   "user": { "id": "01K7Z2…", "name": "Stock room 1", "email": "stock1@kirkgate.co.uk", "shop_id": "01K5VB…",
             "shop_name": "Leeds Kirkgate", "shop_code": "LDS", "can_change_prices": false, "can_change_cost": false,
-            "can_adjust_stock": false, "last_login_at": "2026-10-20T09:00:00Z" },
+            "can_adjust_stock": false, "can_manage_products": false, "last_login_at": "2026-10-20T09:00:00Z" },
   "tenant": { "id": "01K5VA…", "name": "Kirkgate Stores" }
 }
 ```
 Store the token; it is shown once (the portal keeps only a hash). Each login makes a new token (one per device);
 tokens do not expire on their own — they end at logout, a password reset, "sign out devices" or when the user is
 switched off. Use `can_change_prices` to show or hide the price editors (business, shop and unit prices),
-`can_change_cost` for the cost editor and `can_adjust_stock` for the stock screens (501 until the stock documents are switched on, see [Stock documents](#stock-documents)).
+`can_change_cost` for the cost editor, `can_adjust_stock` for the stock screens (501 until the stock documents are switched on, see [Stock documents](#stock-documents))
+and `can_manage_products` for adding, editing and archiving products (§2.4).
 
 **`409 TENANT_REQUIRED` (clarification 2):** when the email **and** the password open switched-on handheld accounts
 in more than one business, the reply lists exactly those businesses, by name:
@@ -136,8 +138,9 @@ Revokes the token of this call (other devices stay signed in). `200 { "success":
 Lists are paginated: `?page=` and `?per_page=` (default 25, max 100). Reply:
 `{ "success": true, "data": { "data": [ … ], "current_page": 1, "last_page": 3, "per_page": 25, "total": 61 } }`.
 
-### `GET /api/pda/products?search=&barcode=&per_page=`
+### `GET /api/pda/products?search=&barcode=&archived=&per_page=`
 The business's active products (the catalogue is shared by all its shops) with **this shop's** price and stock.
+`archived=1` lists the archived products instead (to restore one, §2.4).
 `barcode` = exact match on any of the product's barcodes (a scan); `search` = part of the name, SKU or a barcode.
 ```json
 { "success": true, "data": { "data": [
@@ -253,6 +256,87 @@ Only for **can change cost prices** (a separate permission; else `403 COST_CHANG
 - The product's cost per base unit, ex VAT (`Product.costPrice`), through the product form's save: every till pulls
   it. Unit costs are not changed.
 - Up to 4 decimal places and 8 whole digits, no exponents (`errors.cost`). `404` / `422 PRODUCT_ARCHIVED` as above.
+
+### 2.4 Add, edit, archive and restore a product (owner 2026-12-16)
+Every write needs **"can add and edit products"** (`user.can_manage_products`, set per handheld user on the portal;
+else `403 PRODUCT_CHANGE_NOT_ALLOWED`). The pick lists and `GET /products/{id}` are open to every handheld user. The
+products are the business's (shared by all its shops): every till gets a change at its next sync, and the portal's
+audit log names the handheld user. Another business's id is `404`.
+
+#### `GET /api/pda/catalogue-options` — the form's pick lists
+```json
+{ "success": true, "data": {
+  "departments": [ { "id": "01K5T0Q8C4000000000000D001", "name": "Bakery", "default_vat_rate_id": null } ],
+  "categories": [ { "id": "01K5T0Q8C4000000000000E001", "name": "Bread", "department_id": "01K5T0Q8C4000000000000D001",
+                    "parent_id": null, "default_vat_rate_id": null, "age_rule_default": "none" } ],
+  "vat_rates": [ { "id": "01K5T0Q8C4000000000000V001", "name": "Standard", "percentage": "20.00", "is_default": true } ],
+  "age_rules": [ { "value": "none", "label": "No age check" }, { "value": "over18", "label": "18 or over" } ] } }
+```
+Active departments and categories only. A category with `parent_id` is a sub-category of that category. Small enough
+to keep for the day.
+
+#### `GET /api/pda/products/{id}` — one product, for the edit form
+The list row (above) plus `brand`, `department_id` / `department_name`, `category_id` / `category_name`,
+`sub_category_id` / `sub_category_name`, `is_weighed`, `age_rule`, `track_stock`, `archived_at` and every barcode:
+```json
+"barcodes": [ { "barcode": "5449000000996", "pack_qty": 1, "is_primary": true, "unit_code": null },
+              { "barcode": "5449000000910", "pack_qty": 24, "is_primary": false, "unit_code": "CS" } ]
+```
+`unit_code` set = a case / pack barcode of one of the product's units. Archived products are shown too.
+
+#### `POST /api/pda/products` — add
+```json
+{ "product_name": "Walkers Ready Salted 32.5g", "department_id": "01K5T0…D001", "category_id": "01K5T0…E001",
+  "retail": "0.95", "cost": "0.41", "barcodes": ["5000328000012"], "product_code": "WRS-325" }
+```
+Required: `product_name`, `department_id`, `category_id`, `retail`. Optional, with the portal's defaults:
+
+| Member | Default |
+|---|---|
+| `sub_category_id` | none |
+| `vat_rate_id` | the category's, else the department's, else the business's default rate |
+| `unit_type` (`pcs` / `kg` / `open`) | `pcs` |
+| `unit_code` | `KG` for `kg`, else `PCS` |
+| `is_weighed` | `true` for `kg` |
+| `age_rule` | the category's `age_rule_default`, else `none` |
+| `track_stock` | `true` |
+| `cost` | `0` |
+| `barcodes` | none; the first one is the main barcode |
+| `product_code`, `brand` | none |
+
+`201` `{ "success": true, "message": "… added — the tills get it at their next sync.", "type": "product_created",
+"data": { …as GET /products/{id}…, "changed": true, "is_synced": false } }`.
+
+Checked as on the portal's product form (`422 VALIDATION_FAILED`, `errors` keyed by these names): the department and
+category exist in this business and the category is the department's; the sub-category is the category's; the VAT
+rate exists; a barcode is on no other product (`errors["barcodes.0"]`: "Barcode … is already on …"); a product code
+is used once; `retail` as in §2.1; `cost` as in §2.3; barcodes are letters, digits and dashes, at most 50 characters,
+at most 20.
+
+**Retrying an add:** a repeated add with the same barcode is refused (`422`, the barcode is on the product just
+made), so after a timeout look the barcode up (`GET /products?barcode=`) before adding again. An add with no
+barcode cannot tell a retry from a second product.
+
+#### `PUT /api/pda/products/{id}` — edit the details
+Send only what changes: `product_name`, `product_code`, `brand`, `department_id`, `category_id`, `sub_category_id`,
+`vat_rate_id`, `unit_type`, `unit_code`, `is_weighed`, `age_rule`, `track_stock`, and the barcodes:
+```json
+{ "product_name": "Coke 500ml", "add_barcodes": ["5449000000033"], "remove_barcodes": ["5449000000996"] }
+```
+- Prices are **not** sent here (`422` on `retail` / `cost`): use §2 price, §2.1 shop price, §2.3 cost — each keeps
+  its own permission.
+- Barcodes change one by one: `add_barcodes` adds (one already on the product is ignored), `remove_barcodes` removes
+  (`422` `errors["remove_barcodes.0"]` when it is not on the product). The others stay as they are, case and pack
+  barcodes included. When the main barcode is removed, the first single-item barcode becomes the main one.
+- Changing `unit_type` alone also sets `unit_code` (`KG` for `kg`) and `is_weighed`, unless they are sent.
+- An archived product is `422 PRODUCT_ARCHIVED` (restore it first).
+- `200` `type: "product_updated"`, `data` as `GET /products/{id}` with `changed` (false when nothing changed).
+
+#### `POST /api/pda/products/{id}/archive` and `/restore` — "delete" and bring back
+Archive is the handheld's delete: the product is never removed, because past sales, stock and orders still point at
+it. Tills stop offering it at their next sync, it leaves the product list (it shows with `?archived=1`) and restore
+brings it back. `200` `type: "product_archived"` / `"product_restored"`, `data` as `GET /products/{id}`;
+`changed: false` when it was already archived (or already active).
 
 ---
 

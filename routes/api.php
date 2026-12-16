@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\PartnerTenantRequestController;
 use App\Http\Controllers\Api\Pda\PdaAuthController;
 use App\Http\Controllers\Api\Pda\PdaCatalogueController;
 use App\Http\Controllers\Api\Pda\PdaProductChangeController;
+use App\Http\Controllers\Api\Pda\PdaProductController;
 use App\Http\Controllers\Api\Pda\PdaPurchaseOrderController;
 use App\Http\Controllers\Api\Pda\PdaPurchaseReturnController;
 use App\Http\Controllers\Api\Pda\PdaReceivingController;
@@ -152,6 +153,17 @@ Route::prefix('pda')->name('api.pda.')->group(function () {
             Route::put('products/{product}/price', 'updatePrice')->name('products.price')->whereUlid('product');
             Route::get('resolve-barcode', 'resolveBarcode')->name('resolve-barcode');
             Route::get('suppliers', 'suppliers')->name('suppliers.index');
+        });
+
+        // Owner 2026-12-16 (§2.4): add a product, change its details, archive ("delete") and restore, with the form's
+        // pick lists. Through the portal product form's own path; only for handheld users with can_manage_products.
+        Route::controller(PdaProductController::class)->group(function () {
+            Route::get('catalogue-options', 'options')->name('catalogue-options');
+            Route::post('products', 'store')->name('products.store');
+            Route::get('products/{product}', 'show')->name('products.show')->whereUlid('product');
+            Route::put('products/{product}', 'update')->name('products.update')->whereUlid('product');
+            Route::post('products/{product}/archive', 'archive')->name('products.archive')->whereUlid('product');
+            Route::post('products/{product}/restore', 'restore')->name('products.restore')->whereUlid('product');
         });
 
         // Phase 2 (portal part): this shop's own price, unit prices and the cost, through the portal's own paths.

@@ -35,6 +35,7 @@ type HandheldForm = {
     can_change_prices: boolean;
     can_change_cost: boolean;
     can_adjust_stock: boolean;
+    can_manage_products: boolean;
     password: string;
     password_confirmation: string;
 };
@@ -49,6 +50,7 @@ function HandheldUserDialogBody({ onOpenChange, shops, user }: HandheldUserDialo
         can_change_prices: user?.canChangePrices ?? false,
         can_change_cost: user?.canChangeCost ?? false,
         can_adjust_stock: user?.canAdjustStock ?? false,
+        can_manage_products: user?.canManageProducts ?? false,
         password: '',
         password_confirmation: '',
     });
@@ -65,6 +67,7 @@ function HandheldUserDialogBody({ onOpenChange, shops, user }: HandheldUserDialo
                 can_change_prices: form.can_change_prices,
                 can_change_cost: form.can_change_cost,
                 can_adjust_stock: form.can_adjust_stock,
+                can_manage_products: form.can_manage_products,
             }));
             put(route('app.handheld-users.update', user.id), options);
         } else {
@@ -178,6 +181,13 @@ function HandheldUserDialogBody({ onOpenChange, shops, user }: HandheldUserDialo
                         help="Stock adjustments and counts from the handheld. These come in a later app update; for now stock is changed on the till."
                         checked={data.can_adjust_stock}
                         onChange={(on) => setData('can_adjust_stock', on)}
+                    />
+                    <PermissionOption
+                        id="handheld-products"
+                        label="Can add and edit products"
+                        help="Add new products, change their name, barcodes, department and VAT, and archive or restore them. Every till gets the change at its next sync."
+                        checked={data.can_manage_products}
+                        onChange={(on) => setData('can_manage_products', on)}
                     />
                 </fieldset>
 

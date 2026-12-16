@@ -12,19 +12,19 @@ use Illuminate\Database\Eloquent\Builder;
 /**
  * `GET /api/pda/products`: the business's active products (the catalogue is company-wide) with the user's shop's
  * price and stock. `barcode` = exact match on a product barcode (a scan); `search` = part of the name, SKU or a
- * barcode. Ordered by name.
+ * barcode. Ordered by name. `archived` = the archived ones instead (to restore one, §2.4).
  */
 final class HandheldProductList
 {
     /**
      * @return array{data: list<array<string, mixed>>, current_page: int, last_page: int, per_page: int, total: int}
      */
-    public function handle(Branch $shop, ?string $search, ?string $barcode, int $perPage, int $page): array
+    public function handle(Branch $shop, ?string $search, ?string $barcode, int $perPage, int $page, bool $archived = false): array
     {
         $search = trim((string) $search);
         $barcode = trim((string) $barcode);
 
-        $query = Product::query()->where('is_active', true)
+        $query = Product::query()->where('is_active', ! $archived)
             ->when($barcode !== '', fn (Builder $q) => $q->whereIn('id', ProductBarcode::query()->select('product_id')->where('barcode', $barcode)))
             ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w
                 ->where('name', 'like', "%{$search}%")
