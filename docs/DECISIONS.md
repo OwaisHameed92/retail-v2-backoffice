@@ -1528,3 +1528,11 @@ the business's tables is searched (logs left out); a pointer from a row that is 
 role goes with its old user and permissions. Removal is the model's soft delete, so the tills get the delete at their
 next pull and the rows can be brought back. Dry run unless `--yes`, which asks for the business's exact name; audited as
 `company.duplicate_settings_removed`. Not the portal's "Delete payment type", which takes every row of that name.
+
+## Clearing only a business's sales (2026-12-17; `tenant:reset-data --sales`)
+
+Owner asked to clear One Stop Food Mart's sales only. `--sales` clears `ResetCompanyData::SALES`: sales, their lines,
+payments and VAT, and the day-end records built from them (shifts, cash-ups, Z reports, daily totals), backed up first
+like a full reset. Stock levels and stock movements stay as they are (owner's choice), as do products, customers and
+settings. If any other record points at one of those sales or shifts (a customer account entry, a voucher, an order),
+nothing is cleared and the dry run lists it. The tills keep their own copy of the sales until the till team clears them.

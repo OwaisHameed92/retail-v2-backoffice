@@ -48,22 +48,54 @@ final class ResetCompanyData
         'audit_logs', 'email_logs', 'held_emails', 'agreements',
     ];
 
+    /**
+     * `--sales` (owner 2026-12-17): only the business's sales and the day-end records built from them. Stock, products,
+     * customers, settings and everything else stay; stock movements made by those sales stay too, so stock levels do
+     * not change.
+     */
+    public const SALES = [
+        'sales', 'sale_lines', 'sale_payments', 'sale_vats', 'payment_attempts', 'promotion_redemptions',
+        'coupon_redemptions', 'offline_card_reconciliations', 'e_receipt_logs', 'sales_exports',
+        // Day end: shifts, cash-ups, Z reports and the daily totals.
+        'shifts', 'shift_tenders', 'cash_counts', 'cash_movements', 'z_reports', 'sales_daily', 'tender_daily',
+        'rpt_sales_daily', 'rpt_tender_daily', 'rpt_vat_daily', 'rpt_product_daily', 'rpt_staff_daily',
+    ];
+
+    /** Columns outside SALES that point at a sale, sale line or shift: a row there stops `--sales`. */
+    private const SALE_POINTERS = '/^(sale_id|shift_id|sale_line_id|[a-z_]+_sale_id)$/';
+
     public function __construct(private readonly RecordAudit $audit) {}
 
     /**
-     * Rows that would be cleared and rows kept, per table (only tables with rows).
+     * Rows that would be cleared and rows kept, per table (only tables with rows). With $salesOnly, `linked` lists the
+     * rows outside SALES that point at a sale or shift (customer account entries, vouchers…): those stop the clear.
      *
-     * @return array{clear: array<string, int>, keep: array<string, int>}
+     * @return array{clear: array<string, int>, keep: array<string, int>, linked: array<string, int>}
      */
-    public function plan(Company $company): array
+    public function plan(Company $company, bool $salesOnly = false): array
     {
-        $plan = ['clear' => [], 'keep' => []];
+        $plan = ['clear' => [], 'keep' => [], 'linked' => []];
 
         foreach ($this->companyTables() as $table) {
             $count = DB::table($table)->where('company_id', $company->id)->count();
 
-            if ($count > 0) {
-                $plan[in_array($table, self::KEEP, true) ? 'keep' : 'clear'][$table] = $count;
+            if ($count === 0) {
+                continue;
+            }
+
+            $clear = $salesOnly ? in_array($table, self::SALES, true) : ! in_array($table, self::KEEP, true);
+            $plan[$clear ? 'clear' : 'keep'][$table] = $count;
+
+            if ($salesOnly && ! $clear) {
+                foreach (Schema::getColumnListing($table) as $column) {
+                    if (preg_match(self::SALE_POINTERS, $column)) {
+                        $linked = DB::table($table)->where('company_id', $company->id)->whereNotNull($column)->count();
+
+                        if ($linked > 0) {
+                            $plan['linked']["{$table}.{$column}"] = $linked;
+                        }
+                    }
+                }
             }
         }
 
@@ -75,10 +107,16 @@ final class ResetCompanyData
      *
      * @return array{removed: array<string, int>, backup: string} rows removed per table, and the backup folder
      */
-    public function handle(Company $company): array
+    public function handle(Company $company, bool $salesOnly = false): array
     {
-        $tables = array_keys($this->plan($company)['clear']);
-        $backup = 'reset-backups/'.$company->id.'/'.now('UTC')->format('Ymd-His');
+        $plan = $this->plan($company, $salesOnly);
+
+        if ($plan['linked'] !== []) {
+            throw new RuntimeException('Other records point at these sales ('.implode(', ', array_keys($plan['linked'])).'). Nothing was cleared.');
+        }
+
+        $tables = array_keys($plan['clear']);
+        $backup = 'reset-backups/'.$company->id.'/'.now('UTC')->format('Ymd-His').($salesOnly ? '-sales' : '');
 
         foreach ($tables as $table) {
             $this->backUp($company, $table, $backup);
@@ -107,7 +145,7 @@ final class ResetCompanyData
             return array_filter($removed);
         });
 
-        $this->audit->handle('company.data_reset', $company, null, null, [
+        $this->audit->handle($salesOnly ? 'company.sales_cleared' : 'company.data_reset', $company, null, null, [
             'name' => $company->name,
             'rows' => array_sum($removed),
             'tables' => count($removed),
