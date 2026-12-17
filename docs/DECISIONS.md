@@ -1517,3 +1517,14 @@ in v1.4.1. We wrote the contract proposal for the EPOS till team and built the p
 - Edit takes only the members sent and never prices (the price and cost calls keep their own permissions). Barcodes
   change with `add_barcodes` / `remove_barcodes`, so case and pack barcodes the app does not show are never lost.
 - Pick lists `GET /api/pda/catalogue-options` and `GET /api/pda/products/{id}` are open to every handheld user.
+
+## Removing the old copy of till settings (2026-12-16; `tenant:remove-duplicate-settings`)
+
+A till set up again from scratch sends its own VAT rates, payment types, reasons, roles, units, "Manager" user and so
+on with new ids; the portal still holds the old copy, so each setting shows twice (One Stop, Al Yasmeen, Asian
+Supermarket). `RemoveDuplicateSettings` groups live rows by their key (name, code…, case and spaces ignored), keeps the
+newest of each and removes an older one only when nothing points at it: every `*_id` column and every JSON column of
+the business's tables is searched (logs left out); a pointer from a row that is removed too does not count, so an old
+role goes with its old user and permissions. Removal is the model's soft delete, so the tills get the delete at their
+next pull and the rows can be brought back. Dry run unless `--yes`, which asks for the business's exact name; audited as
+`company.duplicate_settings_removed`. Not the portal's "Delete payment type", which takes every row of that name.
