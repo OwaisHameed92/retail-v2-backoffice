@@ -121,3 +121,80 @@ test('tenant:reset-data is a dry run without --yes and needs the exact name with
     expect(DB::table('products')->where('company_id', $stoney->id)->count())->toBe(0)
         ->and(DB::table('branches')->where('company_id', $stoney->id)->count())->toBeGreaterThan(0);
 });
+
+/* --sales (owner 2026-12-17): only sales and day-end records go; products, stock and the rest stay. */
+
+test('every sales table exists', function () {
+    $missing = array_values(array_filter(ResetCompanyData::SALES, fn (string $t) => ! Schema::hasTable($t) || ! Schema::hasColumn($t, 'company_id')));
+
+    expect($missing)->toBe([]);
+});
+
+/** Adds a shift, Z report, payment, daily total and the stock movement the sale made. */
+function dayEnd(Company $company): void
+{
+    $now = now('UTC');
+    $row = fn (array $extra) => ['company_id' => $company->id, 'created_at' => $now, 'updated_at' => $now, ...$extra];
+    $sale = DB::table('sales')->where('company_id', $company->id)->value('id');
+    $product = DB::table('products')->where('company_id', $company->id)->value('id');
+    DB::table('shifts')->insert($row(['id' => $shift = Ulid::new()]));
+    DB::table('sales')->where('id', $sale)->update(['shift_id' => $shift]);
+    DB::table('sale_payments')->insert($row(['id' => Ulid::new(), 'sale_id' => $sale]));
+    DB::table('z_reports')->insert($row(['id' => Ulid::new(), 'shift_id' => $shift]));
+    DB::table('tender_daily')->insert($row(['id' => Ulid::new()]));
+    DB::table('stock_movements')->insert($row(['id' => Ulid::new(), 'product_id' => $product, 'qty_delta' => -1, 'ref_type' => 'sale', 'ref_id' => $sale]));
+}
+
+test('--sales clears only sales and day-end records, backed up; stock, products and other businesses stay', function () {
+    $stoney = tradingBusiness($this, 'Stoney Mini Mart', 'STN');
+    $other = tradingBusiness($this, 'Other Mart', 'OTH');
+    dayEnd($stoney);
+    dayEnd($other);
+    $before = companyRows($stoney->id);
+    $otherBefore = companyRows($other->id);
+
+    $plan = app(ResetCompanyData::class)->plan($stoney, true);
+    expect(array_keys($plan['clear']))->toEqualCanonicalizing(['sales', 'sale_lines', 'sale_payments', 'shifts', 'z_reports', 'tender_daily'])
+        ->and($plan['linked'])->toBe([]);
+
+    $result = app(ResetCompanyData::class)->handle($stoney, true);
+    $after = companyRows($stoney->id);
+
+    expect($result['removed'])->toEqualCanonicalizing(['sales' => 1, 'sale_lines' => 1, 'sale_payments' => 1, 'shifts' => 1, 'z_reports' => 1, 'tender_daily' => 1])
+        ->and($result['backup'])->toEndWith('-sales')
+        ->and(array_intersect_key($after, array_flip(ResetCompanyData::SALES)))->toBe([])
+        // Everything else is exactly as it was: products, barcodes, stock movements, VAT rates…
+        ->and($after)->toBe(array_diff_key($before, array_flip(ResetCompanyData::SALES)))
+        ->and($after)->toHaveKeys(['products', 'product_barcodes', 'stock_movements', 'departments', 'vat_rates'])
+        ->and(companyRows($other->id))->toBe($otherBefore)
+        ->and(Storage::disk('local')->exists($result['backup'].'/sales.jsonl.gz'))->toBeTrue()
+        ->and(AuditLog::query()->where('action', 'company.sales_cleared')->sole()->meta['backup'] ?? null)->toBe($result['backup']);
+});
+
+test('--sales stops when another record points at a sale (a customer account entry)', function () {
+    $stoney = tradingBusiness($this, 'Stoney Mini Mart', 'STN');
+    $sale = DB::table('sales')->where('company_id', $stoney->id)->value('id');
+    DB::table('customer_transactions')->insert(['id' => Ulid::new(), 'company_id' => $stoney->id, 'sale_id' => $sale, 'created_at' => now(), 'updated_at' => now()]);
+
+    expect(app(ResetCompanyData::class)->plan($stoney, true)['linked'])->toBe(['customer_transactions.sale_id' => 1]);
+    expect(fn () => app(ResetCompanyData::class)->handle($stoney, true))->toThrow(RuntimeException::class, 'customer_transactions.sale_id');
+    expect(DB::table('sales')->where('company_id', $stoney->id)->count())->toBe(1);
+
+    $this->artisan('tenant:reset-data', ['company' => $stoney->id, '--sales' => true, '--yes' => true])
+        ->expectsOutputToContain('Other records point at these sales')->assertFailed();
+});
+
+test('the command with --sales is a dry run without --yes, then asks for the exact name', function () {
+    $stoney = tradingBusiness($this, 'Stoney Mini Mart', 'STN');
+
+    $this->artisan('tenant:reset-data', ['company' => $stoney->id, '--sales' => true])
+        ->expectsOutputToContain('sales and day-end records only')
+        ->expectsOutputToContain('Dry run: nothing cleared.')->assertSuccessful();
+    expect(DB::table('sales')->where('company_id', $stoney->id)->count())->toBe(1);
+
+    $this->artisan('tenant:reset-data', ['company' => $stoney->id, '--sales' => true, '--yes' => true])
+        ->expectsQuestion("This cannot be undone (a backup is kept). Type the business's exact name to go on", 'Stoney Mini Mart')
+        ->assertSuccessful();
+    expect(DB::table('sales')->where('company_id', $stoney->id)->count())->toBe(0)
+        ->and(DB::table('products')->where('company_id', $stoney->id)->count())->toBe(1);
+});
