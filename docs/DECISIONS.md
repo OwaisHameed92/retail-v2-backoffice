@@ -1564,3 +1564,13 @@ other shops (Asian Supermarket, same day: a 1st STOP sheet overwrote 7,727 of th
 `tenant:repair-shop-import` from the nightly backup): the chosen shops are added to the shops that sell it, and a
 different sell price becomes their own price (BranchPrice); name, department, cost, archived… stay. Same
 checks as the list's action (`ProductShops::check`): at least one open shop of the business.
+
+### Departments and categories per shop (2026-12-18; `app/Domain/Catalogue/Support/ShopGroups.php`)
+
+Owner: 1st STOP's till showed all of Asian Supermarket's departments though it sells nothing in them. Chosen:
+automatic, nothing to set. A shop's till gets a department or category only when it sells a product in it (department_id,
+category_id or sub_category_id), or when no product uses it yet (a new empty one goes everywhere). The pull filters only in
+a business that limits some product (`product_shops`), so every other business is untouched. When that changes (a product
+limited, moved to another department, added in one shop, a till push) `ShopGroups::refresh` sends the shop a `D` through
+`sync_branch_departures`, or the row again when it sees it again. `tenant:refresh-shop-groups` does it once for a
+business that was already limited (dry run unless --yes). Index `products(company_id, sub_category_id)` for the pull.

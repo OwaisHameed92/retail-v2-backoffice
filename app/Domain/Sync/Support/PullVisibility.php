@@ -3,6 +3,7 @@
 namespace App\Domain\Sync\Support;
 
 use App\Domain\Catalogue\Support\ProductShops;
+use App\Domain\Catalogue\Support\ShopGroups;
 use App\Domain\DryCleaning\Support\DryCleanerPull;
 use App\Domain\DryCleaning\Support\DryCleanRequestFields;
 use App\Domain\Salon\Support\SalonBookingFields;
@@ -55,6 +56,7 @@ final class PullVisibility
 
         $query->where(fn (Builder $q) => $q->whereNull('origin_branch_id')->orWhere('origin_branch_id', '<>', $branchId));
         ProductShops::visibleTo($query, $def, $branchId);   // a product and its rows only to the shops that sell it
+        ShopGroups::visibleTo($query, $def, $companyId, $branchId);   // departments and categories with products it sells
 
         return match (true) {
             $def->copy === 'relay' => self::relay($query, $def, $companyId, $branchId),

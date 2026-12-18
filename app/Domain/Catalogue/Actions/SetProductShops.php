@@ -3,6 +3,7 @@
 namespace App\Domain\Catalogue\Actions;
 
 use App\Domain\Catalogue\Support\ProductShops;
+use App\Domain\Catalogue\Support\ShopGroups;
 use App\Domain\Shared\Actions\RecordAudit;
 use App\Domain\Tenancy\Models\Company;
 use App\Domain\TillData\Models\Product;
@@ -108,6 +109,7 @@ final class SetProductShops
                 $rows = $this->rows($companyId, array_values(array_unique([...array_keys($removed), ...array_keys($added)])));
                 $this->depart($companyId, $rows, $removed);
                 $this->arrive($companyId, $rows, $added);
+                ShopGroups::refresh($companyId, ShopGroups::ofProducts($companyId, $ids));
             });
 
             $changed += count($ids);
