@@ -92,6 +92,9 @@ class SaveProductRequest extends CompanyWideWriteRequest
             'tile_emoji' => ['nullable', 'string', 'max:16'],
             'tile_position' => ['required', 'integer', 'min:0', 'max:9999'],
             ...array_fill_keys(ProductFields::BOOLEANS, ['required', 'boolean']),
+            // Products per shop (owner 2026-12-18): null or absent = every shop; SetProductShops checks they are this business's.
+            'shop_ids' => ['nullable', 'array', 'min:1', 'max:200'],
+            'shop_ids.*' => ['string', 'size:26', 'distinct'],
             'barcodes' => ['present', 'array', 'max:20'],
             'barcodes.*.id' => ['nullable', 'string', 'size:26'],
             'barcodes.*.barcode' => ['required', 'string', 'max:50', 'regex:/^[0-9A-Za-z\-]+$/', 'distinct:ignore_case'],
@@ -124,6 +127,7 @@ class SaveProductRequest extends CompanyWideWriteRequest
             'department_id.required' => 'Choose a department.',
             'category_id.required' => 'Choose a category.',
             'vat_rate_id.required' => Country::tax('Choose a VAT rate.'),
+            'shop_ids.min' => 'Choose at least one shop, or "Every shop".',
         ];
     }
 
@@ -133,6 +137,22 @@ class SaveProductRequest extends CompanyWideWriteRequest
     public function productAttributes(): array
     {
         return Arr::except(Arr::only($this->validated(), ProductFields::EDITABLE), CountryModules::hiddenFields(self::MODULE_FIELDS));
+    }
+
+    /** Whether the form sent a shop choice (a business with one shop sends none: its products stay as they are). */
+    public function hasShops(): bool
+    {
+        return $this->has('shop_ids');
+    }
+
+    /**
+     * @return list<string>|null null = every shop
+     */
+    public function shopIds(): ?array
+    {
+        $ids = $this->validated('shop_ids');
+
+        return is_array($ids) ? array_values(array_map('strval', $ids)) : null;
     }
 
     /**

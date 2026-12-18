@@ -1,5 +1,7 @@
 <?php
 
+use App\Domain\Catalogue\Actions\SetProductShops;
+use App\Domain\Catalogue\Support\ProductShops;
 use App\Domain\Handheld\Models\HandheldUser;
 use App\Domain\Shared\Models\AuditLog;
 use App\Domain\Tenancy\Enums\CompanyRole;
@@ -174,4 +176,34 @@ test('login, me and the portal screen carry can_manage_products, off by default'
         ->and(AuditLog::query()->where('action', 'handheld_user.updated')->sole()->after)->toBe(['can_manage_products' => true]);
 
     $this->actingAs($owner)->get('/app/handheld-users')->assertOk()->assertInertia(fn (Assert $page) => $page->where('users.1.canManageProducts', true));
+});
+
+/* Products per shop (owner 2026-12-18): the PDA sees only its shop's products; in a "shop" business a product added
+   on the PDA stays in its shop. */
+
+test('a product limited to another shop is not in this shop\'s list or barcode lookup; one limited to this shop is', function () {
+    $sell = fn (string $shop) => app(SetProductShops::class)->handle(Product::withoutCompanyScope()->findOrFail(F::COLA), [$shop]);
+    $listed = fn () => collect($this->getJson('/api/pda/products?per_page=50', $this->headers)->assertOk()->json('data.data'))->pluck('id')->all();
+
+    $sell($this->sync->bradford->id);
+    expect($listed())->not->toContain(F::COLA)->toContain(F::WATER);
+    $this->getJson('/api/pda/resolve-barcode?barcode=5449000000996', $this->headers)->assertOk()->assertJsonPath('matches', []);
+
+    $sell($this->sync->leeds->id);
+    expect($listed())->toContain(F::COLA);
+    expect($this->getJson('/api/pda/resolve-barcode?barcode=5449000000996', $this->headers)->assertOk()->json('matches'))->not->toBe([]);
+});
+
+test('in a "shop" business a product added on the PDA is sold only in the PDA\'s shop; otherwise in every shop', function () {
+    $this->postJson('/api/pda/products', $this->newProduct, $this->headers)->assertCreated();
+    $first = (string) Product::withoutCompanyScope()->where('name', 'Walkers Ready Salted 32.5g')->value('id');
+    expect(ProductShops::of($first))->toBeNull();
+
+    $this->company->forceFill(['new_products_scope' => 'shop'])->save();
+    $this->postJson('/api/pda/products', [...$this->newProduct, 'product_name' => 'Halal lamb chops', 'barcodes' => ['2000000000011']], $this->headers)->assertCreated();
+    $lamb = (string) Product::withoutCompanyScope()->where('name', 'Halal lamb chops')->value('id');
+
+    expect(ProductShops::of($lamb))->toBe([$this->sync->leeds->id])
+        ->and(collect(Pull::changes($this->sync->pull($this->since, bradford: true)))->pluck('entityId')->all())->not->toContain($lamb)
+        ->and(collect(Pull::changes($this->sync->pull($this->since)))->pluck('entityId')->all())->toContain($lamb);
 });

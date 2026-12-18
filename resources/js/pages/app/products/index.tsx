@@ -1,5 +1,6 @@
 import { productColumns } from '@/components/app/products/product-columns';
 import { PRODUCT_INDEX_ONLY, ProductFilters } from '@/components/app/products/product-filters';
+import { ProductShopsBar } from '@/components/app/products/product-shops-bar';
 import { type ProductIndexProps, type ProductRow } from '@/components/app/products/types';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { DataTable } from '@/components/shared/data-table';
@@ -17,7 +18,7 @@ export default function Products(props: ProductIndexProps) {
     const { products, filters, counts, canManage } = props;
     const [archiving, setArchiving] = useState<ProductRow | null>(null);
     const columns = useMemo(() => productColumns(canManage, setArchiving), [canManage]);
-    const filtered = Boolean(products.meta.search || filters.department || filters.category) || filters.status !== 'active';
+    const filtered = Boolean(products.meta.search || filters.department || filters.category || filters.shop) || filters.status !== 'active';
 
     return (
         <AppLayout>
@@ -25,7 +26,11 @@ export default function Products(props: ProductIndexProps) {
 
             <PageHeader
                 title="Products"
-                description="Your catalogue for every shop. Changes reach your tills at their next sync."
+                description={
+                    props.shops.length > 1
+                        ? 'One catalogue for your business; choose which shops sell each product. Changes reach your tills at their next sync.'
+                        : 'Your catalogue for every shop. Changes reach your tills at their next sync.'
+                }
                 actions={
                     <>
                         <Button variant="outline" asChild>
@@ -81,13 +86,17 @@ export default function Products(props: ProductIndexProps) {
                 <StatCard label="Categories" value={formatNumber(counts.categories)} hint="Including sub-categories" icon={Tags} tone="neutral" />
             </StatGrid>
 
+            {canManage && props.shops.length > 1 && (
+                <ProductShopsBar shops={props.shops} newProductsScope={props.newProductsScope} total={products.meta.total} />
+            )}
+
             <DataTable
                 columns={columns}
                 data={products.data}
                 meta={products.meta}
                 only={PRODUCT_INDEX_ONLY}
                 searchPlaceholder="Search by name, code or scan a barcode"
-                filters={<ProductFilters filters={filters} options={props.options} counts={counts} />}
+                filters={<ProductFilters filters={filters} options={props.options} counts={counts} shops={props.shops} />}
                 getRowId={(row) => row.id}
                 onRowClick={(row) => router.visit(route('app.products.show', row.id))}
                 empty={

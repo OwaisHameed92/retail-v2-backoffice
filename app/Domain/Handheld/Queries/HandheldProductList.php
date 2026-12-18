@@ -2,6 +2,7 @@
 
 namespace App\Domain\Handheld\Queries;
 
+use App\Domain\Catalogue\Support\ProductShops;
 use App\Domain\Handheld\Support\PdaPage;
 use App\Domain\Handheld\Support\ShopProductFacts;
 use App\Domain\Tenancy\Models\Branch;
@@ -24,7 +25,7 @@ final class HandheldProductList
         $search = trim((string) $search);
         $barcode = trim((string) $barcode);
 
-        $query = Product::query()->where('is_active', ! $archived)
+        $query = ProductShops::soldIn(Product::query()->where('is_active', ! $archived), (string) $shop->id)   // only this shop's products
             ->when($barcode !== '', fn (Builder $q) => $q->whereIn('id', ProductBarcode::query()->select('product_id')->where('barcode', $barcode)))
             ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w
                 ->where('name', 'like', "%{$search}%")

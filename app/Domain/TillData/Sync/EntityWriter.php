@@ -2,6 +2,7 @@
 
 namespace App\Domain\TillData\Sync;
 
+use App\Domain\Catalogue\Support\ProductShops;
 use App\Domain\DryCleaning\Support\DryCleanRequestFields;
 use App\Domain\Salon\Support\SalonBookingFields;
 use App\Domain\TillData\Registry\EntityDefinition;
@@ -128,6 +129,7 @@ final class EntityWriter
 
         $this->upsert($def, array_values($pending));
         BranchDepartures::fromPush($def, $this->context, $before, $pending);
+        ProductShops::fromPush($def, $this->context, $before, $pending);   // a `shop` business: a new product stays in its shop
 
         foreach ([...$tombstones, ...$salvaged] as $id => $values) {
             DB::table($def->table)->where('id', $id)->where('company_id', $this->context->companyId)->update($values);

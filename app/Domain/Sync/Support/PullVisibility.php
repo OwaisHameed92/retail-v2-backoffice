@@ -2,6 +2,7 @@
 
 namespace App\Domain\Sync\Support;
 
+use App\Domain\Catalogue\Support\ProductShops;
 use App\Domain\DryCleaning\Support\DryCleanerPull;
 use App\Domain\DryCleaning\Support\DryCleanRequestFields;
 use App\Domain\Salon\Support\SalonBookingFields;
@@ -34,6 +35,7 @@ use Illuminate\Database\Query\Builder;
  * |                             | the shop it names                                                              |
  * | `drycleaner.*` setting/right| dry cleaner shops only                                                         |
  * | a shop row that moved away  | a `D` to the shop it left (BranchDepartures, read by PullFeed)                 |
+ * | Product + rows about it     | only shops that sell it (ProductShops); a shop that stops gets a `D`           |
  */
 final class PullVisibility
 {
@@ -52,6 +54,7 @@ final class PullVisibility
         }
 
         $query->where(fn (Builder $q) => $q->whereNull('origin_branch_id')->orWhere('origin_branch_id', '<>', $branchId));
+        ProductShops::visibleTo($query, $def, $branchId);   // a product and its rows only to the shops that sell it
 
         return match (true) {
             $def->copy === 'relay' => self::relay($query, $def, $companyId, $branchId),

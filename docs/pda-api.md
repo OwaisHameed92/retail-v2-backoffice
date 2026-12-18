@@ -139,7 +139,9 @@ Lists are paginated: `?page=` and `?per_page=` (default 25, max 100). Reply:
 `{ "success": true, "data": { "data": [ … ], "current_page": 1, "last_page": 3, "per_page": 25, "total": 61 } }`.
 
 ### `GET /api/pda/products?search=&barcode=&archived=&per_page=`
-The business's active products (the catalogue is shared by all its shops) with **this shop's** price and stock.
+The business's active products **this shop sells** with **this shop's** price and stock. The catalogue is one per
+business, but the owner may limit a product to some shops on the portal (2026-12-18): a product limited to other
+shops is not listed here and its barcode does not resolve (`resolve-barcode` answers `matches: []`).
 `archived=1` lists the archived products instead (to restore one, §2.4).
 `barcode` = exact match on any of the product's barcodes (a scan); `search` = part of the name, SKU or a barcode.
 ```json
@@ -261,7 +263,10 @@ Only for **can change cost prices** (a separate permission; else `403 COST_CHANG
 Every write needs **"can add and edit products"** (`user.can_manage_products`, set per handheld user on the portal;
 else `403 PRODUCT_CHANGE_NOT_ALLOWED`). The pick lists and `GET /products/{id}` are open to every handheld user. The
 products are the business's (shared by all its shops): every till gets a change at its next sync, and the portal's
-audit log names the handheld user. Another business's id is `404`.
+audit log names the handheld user. Another business's id is `404`. If the business has chosen on the portal that new
+products added on a till stay in that shop, a product added here is sold only in this handheld's shop (2026-12-18);
+otherwise in every shop. Adding a barcode another shop's product already has fails with that product's name: ask the
+owner to tick this shop for it on the portal instead.
 
 #### `GET /api/pda/catalogue-options` — the form's pick lists
 ```json

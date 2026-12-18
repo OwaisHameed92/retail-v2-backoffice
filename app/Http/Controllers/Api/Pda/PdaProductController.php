@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Pda;
 
+use App\Domain\Catalogue\Support\ProductShops;
 use App\Domain\Handheld\Actions\SaveHandheldProduct;
 use App\Domain\Handheld\Actions\SetHandheldProductArchived;
 use App\Domain\Handheld\Queries\HandheldCatalogueOptions;
@@ -12,6 +13,7 @@ use App\Http\Middleware\AuthenticateHandheldToken;
 use App\Http\Requests\Api\Pda\PdaProductRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Handheld product add / edit / archive (owner 2026-12-16, docs/pda-api.md §2.4): the form's pick lists, one product
@@ -35,7 +37,17 @@ class PdaProductController extends Controller
 
     public function store(PdaProductRequest $request, SaveHandheldProduct $save): JsonResponse
     {
-        $saved = $save->create(AuthenticateHandheldToken::user($request), $request->product());
+        $shop = AuthenticateHandheldToken::shop($request);
+        // Products per shop: in a business whose new products stay in their shop, one added here is this shop's.
+        $saved = DB::transaction(function () use ($request, $save, $shop) {
+            $saved = $save->create(AuthenticateHandheldToken::user($request), $request->product());
+
+            if (ProductShops::scope((string) $shop->company_id) === ProductShops::SCOPE_SHOP) {
+                ProductShops::limit((string) $shop->company_id, [(string) $saved->product->id], (string) $shop->id);
+            }
+
+            return $saved;
+        });
 
         return $this->reply($request, $saved->product, true, 'product_created', "{$saved->product->name} added — the tills get it at their next sync.", 201);
     }
