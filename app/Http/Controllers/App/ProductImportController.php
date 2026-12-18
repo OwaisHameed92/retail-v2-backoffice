@@ -12,6 +12,7 @@ use App\Domain\Catalogue\Queries\ProductCsvExport;
 use App\Domain\Shared\Actions\RecordAudit;
 use App\Domain\Tenancy\CurrentCompany;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\App\ProductImportApplyRequest;
 use App\Http\Requests\App\ProductImportRequest;
 use App\Http\Requests\App\Setup\CompanyWideWriteRequest;
 use Illuminate\Http\RedirectResponse;
@@ -50,10 +51,10 @@ class ProductImportController extends Controller
         return back();
     }
 
-    public function apply(CompanyWideWriteRequest $request, string $import, QueueProductImport $queue): RedirectResponse
+    public function apply(ProductImportApplyRequest $request, string $import, QueueProductImport $queue): RedirectResponse
     {
         try {
-            $queue->handle(ProductImport::query()->findOrFail($import));
+            $queue->handle(ProductImport::query()->findOrFail($import), $request->shopIds());
         } catch (ValidationException $e) {
             return back()->with('error', (string) collect($e->errors())->flatten()->first());
         }

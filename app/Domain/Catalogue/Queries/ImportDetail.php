@@ -4,6 +4,7 @@ namespace App\Domain\Catalogue\Queries;
 
 use App\Domain\Catalogue\Import\ImportColumns;
 use App\Domain\Catalogue\Models\ProductImport;
+use App\Domain\Tenancy\Models\Branch;
 
 /**
  * Props of the product import screens: the recent imports, and one import's mapping, preview, progress and result.
@@ -51,6 +52,7 @@ final class ImportDetail
     public static function show(ProductImport $import): array
     {
         $import->loadMissing('user:id,name');
+        $shops = Branch::query()->orderBy('name')->get(['id', 'name']);
 
         return [
             'import' => [
@@ -64,8 +66,11 @@ final class ImportDetail
                 ],
                 'errors' => $import->errors ?? [],
                 'errorsTruncated' => count($import->errors ?? []) >= ProductImport::MAX_ERRORS,
+                'shopIds' => $import->shop_ids,
             ],
             'fields' => ImportColumns::options(),
+            // Products per shop: the shops to choose from, only when the business has more than one.
+            'shops' => $shops->count() > 1 ? $shops->map(fn (Branch $b) => ['id' => (string) $b->id, 'name' => (string) $b->name])->values()->all() : [],
         ];
     }
 }

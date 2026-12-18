@@ -7,6 +7,7 @@ use App\Domain\TillData\Sync\SyncContext;
 use Illuminate\Contracts\Database\Query\Builder as AnyBuilder;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Which shops sell a product (owner 2026-12-18; docs/DECISIONS.md "Products per shop"). A product with no
@@ -134,7 +135,36 @@ final class ProductShops
     }
 
     /**
-     * Limits brand-new products to one shop (a till push or a PDA add in a `shop` business). Nothing to send: the
+     * The shops chosen, checked: null = every shop; otherwise one or more open shops of the business, sorted.
+     *
+     * @param  list<string>|null  $shopIds
+     * @return list<string>|null
+     *
+     * @throws ValidationException
+     */
+    public static function check(string $companyId, ?array $shopIds, string $key = 'shop_ids'): ?array
+    {
+        if ($shopIds === null) {
+            return null;
+        }
+
+        $all = DB::table('branches')->where('company_id', $companyId)->whereNull('deleted_at')->pluck('id')->map(fn ($id) => (string) $id)->all();
+        $shopIds = array_values(array_unique(array_map('strval', $shopIds)));
+        sort($shopIds);
+
+        if ($shopIds === []) {
+            throw ValidationException::withMessages([$key => 'Choose at least one shop, or "Every shop".']);
+        }
+
+        if (array_diff($shopIds, $all) !== []) {
+            throw ValidationException::withMessages([$key => 'Choose shops of this business.']);
+        }
+
+        return $shopIds;
+    }
+
+    /**
+     * Limits brand-new products to one shop (a till push or a PDA add in a `shop` business, or a CSV import for chosen shops). Nothing to send: the
      * product has not been pulled by any shop yet.
      *
      * @param  list<string>  $productIds

@@ -45,6 +45,8 @@ export interface ImportDetail extends ImportRow {
     preview: { new: number; update: number; sample: SampleRow[] } | null;
     errors: { row: number; messages: string[] }[];
     errorsTruncated: boolean;
+    /** The shops its new products are sold in; null = every shop. */
+    shopIds: string[] | null;
 }
 
 export const IMPORT_TONES = { uploaded: 'info', queued: 'neutral', running: 'info', completed: 'success', failed: 'danger' } as const;
