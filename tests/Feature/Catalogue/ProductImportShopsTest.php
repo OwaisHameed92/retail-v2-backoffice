@@ -30,7 +30,7 @@ beforeEach(function () {
     };
     $this->csv = "EAN,Code,Product name,Department,Category,VAT,Price,Cost\n"
         ."5000112637922,COKE-330,Coca-Cola 330ml,Drinks,Soft drinks,S,0.99,0.42\n"
-        ."5010044000701,BREAD,Toastie White 800g,Bakery,Bread,Z,1.45,0.98\n";
+        ."5010044000701,BREAD,Toastie White 800g,Bakery,Bread,Z,1.55,0.98\n";
 });
 
 test('one shop: no choice offered, and an import without one is for every shop as before', function () {
@@ -56,7 +56,9 @@ test('two shops: new products go to the shops chosen; products already there kee
     expect($import->fresh()->shop_ids)->toBe([$second->id])
         ->and([$import->fresh()->created_count, $import->fresh()->updated_count])->toBe([1, 1])
         ->and(ProductShops::of($coke))->toBe([$second->id])
-        ->and(ProductShops::of($bread))->toBeNull();
+        ->and(ProductShops::of($bread))->toBeNull()
+        ->and(DB::table('products')->where('id', $bread)->value('name'))->toBe('Toastie')
+        ->and((float) DB::table('branch_prices')->where('product_id', $bread)->where('branch_id', $second->id)->value('price'))->toBe(1.55);
 
     $this->get("/app/products/imports/{$import->id}")->assertInertia(fn (AssertableInertia $p) => $p->where('import.shopIds', [$second->id]));
 });
@@ -72,4 +74,32 @@ test('every shop chosen limits nothing; no shop or another business\'s shop star
 
     $this->post("/app/products/imports/{$import->id}/apply", ['every' => true])->assertSessionHas('success');
     expect($import->fresh()->created_count)->toBe(2)->and($import->fresh()->shop_ids)->toBeNull()->and(DB::table('product_shops')->count())->toBe(0);
+});
+
+test('an import for one shop adds that shop to the main shop\'s products and never changes them for it', function () {
+    $second = Branch::factory()->forCompany($this->company)->create(['name' => '1st STOP']);
+    $this->actingAs($this->owner)->post('/app/products', CatalogueFixtures::form($this->ids, ['name' => 'Milk', 'sku' => 'MILK', 'sell_price' => '1.00', 'barcodes' => [], 'shop_ids' => [$this->main->id]]))->assertSessionHasNoErrors();
+    $this->actingAs($this->owner)->post('/app/products', CatalogueFixtures::form($this->ids, ['name' => 'Tea', 'sku' => 'TEA', 'sell_price' => '2.00', 'barcodes' => [], 'shop_ids' => [$this->main->id]]))->assertSessionHasNoErrors();
+    $milk = DB::table('products')->where('sku', 'MILK')->first();
+    $tea = (string) DB::table('products')->where('sku', 'TEA')->value('id');
+
+    $import = ($this->upload)("Code,Product name,Department,Category,VAT,Price,Cost,Active\n"
+        ."MILK,MILK 2PT,Bakery,Bread,Z,1.35,0.10,no\n"
+        ."TEA,TEA BAGS,Drinks,Soft drinks,S,2.00,0.50,yes\n");
+    $this->post("/app/products/imports/{$import->id}/apply", ['every' => false, 'shop_ids' => [$second->id]])->assertSessionHas('success');
+    $after = DB::table('products')->where('id', $milk->id)->first();
+
+    expect([$import->fresh()->created_count, $import->fresh()->updated_count])->toBe([0, 2])
+        ->and([$after->name, $after->department_id, (float) $after->sell_price, (float) $after->cost_price, (bool) $after->is_active])
+        ->toBe([$milk->name, $milk->department_id, 1.0, (float) $milk->cost_price, true])
+        ->and(ProductShops::of((string) $milk->id))->toEqualCanonicalizing([(string) $this->main->id, (string) $second->id])
+        ->and(ProductShops::of($tea))->toEqualCanonicalizing([(string) $this->main->id, (string) $second->id])
+        ->and(DB::table('branch_prices')->where('product_id', $milk->id)->where('branch_id', $this->main->id)->exists())->toBeFalse()
+        ->and((float) DB::table('branch_prices')->where('product_id', $milk->id)->where('branch_id', $second->id)->value('price'))->toBe(1.35)
+        ->and(DB::table('branch_prices')->where('product_id', $tea)->exists())->toBeFalse();
+
+    // The same file again changes nothing.
+    $again = ($this->upload)("Code,Product name,Department,Category,VAT,Price,Cost,Active\nMILK,MILK 2PT,Bakery,Bread,Z,1.35,0.10,no\n");
+    $this->post("/app/products/imports/{$again->id}/apply", ['every' => false, 'shop_ids' => [$second->id]])->assertSessionHas('success');
+    expect($again->fresh()->unchanged_count)->toBe(1)->and(DB::table('branch_prices')->where('product_id', $milk->id)->count())->toBe(1);
 });

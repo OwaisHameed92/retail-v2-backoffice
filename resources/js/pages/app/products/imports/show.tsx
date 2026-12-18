@@ -81,7 +81,7 @@ export default function ProductImportShow({ import: detail, fields, shops = [] }
                         {shops.length > 1 && (
                             <SectionCard
                                 title="Which shops sell the new products"
-                                description="Only those tills get them. Products already in your list keep their shops; change those on the products list."
+                                description="Only those tills get the new products. A product already in your list is not changed for your other shops: the shops ticked are added to it, and a different price in the file becomes their own shop price."
                             >
                                 <ShopPicker id="import-shops" shops={shops} value={shopIds} onChange={setShopIds} error={shopError} />
                             </SectionCard>
@@ -99,7 +99,7 @@ export default function ProductImportShow({ import: detail, fields, shops = [] }
                                     </Button>
                                 }
                                 title={`Import ${formatNumber(detail.validRows)} rows?`}
-                                description={`${formatNumber(detail.preview.new)} new products are added${shops.length > 1 ? ` for ${chosen}` : ''} and ${formatNumber(detail.preview.update)} are updated. ${detail.errorRows > 0 ? `${formatNumber(detail.errorRows)} rows with problems are left out.` : ''}`}
+                                description={`${formatNumber(detail.preview.new)} new products are added${shops.length > 1 ? ` for ${chosen}` : ''}. ${shopIds === null ? `${formatNumber(detail.preview.update)} are updated for every shop.` : `${formatNumber(detail.preview.update)} already in your list are added to ${chosen}, with the file's price as their own; nothing else about them changes.`} ${detail.errorRows > 0 ? `${formatNumber(detail.errorRows)} rows with problems are left out.` : ''}`}
                                 confirmLabel="Start import"
                                 onConfirm={() =>
                                     new Promise((resolve) =>
