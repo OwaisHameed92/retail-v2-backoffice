@@ -10,7 +10,11 @@ use App\Domain\Catalogue\Import\ImportRow;
 use App\Domain\Catalogue\Import\RowInterpreter;
 use App\Domain\Catalogue\Models\ProductImport;
 use App\Domain\Catalogue\Support\ProductShops;
+use App\Domain\Pricing\Support\ShopPrices;
 use App\Domain\Shared\Actions\RecordAudit;
+use App\Domain\Shared\Support\Money;
+use App\Domain\Tenancy\Models\Branch;
+use App\Domain\TillData\Actions\SetBranchPrice;
 use App\Domain\TillData\Models\Product;
 use App\Domain\TillData\Models\ProductBarcode;
 use Carbon\CarbonImmutable;
@@ -32,6 +36,8 @@ final class ApplyProductImportChunk
 
     public function __construct(
         private readonly SaveProduct $save,
+        private readonly SetProductShops $shops,
+        private readonly SetBranchPrice $shopPrice,
         private readonly SaveDepartment $saveDepartment,
         private readonly SaveCategory $saveCategory,
         private readonly RecordAudit $audit,
@@ -109,6 +115,10 @@ final class ApplyProductImportChunk
     private function apply(ProductImport $import, ImportRow $row, ?Product $product, ImportLookups $lookups): string|array
     {
         try {
+            if ($product !== null && $import->shop_ids !== null) {
+                return $this->addShops($import, $row, $product);
+            }
+
             $attributes = $row->attributes;
             $departmentId = $row->department !== null ? $lookups->ensureDepartment($row->department, $this->saveDepartment) : $product?->department_id;
 
@@ -143,6 +153,45 @@ final class ApplyProductImportChunk
         } catch (ValidationException $e) {
             return array_values(array_map('strval', array_merge([], ...array_values($e->errors()))));
         }
+    }
+
+    /**
+     * A row of an import for chosen shops that matches a product the business already has (Asian Supermarket
+     * 2026-12-18): the product is shared, so the row never changes it for the other shops. The chosen shops are added
+     * to the shops that sell it, and a different sell price becomes those shops' own price (BranchPrice). Name,
+     * department, cost, archived and the rest stay as they are.
+     *
+     * @return 'updated'|'unchanged'
+     */
+    private function addShops(ProductImport $import, ImportRow $row, Product $product): string
+    {
+        $chosen = array_map('strval', $import->shop_ids ?? []);
+        $price = isset($row->attributes['sell_price']) ? (string) $row->attributes['sell_price'] : null;
+
+        return DB::transaction(function () use ($product, $chosen, $price): string {
+            $changed = false;
+            $shops = ProductShops::of((string) $product->id);
+
+            if ($shops !== null && array_diff($chosen, $shops) !== []) {
+                $changed = $this->shops->handle($product, array_values(array_unique([...$shops, ...$chosen])));
+            }
+
+            if ($price !== null) {
+                $live = ShopPrices::live([(string) $product->id], $chosen);
+
+                foreach (Branch::query()->whereIn('id', $chosen)->get() as $shop) {
+                    $current = $live[(string) $product->id][(string) $shop->id][''] ?? null;
+                    $now = $current !== null ? (string) $current->price : (string) $product->sell_price;
+
+                    if (abs((float) $now - (float) $price) >= 0.005) {
+                        $this->shopPrice->handle($shop, (string) $product->id, null, Money::normalise($price, 2));
+                        $changed = true;
+                    }
+                }
+            }
+
+            return $changed ? 'updated' : 'unchanged';
+        });
     }
 
     /**

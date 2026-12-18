@@ -1559,5 +1559,8 @@ both: own price and stock per shop, transfers and shop reports keep working), pl
 Owner: Asian Supermarket's second shop (1st STOP) needs its own products in bulk. The import screen (only with more than one
 shop) asks which shops sell the import's **new** products: "Every shop" (default, as before) or the shops ticked, kept
 on the import (`product_imports.shop_ids`). Each new product and its `product_shops` rows are written in one transaction,
-so no pull sends it to every shop first. Products the file updates keep their shops (change those on the list). Same
+so no pull sends it to every shop first. A row matching a product the business already has never changes it for the
+other shops (Asian Supermarket, same day: a 1st STOP sheet overwrote 7,727 of the main shop's products; repaired with
+`tenant:repair-shop-import` from the nightly backup): the chosen shops are added to the shops that sell it, and a
+different sell price becomes their own price (BranchPrice); name, department, cost, archived… stay. Same
 checks as the list's action (`ProductShops::check`): at least one open shop of the business.
