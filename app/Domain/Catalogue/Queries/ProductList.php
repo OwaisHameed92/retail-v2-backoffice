@@ -2,8 +2,10 @@
 
 namespace App\Domain\Catalogue\Queries;
 
+use App\Domain\Catalogue\Support\ProductShops;
 use App\Domain\Shared\Support\TableQuery;
 use App\Domain\Tenancy\CurrentCompany;
+use App\Domain\Tenancy\Models\Branch;
 use App\Domain\TillData\Models\Category;
 use App\Domain\TillData\Models\Department;
 use App\Domain\TillData\Models\Product;
@@ -16,6 +18,7 @@ use Illuminate\Http\Request;
 /**
  * The products list (module 4.2) of the current company, built for 100k products per business:
  *
+ * - a shop filter keeps the products that shop sells (ProductShops: none limited, or limited to it);
  * - every filter is an indexed column: `(company_id, name)` for the default sort, `(company_id, department_id)`,
  *   `(company_id, category_id)`, `(company_id, sku)`; a search is an exact barcode (`(company_id, barcode)`), a code
  *   prefix or part of the name;
@@ -32,17 +35,7 @@ final class ProductList
     public static function for(Request $request): array
     {
         $table = TableQuery::from($request)->sortable(self::SORTABLE)->defaultSort('name');
-        $status = in_array($request->query('status'), ['active', 'archived', 'all'], true) ? (string) $request->query('status') : 'active';
-        $department = self::id($request, 'department');
-        $category = self::id($request, 'category');
-        $search = $table->search();
-
-        $query = Product::query()
-            ->when($status === 'active', fn (Builder $q) => $q->where('is_active', true))
-            ->when($status === 'archived', fn (Builder $q) => $q->where('is_active', false))
-            ->when($department !== null, fn (Builder $q) => $q->where('department_id', $department))
-            ->when($category !== null, fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('category_id', $category)->orWhere('sub_category_id', $category)))
-            ->when($search !== null, fn (Builder $q) => self::search($q, (string) $search));
+        [$query, $filters] = self::filtered($request, $table->search());
 
         $departments = Department::query()->pluck('name', 'id')->all();
         $categories = Category::query()->pluck('name', 'id')->all();
@@ -75,9 +68,20 @@ final class ProductList
             'updatedAt' => $p->updated_at?->toIso8601ZuluString(),
         ], $page['data']);
 
+        $shops = Branch::query()->orderBy('name')->get(['id', 'name']);
+        $limited = ProductShops::forProducts($ids);
+        $shopNames = $shops->pluck('name', 'id')->all();
+
+        foreach ($page['data'] as $i => $row) {
+            $page['data'][$i]['shops'] = isset($limited[$row['id']]) ? array_map(fn (string $id) => $shopNames[$id] ?? 'Closed shop', $limited[$row['id']]) : null;
+        }
+
         return [
             'products' => $page,
-            'filters' => ['status' => $status, 'department' => $department, 'category' => $category],
+            'filters' => $filters,
+            // Products per shop (owner 2026-12-18): only offered when the business has more than one shop.
+            'shops' => $shops->count() > 1 ? $shops->map(fn (Branch $b) => ['id' => $b->id, 'name' => (string) $b->name])->values()->all() : [],
+            'newProductsScope' => ProductShops::scope((string) app(CurrentCompany::class)->id()),
             'counts' => [
                 'active' => Product::query()->where('is_active', true)->count(),
                 'archived' => Product::query()->where('is_active', false)->count(),
@@ -85,6 +89,39 @@ final class ProductList
                 'categories' => count($categories),
             ],
         ];
+    }
+
+    /**
+     * Ids of every product the list's filters match (all pages): the bulk "Shops" action.
+     *
+     * @return list<string>
+     */
+    public static function ids(Request $request): array
+    {
+        return self::filtered($request, TableQuery::from($request)->search())[0]->pluck('id')->map(fn ($id) => (string) $id)->all();
+    }
+
+    /**
+     * The list's query with its filters: status, department, category (or sub-category), shop and search.
+     *
+     * @return array{0: Builder<Product>, 1: array{status: string, department: string|null, category: string|null, shop: string|null}}
+     */
+    private static function filtered(Request $request, ?string $search): array
+    {
+        $status = in_array($request->query('status'), ['active', 'archived', 'all'], true) ? (string) $request->query('status') : 'active';
+        $department = self::id($request, 'department');
+        $category = self::id($request, 'category');
+        $shop = self::id($request, 'shop');
+
+        $query = Product::query()
+            ->when($status === 'active', fn (Builder $q) => $q->where('is_active', true))
+            ->when($status === 'archived', fn (Builder $q) => $q->where('is_active', false))
+            ->when($department !== null, fn (Builder $q) => $q->where('department_id', $department))
+            ->when($category !== null, fn (Builder $q) => $q->where(fn (Builder $w) => $w->where('category_id', $category)->orWhere('sub_category_id', $category)))
+            ->when($shop !== null, fn (Builder $q) => ProductShops::soldIn($q, $shop))
+            ->when($search !== null, fn (Builder $q) => self::search($q, (string) $search));
+
+        return [$query, ['status' => $status, 'department' => $department, 'category' => $category, 'shop' => $shop]];
     }
 
     /**

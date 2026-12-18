@@ -3,6 +3,7 @@
 namespace App\Domain\Catalogue\Queries;
 
 use App\Domain\Catalogue\Support\ProductFields;
+use App\Domain\Catalogue\Support\ProductShops;
 use App\Domain\Tenancy\Models\Branch;
 use App\Domain\TillData\Models\Product;
 use App\Domain\TillData\Models\ProductBarcode;
@@ -42,7 +43,12 @@ final class ProductForm
                 'is_default_purchase_unit' => $u->is_default_purchase_unit,
             ])->all();
 
+        $shops = Branch::query()->orderBy('name')->get(['id', 'name']);
+        // Products per shop (owner 2026-12-18): null = every shop. Only offered when the business has more than one shop.
+        $values['shop_ids'] = $product === null ? null : ProductShops::of($product->id);
+
         return [
+            'shops' => $shops->count() > 1 ? $shops->map(fn (Branch $b) => ['id' => $b->id, 'name' => (string) $b->name])->values()->all() : [],
             'product' => $product === null ? null : [
                 'id' => $product->id,
                 'name' => (string) $product->name,

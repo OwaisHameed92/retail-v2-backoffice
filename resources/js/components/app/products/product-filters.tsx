@@ -5,7 +5,7 @@ import { formatNumber } from '@/lib/country';
 import { X } from 'lucide-react';
 import { type Option, type ProductIndexProps } from './types';
 
-export const PRODUCT_INDEX_ONLY = ['products', 'filters', 'counts'];
+export const PRODUCT_INDEX_ONLY = ['products', 'filters', 'counts', 'newProductsScope'];
 
 function FilterSelect({
     value,
@@ -39,11 +39,11 @@ function FilterSelect({
     );
 }
 
-/** Status (active by default), department and category (of the chosen department). */
-export function ProductFilters({ filters, options, counts }: Pick<ProductIndexProps, 'filters' | 'options' | 'counts'>) {
+/** Status (active by default), department, category (of the chosen department) and, with more than one shop, shop. */
+export function ProductFilters({ filters, options, counts, shops }: Pick<ProductIndexProps, 'filters' | 'options' | 'counts' | 'shops'>) {
     const { update } = useTableQuery({ only: PRODUCT_INDEX_ONLY });
     const categories = options.categories.filter((c) => c.parentId === null && (!filters.department || c.departmentId === filters.department));
-    const active = Boolean(filters.department || filters.category) || filters.status !== 'active';
+    const active = Boolean(filters.department || filters.category || filters.shop) || filters.status !== 'active';
 
     return (
         <>
@@ -77,12 +77,22 @@ export function ProductFilters({ filters, options, counts }: Pick<ProductIndexPr
                     width="sm:w-48"
                 />
             )}
+            {shops.length > 1 && (
+                <FilterSelect
+                    value={filters.shop ?? 'all'}
+                    onChange={(value) => update({ shop: value, page: 1 })}
+                    all="All shops"
+                    options={shops.map((shop) => ({ value: shop.id, label: `Sold in ${shop.name}` }))}
+                    label="Filter by shop"
+                    width="sm:w-48"
+                />
+            )}
             {active && (
                 <Button
                     type="button"
                     variant="ghost"
                     className="text-muted-foreground h-9"
-                    onClick={() => update({ status: undefined, department: undefined, category: undefined, page: 1 })}
+                    onClick={() => update({ status: undefined, department: undefined, category: undefined, shop: undefined, page: 1 })}
                 >
                     <X />
                     Clear filters

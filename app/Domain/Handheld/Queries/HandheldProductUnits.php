@@ -2,6 +2,7 @@
 
 namespace App\Domain\Handheld\Queries;
 
+use App\Domain\Catalogue\Support\ProductShops;
 use App\Domain\Handheld\Support\ShopProductFacts;
 use App\Domain\Shared\Support\Money;
 use App\Domain\Tenancy\Models\Branch;
@@ -44,7 +45,7 @@ final class HandheldProductUnits
     public function forBarcode(string $barcode, Branch $shop): array
     {
         $rows = ProductBarcode::query()->where('barcode', trim($barcode))
-            ->whereIn('product_id', Product::query()->select('id')->where('is_active', true))
+            ->whereIn('product_id', ProductShops::soldIn(Product::query()->select('id')->where('is_active', true), (string) $shop->id))
             ->orderByDesc('is_primary')->orderBy('product_id')->get();
         $products = Product::query()->whereKey($rows->pluck('product_id')->unique()->all())->get()->keyBy('id');
         $facts = new ShopProductFacts($shop, $products->keys()->all());

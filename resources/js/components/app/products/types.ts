@@ -1,4 +1,5 @@
 import { type Paginated } from '@/components/shared/data-table';
+import { type Shop } from './shop-picker';
 
 export interface Option {
     value: string;
@@ -38,14 +39,20 @@ export interface ProductRow {
     ageRestricted: boolean;
     isActive: boolean;
     updatedAt: string | null;
+    /** The shops it is limited to (names), or null when every shop sells it. */
+    shops: string[] | null;
 }
 
 export interface ProductIndexProps {
     products: Paginated<ProductRow>;
-    filters: { status: 'active' | 'archived' | 'all'; department: string | null; category: string | null };
+    filters: { status: 'active' | 'archived' | 'all'; department: string | null; category: string | null; shop: string | null };
     counts: { active: number; archived: number; departments: number; categories: number };
     options: CatalogueOptions;
     canManage: boolean;
+    /** The business's shops; empty when it has only one (no shop choices shown). */
+    shops: Shop[];
+    /** Where a product a till adds goes. */
+    newProductsScope: 'all' | 'shop';
 }
 
 export type BarcodeValue = {
@@ -115,6 +122,8 @@ export type ProductValues = {
     is_active: boolean;
     barcodes: BarcodeValue[];
     units: UnitValue[];
+    /** The shops that sell it; null = every shop. */
+    shop_ids: string[] | null;
 };
 
 /** TillPictures::forProduct */
@@ -144,6 +153,8 @@ export interface ProductFormProps {
     values: ProductValues;
     options: CatalogueOptions;
     canManage: boolean;
+    /** The business's shops; empty when it has only one. */
+    shops: Shop[];
 }
 
 export type SetValue = <K extends keyof ProductValues>(key: K, value: ProductValues[K]) => void;

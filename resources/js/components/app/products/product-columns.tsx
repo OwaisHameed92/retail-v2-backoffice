@@ -19,7 +19,16 @@ export function productColumns(canManage: boolean, onArchive: (row: ProductRow) 
             cell: ({ row }) => (
                 <EntityCell
                     name={row.original.name}
-                    subline={[row.original.barcode, row.original.sku].filter(Boolean).join(' · ') || 'No barcode'}
+                    subline={
+                        [
+                            row.original.barcode,
+                            row.original.sku,
+                            // Products per shop: a product not sold everywhere says where it is.
+                            row.original.shops ? `Only ${row.original.shops.join(', ')}` : null,
+                        ]
+                            .filter(Boolean)
+                            .join(' · ') || 'No barcode'
+                    }
                     icon={Package}
                     avatar={
                         row.original.imageUrl ? (

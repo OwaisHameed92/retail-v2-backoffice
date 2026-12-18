@@ -1536,3 +1536,20 @@ payments and VAT, and the day-end records built from them (shifts, cash-ups, Z r
 like a full reset. Stock levels and stock movements stay as they are (owner's choice), as do products, customers and
 settings. If any other record points at one of those sales or shifts (a customer account entry, a voucher, an order),
 nothing is cleared and the dry run lists it. The tills keep their own copy of the sales until the till team clears them.
+
+## Products per shop (2026-12-18; `app/Domain/Catalogue/Support/ProductShops.php`)
+
+Owner: a business with several shops may share products between them or give each shop its own. Chosen: one product
+list per business still (a barcode stays unique in the business, so an item two shops sell is one product ticked for
+both: own price and stock per shop, transfers and shop reports keep working), plus a per-product choice of shops.
+
+| Topic | Decision |
+|---|---|
+| Storage | `product_shops` (product, shop): no row = every shop, as before (so nothing changes for a business that never uses it); rows = only those shops. Portal-only, not a till entity. |
+| Pull | A product and every hub-owned row with a `product_id` (barcodes, units, aliases, suppliers, shop prices, price history, recalls…) go only to shops that sell it (`PullVisibility`). |
+| Removing a shop | That shop gets a `D` (no payload, its own `branchId`) for each row about the product, children first, then the product, through `sync_branch_departures` (the A.3 mechanism). Other shops are not told anything. A shop that never had it may also get the `D`s (harmless). |
+| Adding a shop | The product and its rows are queued for the next pull version again (every shop that sells it gets the same content again); `origin_branch_id` is cleared where it was the added shop, so a till that pushed it and then lost it gets it back. |
+| New products | `companies.new_products_scope`: `all` (default, as before) or `shop`: a product a till pushes for the first time, or one added on the PDA, is limited to that shop. A product already on the portal keeps its shops when a till edits it. Portal-added products: the form's choice (default every shop). |
+| Portal | Product form "Shops" section, list shop filter, "Shops for these N products" on every product the filters show (all pages, batches of 500), and the new-products setting; all only when the business has more than one shop, owner/manager with every shop (`CompanyWideWriteRequest`). Audited `product.shops_changed`, `catalogue.new_products_scope_changed`. |
+| PDA | List and barcode lookup show only this shop's products. |
+| For the EPOS team | Until now the portal never sent a `D` for a **Product** (products were only archived). Please confirm, or test once, that a till applies a payload-less `D` for Product / ProductBarcode / ProductUnit… as "remove my copy" when the product has stock or past sales on it, and ignores a `D` for a row it does not have. Test on one shop with a few products before moving a whole department. |

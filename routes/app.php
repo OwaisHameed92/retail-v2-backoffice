@@ -156,6 +156,10 @@ Route::middleware(['auth:web', 'verified', 'company', 'two-factor:web'])->group(
             Route::put('{product}', [ProductController::class, 'update'])->name('update')->whereUlid('product');
             Route::post('{product}/archive', [ProductController::class, 'archive'])->name('archive')->whereUlid('product');
             Route::post('{product}/restore', [ProductController::class, 'restore'])->name('restore')->whereUlid('product');
+            // Products per shop (owner 2026-12-18): the shops of every product the list's filters match, and where a
+            // product a till adds goes.
+            Route::post('shops', [ProductController::class, 'shops'])->name('shops');
+            Route::put('new-products-scope', [ProductController::class, 'newProductsScope'])->name('new-products-scope');
             Route::post('departments', [CatalogueGroupController::class, 'storeDepartment'])->name('departments.store');
             Route::put('departments/{department}', [CatalogueGroupController::class, 'updateDepartment'])->name('departments.update')->whereUlid('department');
             Route::delete('departments/{department}', [CatalogueGroupController::class, 'destroyDepartment'])->name('departments.destroy')->whereUlid('department');

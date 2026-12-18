@@ -3,6 +3,7 @@ import { BarcodeEditor } from '@/components/app/products/barcode-editor';
 import { BasicsSection, GroupSection, PricingSection } from '@/components/app/products/product-form-basics';
 import { RulesSection, TillSection } from '@/components/app/products/product-form-rules';
 import { StockSection, UnitEditor } from '@/components/app/products/product-form-stock';
+import { ShopsSection } from '@/components/app/products/shop-picker';
 import { TillPictureSection } from '@/components/app/products/till-picture-section';
 import { type ProductFormProps, type ProductValues } from '@/components/app/products/types';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
@@ -19,8 +20,17 @@ import { Head, Link, router, useForm } from '@inertiajs/react';
 import { Archive, ArchiveRestore, Info, LoaderCircle } from 'lucide-react';
 import { type FormEventHandler } from 'react';
 
-export default function ProductFormPage({ product, values, options, canManage }: ProductFormProps) {
-    const { data, setData, post, put, processing, errors, isDirty } = useForm<ProductValues>(values);
+export default function ProductFormPage({ product, values, options, canManage, shops }: ProductFormProps) {
+    const { data, setData, post, put, processing, errors, isDirty, transform } = useForm<ProductValues>(values);
+    // A business with one shop has no shop choice: its products keep whatever shops they have.
+    transform((form) => {
+        if (shops.length > 1) {
+            return form;
+        }
+        const rest: Partial<ProductValues> = { ...form };
+        delete rest.shop_ids;
+        return rest as ProductValues;
+    });
     const set = <K extends keyof ProductValues>(key: K, value: ProductValues[K]) => setData(key, value as never);
     const section = { data, setData: set, errors: errors as Record<string, string>, options };
     const missing = options.vatRates.length === 0 || options.departments.length === 0;
@@ -42,7 +52,9 @@ export default function ProductFormPage({ product, values, options, canManage }:
           ]
               .filter(Boolean)
               .join(' · ')
-        : 'Every shop gets it at its next sync.';
+        : shops.length > 1
+          ? 'The shops you choose get it at their next sync.'
+          : 'Every shop gets it at its next sync.';
 
     return (
         <AppLayout>
@@ -120,6 +132,9 @@ export default function ProductFormPage({ product, values, options, canManage }:
                     <fieldset disabled={!canManage} className="contents">
                         <FormCard>
                             <BasicsSection {...section} />
+                            {shops.length > 1 && (
+                                <ShopsSection shops={shops} value={data.shop_ids} onChange={(v) => set('shop_ids', v)} errors={section.errors} />
+                            )}
                             {product?.tillImage && <TillPictureSection image={product.tillImage} name={product.name} />}
                             <GroupSection {...section} />
                             <PricingSection {...section} />
