@@ -1553,3 +1553,11 @@ both: own price and stock per shop, transfers and shop reports keep working), pl
 | Portal | Product form "Shops" section, list shop filter, "Shops for these N products" on every product the filters show (all pages, batches of 500), and the new-products setting; all only when the business has more than one shop, owner/manager with every shop (`CompanyWideWriteRequest`). Audited `product.shops_changed`, `catalogue.new_products_scope_changed`. |
 | PDA | List and barcode lookup show only this shop's products. |
 | For the EPOS team | Until now the portal never sent a `D` for a **Product** (products were only archived). Please confirm, or test once, that a till applies a payload-less `D` for Product / ProductBarcode / ProductUnit… as "remove my copy" when the product has stock or past sales on it, and ignores a `D` for a row it does not have. Test on one shop with a few products before moving a whole department. |
+
+### Products per shop in the CSV import (2026-12-18)
+
+Owner: Asian Supermarket's second shop (1st STOP) needs its own products in bulk. The import screen (only with more than one
+shop) asks which shops sell the import's **new** products: "Every shop" (default, as before) or the shops ticked, kept
+on the import (`product_imports.shop_ids`). Each new product and its `product_shops` rows are written in one transaction,
+so no pull sends it to every shop first. Products the file updates keep their shops (change those on the list). Same
+checks as the list's action (`ProductShops::check`): at least one open shop of the business.

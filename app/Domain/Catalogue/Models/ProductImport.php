@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property ImportStatus $status
  * @property list<string> $headers
  * @property array<string, int>|null $mapping
+ * @property list<string>|null $shop_ids The shops its new products are sold in; null = every shop.
  * @property int $total_rows
  * @property int $valid_rows
  * @property int $error_rows
@@ -57,6 +58,7 @@ class ProductImport extends Model
             'status' => ImportStatus::class,
             'headers' => 'array',
             'mapping' => 'array',
+            'shop_ids' => 'array',
             'errors' => 'array',
             'preview' => 'array',
             'total_rows' => 'integer',

@@ -9,10 +9,12 @@ use App\Domain\Catalogue\Import\ImportPlanner;
 use App\Domain\Catalogue\Import\ImportRow;
 use App\Domain\Catalogue\Import\RowInterpreter;
 use App\Domain\Catalogue\Models\ProductImport;
+use App\Domain\Catalogue\Support\ProductShops;
 use App\Domain\Shared\Actions\RecordAudit;
 use App\Domain\TillData\Models\Product;
 use App\Domain\TillData\Models\ProductBarcode;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
@@ -67,7 +69,7 @@ final class ApplyProductImportChunk
         $errors = $import->errors ?? [];
 
         foreach ($rows as $row) {
-            $outcome = $row->errors === [] ? $this->apply($row, $plan[$row->line] ?? null, $lookups) : $row->errors;
+            $outcome = $row->errors === [] ? $this->apply($import, $row, $plan[$row->line] ?? null, $lookups) : $row->errors;
 
             if (is_array($outcome)) {
                 $tally['failed']++;
@@ -104,7 +106,7 @@ final class ApplyProductImportChunk
     /**
      * @return 'created'|'updated'|'unchanged'|list<string>
      */
-    private function apply(ImportRow $row, ?Product $product, ImportLookups $lookups): string|array
+    private function apply(ProductImport $import, ImportRow $row, ?Product $product, ImportLookups $lookups): string|array
     {
         try {
             $attributes = $row->attributes;
@@ -124,7 +126,18 @@ final class ApplyProductImportChunk
                 $attributes['vat_rate_id'] = $lookups->defaultVat($departmentId, $attributes['category_id'] ?? null);
             }
 
-            $saved = $this->save->handle($product, $attributes, $this->barcodes($row, $product), null, audit: false);
+            // A new product and its shops in one transaction, so no pull sends it to every shop in between.
+            $saved = DB::transaction(function () use ($import, $product, $attributes, $row) {
+                $saved = $this->save->handle($product, $attributes, $this->barcodes($row, $product), null, audit: false);
+
+                if ($saved->created && $import->shop_ids !== null) {
+                    foreach ($import->shop_ids as $shopId) {
+                        ProductShops::limit($import->company_id, [(string) $saved->product->id], $shopId);
+                    }
+                }
+
+                return $saved;
+            });
 
             return $saved->created ? 'created' : ($saved->changed === [] ? 'unchanged' : 'updated');
         } catch (ValidationException $e) {

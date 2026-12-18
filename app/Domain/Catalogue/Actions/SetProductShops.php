@@ -51,18 +51,7 @@ final class SetProductShops
         $all = array_map('strval', array_keys($shops));
         sort($all);
 
-        if ($shopIds !== null) {
-            $shopIds = array_values(array_unique(array_map('strval', $shopIds)));
-            sort($shopIds);
-
-            if ($shopIds === []) {
-                throw ValidationException::withMessages([$key => 'Choose at least one shop, or "Every shop".']);
-            }
-
-            if (array_diff($shopIds, $all) !== []) {
-                throw ValidationException::withMessages([$key => 'Choose shops of this business.']);
-            }
-        }
+        $shopIds = ProductShops::check($companyId, $shopIds, $key);
 
         $changed = 0;
         $single = count($productIds) === 1 ? $productIds[0] : null;

@@ -1,6 +1,7 @@
 import { ImportMapping } from '@/components/app/products/import-mapping';
 import { ImportErrors, ImportSample } from '@/components/app/products/import-result';
 import { IMPORT_TONES, type ImportDetail, type ImportField } from '@/components/app/products/import-types';
+import { ShopPicker, type Shop } from '@/components/app/products/shop-picker';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { PageHeader } from '@/components/shared/page-header';
 import { SectionCard } from '@/components/shared/section-card';
@@ -11,11 +12,21 @@ import { Button } from '@/components/ui/button';
 import AppLayout from '@/layouts/app-layout';
 import { formatNumber } from '@/lib/country';
 import { relativeTime } from '@/lib/relative-time';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
 import { CircleAlert, CircleCheck, CirclePlus, FileSpreadsheet, Package, RefreshCw, Upload } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
-export default function ProductImportShow({ import: detail, fields }: { import: ImportDetail; fields: ImportField[] }) {
+export default function ProductImportShow({ import: detail, fields, shops = [] }: { import: ImportDetail; fields: ImportField[]; shops?: Shop[] }) {
+    const [shopIds, setShopIds] = useState<string[] | null>(detail.shopIds);
+    const errors = usePage().props.errors as Partial<Record<string, string>>;
+    const shopError = errors.shop_ids ?? Object.entries(errors).find(([key]) => key.startsWith('shop_ids.'))?.[1];
+    const chosen =
+        shopIds === null
+            ? 'every shop'
+            : shops
+                  .filter((shop) => shopIds.includes(shop.id))
+                  .map((shop) => shop.name)
+                  .join(', ') || 'no shop';
     const applying = detail.status === 'queued' || detail.status === 'running';
     const done = detail.status === 'completed' || detail.status === 'failed';
 
@@ -67,23 +78,36 @@ export default function ProductImportShow({ import: detail, fields }: { import: 
                             />
                         </StatGrid>
 
+                        {shops.length > 1 && (
+                            <SectionCard
+                                title="Which shops sell the new products"
+                                description="Only those tills get them. Products already in your list keep their shops; change those on the products list."
+                            >
+                                <ShopPicker id="import-shops" shops={shops} value={shopIds} onChange={setShopIds} error={shopError} />
+                            </SectionCard>
+                        )}
+
                         <div className="flex flex-wrap items-center justify-end gap-3">
                             <p className="text-muted-foreground mr-auto text-sm">
                                 New departments and categories named in the file are created. Every till gets the changes at its next sync.
                             </p>
                             <ConfirmDialog
                                 trigger={
-                                    <Button disabled={detail.validRows === 0}>
+                                    <Button disabled={detail.validRows === 0 || shopIds?.length === 0}>
                                         <Upload />
                                         Import {formatNumber(detail.validRows)} {detail.validRows === 1 ? 'row' : 'rows'}
                                     </Button>
                                 }
                                 title={`Import ${formatNumber(detail.validRows)} rows?`}
-                                description={`${formatNumber(detail.preview.new)} new products are added and ${formatNumber(detail.preview.update)} are updated for every shop. ${detail.errorRows > 0 ? `${formatNumber(detail.errorRows)} rows with problems are left out.` : ''}`}
+                                description={`${formatNumber(detail.preview.new)} new products are added${shops.length > 1 ? ` for ${chosen}` : ''} and ${formatNumber(detail.preview.update)} are updated. ${detail.errorRows > 0 ? `${formatNumber(detail.errorRows)} rows with problems are left out.` : ''}`}
                                 confirmLabel="Start import"
                                 onConfirm={() =>
                                     new Promise((resolve) =>
-                                        router.post(route('app.products.imports.apply', detail.id), {}, { preserveScroll: true, onFinish: resolve }),
+                                        router.post(
+                                            route('app.products.imports.apply', detail.id),
+                                            { every: shopIds === null, shop_ids: shopIds ?? [] },
+                                            { preserveScroll: true, onFinish: resolve },
+                                        ),
                                     )
                                 }
                             />
