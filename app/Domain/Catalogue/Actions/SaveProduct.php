@@ -6,6 +6,7 @@ use App\Domain\Catalogue\Data\SavedProduct;
 use App\Domain\Catalogue\Support\CatalogueRules;
 use App\Domain\Catalogue\Support\ProductChildren;
 use App\Domain\Catalogue\Support\ProductFields;
+use App\Domain\Catalogue\Support\ShopGroups;
 use App\Domain\Labels\Actions\QueueChangedLabels;
 use App\Domain\Shared\Actions\RecordAudit;
 use App\Domain\TillData\Models\Product;
@@ -93,6 +94,16 @@ final class SaveProduct
                     Arr::only($after, $created ? ['name', 'sku', 'sell_price', 'cost_price'] : $changed),
                     ['name' => $product->name],
                 );
+            }
+
+            // Departments and categories per shop: a product moved (or added) may change which shops see them.
+            if (! $created && array_intersect(['department_id', 'category_id', 'sub_category_id'], $changed) !== []) {
+                ShopGroups::refresh((string) $product->company_id, [
+                    'Department' => [(string) $before['department_id'], (string) $product->department_id],
+                    'Category' => [(string) $before['category_id'], (string) $before['sub_category_id'], (string) $product->category_id, (string) $product->sub_category_id],
+                ]);
+            } elseif ($created) {
+                ShopGroups::refresh((string) $product->company_id, ShopGroups::ofProducts((string) $product->company_id, [(string) $product->id]));
             }
 
             return new SavedProduct($product, $created, $changed);

@@ -127,11 +127,20 @@ final class ProductShops
 
         $new = array_values(array_filter(array_keys($written), fn ($id) => ! isset($before[$id])));
 
-        if ($new === [] || self::scope($context->companyId) !== self::SCOPE_SHOP) {
-            return;
+        if ($new !== [] && self::scope($context->companyId) === self::SCOPE_SHOP) {
+            self::limit($context->companyId, array_map('strval', $new), $context->branchId);
         }
 
-        self::limit($context->companyId, array_map('strval', $new), $context->branchId);
+        // A product moved to another department or category: both the old and the new one may change for a shop.
+        $groups = ShopGroups::ofProducts($context->companyId, array_map('strval', array_keys($written)));
+
+        foreach ($before as $row) {
+            $groups['Department'][] = (string) ($row['department_id'] ?? '');
+            $groups['Category'][] = (string) ($row['category_id'] ?? '');
+            $groups['Category'][] = (string) ($row['sub_category_id'] ?? '');
+        }
+
+        ShopGroups::refresh($context->companyId, $groups);
     }
 
     /**
@@ -178,5 +187,7 @@ final class ProductShops
                 'company_id' => $companyId, 'product_id' => $id, 'branch_id' => $branchId, 'created_at' => $now, 'updated_at' => $now,
             ], $chunk));
         }
+
+        ShopGroups::refresh($companyId, ShopGroups::ofProducts($companyId, $productIds));
     }
 }
