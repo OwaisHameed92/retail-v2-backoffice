@@ -4,6 +4,7 @@ namespace App\Domain\Shops\Actions;
 
 use App\Domain\Shared\Actions\RecordAudit;
 use App\Domain\Shops\Data\ShopDetails;
+use App\Domain\ShopSettings\Support\ShopIdentity;
 use App\Domain\Tenancy\CurrentCompany;
 use App\Domain\Tenancy\Models\Branch;
 use App\Domain\Tenancy\Support\AuditChanges;
@@ -21,6 +22,7 @@ class UpdateShopDetails
     public function __construct(
         private readonly CurrentCompany $tenancy,
         private readonly RecordAudit $audit,
+        private readonly ShopIdentity $identity,
     ) {}
 
     /**
@@ -40,7 +42,7 @@ class UpdateShopDetails
             throw ValidationException::withMessages(['name' => 'Enter the shop name.']);
         }
 
-        return DB::transaction(function () use ($branch, $details) {
+        return DB::transaction(function () use ($branch, $details, $company) {
             $branch->fill(array_intersect_key($details->toAttributes(), array_flip(ShopDetails::COLUMNS)));
 
             [$before, $after] = AuditChanges::of($branch);
@@ -52,6 +54,7 @@ class UpdateShopDetails
             $branch->save();
 
             $this->audit->handle('branch.updated', $branch, $before, $after, ['via' => 'portal']);
+            $this->identity->sync($company, $branch, overwrite: true);   // its own name and address on its till
 
             return $branch;
         });

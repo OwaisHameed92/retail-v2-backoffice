@@ -5,6 +5,7 @@ namespace App\Domain\Tenancy\Actions;
 use App\Domain\Licensing\Data\BranchLicenceSettings;
 use App\Domain\Licensing\Support\DefaultPlan;
 use App\Domain\Shared\Actions\RecordAudit;
+use App\Domain\ShopSettings\Support\ShopIdentity;
 use App\Domain\Tenancy\CurrentCompany;
 use App\Domain\Tenancy\Data\BranchDetails;
 use App\Domain\Tenancy\Data\NewTenant;
@@ -29,6 +30,7 @@ class AddBranch
         private readonly CurrentCompany $tenancy,
         private readonly AddRegister $addRegister,
         private readonly RecordAudit $audit,
+        private readonly ShopIdentity $identity,
     ) {}
 
     /**
@@ -70,6 +72,7 @@ class AddBranch
             }
 
             BranchAdded::dispatch($branch);
+            $this->identity->sync($locked);   // two shops or more: each till prints its own shop's name and address
 
             return $branch;
         }));

@@ -1574,3 +1574,21 @@ a business that limits some product (`product_shops`), so every other business i
 limited, moved to another department, added in one shop, a till push) `ShopGroups::refresh` sends the shop a `D` through
 `sync_branch_departures`, or the row again when it sees it again. `tenant:refresh-shop-groups` does it once for a
 business that was already limited (dry run unless --yes). Index `products(company_id, sub_category_id)` for the pull.
+
+### Each shop's own name on its till; new till products kept in their shop (2026-12-22; `ShopIdentity`)
+
+Asian Supermarket, 2026-12-21: a third shop's till (Vape Hub) saved its details and the till keeps `shop.name`,
+`shop.address`, `shop.city`, `shop.postcode` as **company** settings, so every till of the business printed "Vape Hub".
+A shop-scope row of a key wins on that shop's till (contract UPCOMING-CHANGES 2026-10-07: the narrower row wins).
+`ShopIdentity::sync` gives each shop of a business with two or more shops its own shop-scope rows from its details on
+the Shops page (street = the address up to the first `,` or `/`; blank values are not written, the business-wide one
+applies): adding a shop (`AddBranch`) fills every shop's missing rows, a Shops page edit (`UpdateShopDetails`)
+rewrites that shop's rows, a till's own shop-scope row is never replaced by the fill. `tenant:shop-names {company}`
+does it once for an existing business (dry run unless --yes). A one-shop business is untouched. The till should save
+these keys at shop scope in a multi-shop business (POS team, 2026-12-22).
+
+Same day: the choice for new till products had been flipped to "Every shop" on 2026-12-18 (17 changes in 20 minutes)
+and 225 products added since went to every till. Choosing "Every shop" now asks to confirm.
+`tenant:keep-products-in-shop {company} [--portal-to=shop] [--shop-scope]` puts every product sold in every shop
+back in the shop whose till added it (portal-added ones to `--portal-to`, else left), and with `--shop-scope` sets the
+choice back to "Only the shop that added them" (dry run unless --yes).
