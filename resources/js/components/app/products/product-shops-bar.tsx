@@ -18,6 +18,23 @@ export function ProductShopsBar({ shops, newProductsScope, total }: Pick<Product
     const [value, setValue] = useState<string[] | null>(null);
     const [error, setError] = useState<string | undefined>();
     const [saving, setSaving] = useState(false);
+    const [confirmEvery, setConfirmEvery] = useState(false);
+
+    // Asian Supermarket 2026-12-18: the choice was flipped to "Every shop" by a stray click and every till then got
+    // every other shop's new products for days. Going to "Every shop" now needs a second, explicit yes.
+    const setScope = (scope: string) => {
+        if (scope === newProductsScope) {
+            return;
+        }
+
+        if (scope === 'all') {
+            setConfirmEvery(true);
+
+            return;
+        }
+
+        router.put(route('app.products.new-products-scope'), { scope }, { preserveScroll: true });
+    };
 
     const save = () => {
         setSaving(true);
@@ -39,10 +56,7 @@ export function ProductShopsBar({ shops, newProductsScope, total }: Pick<Product
                 <Label htmlFor="new-products-scope" className="text-sm font-medium">
                     New products added on a till go to
                 </Label>
-                <Select
-                    value={newProductsScope}
-                    onValueChange={(scope) => router.put(route('app.products.new-products-scope'), { scope }, { preserveScroll: true })}
-                >
+                <Select value={newProductsScope} onValueChange={setScope}>
                     <SelectTrigger id="new-products-scope" className="h-9 w-full sm:w-64">
                         <SelectValue />
                     </SelectTrigger>
@@ -84,6 +98,30 @@ export function ProductShopsBar({ shops, newProductsScope, total }: Pick<Product
                         <Button onClick={save} disabled={saving || (value !== null && value.length === 0)}>
                             {saving && <LoaderCircle className="size-4 animate-spin" aria-hidden />}
                             Save shops
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+            <Dialog open={confirmEvery} onOpenChange={setConfirmEvery}>
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Send new till products to every shop?</DialogTitle>
+                        <DialogDescription>
+                            From now on a product added on any till appears on every shop's till, not just the shop that added it. Products already in
+                            the list keep their shops.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <DialogFooter>
+                        <Button variant="outline" onClick={() => setConfirmEvery(false)}>
+                            Keep them in their shop
+                        </Button>
+                        <Button
+                            onClick={() => {
+                                setConfirmEvery(false);
+                                router.put(route('app.products.new-products-scope'), { scope: 'all' }, { preserveScroll: true });
+                            }}
+                        >
+                            Every shop
                         </Button>
                     </DialogFooter>
                 </DialogContent>
