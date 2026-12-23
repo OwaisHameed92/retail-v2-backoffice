@@ -1,7 +1,7 @@
 import { type Paginated } from '@/components/shared/data-table';
 
 /** App\Domain\TillData\Sync\Enums\ConflictKind */
-export type ConflictKind = 'hubEditNewer' | 'hubVersionNewer' | 'branchEditNewer' | 'immutableChange' | 'tenancyDelete';
+export type ConflictKind = 'hubEditNewer' | 'hubVersionNewer' | 'branchEditNewer' | 'immutableChange' | 'tenancyDelete' | 'notThisShop';
 
 /** App\Domain\TillData\Sync\Enums\ConflictResolution */
 export type ConflictResolution = 'keepPortal' | 'useTill' | 'acknowledged';

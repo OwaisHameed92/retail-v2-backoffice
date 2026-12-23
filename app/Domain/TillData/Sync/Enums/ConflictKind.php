@@ -28,6 +28,12 @@ enum ConflictKind: string
     /** A till soft-deleted its Company, Branch or Register row. Portal-owned: not deleted. */
     case TenancyDelete = 'tenancyDelete';
 
+    /**
+     * Products per shop: a till changed a product, department or category its shop does not sell (ShopEdits). Not
+     * applied, so the other shops keep it; the till gets a `D` for it again.
+     */
+    case NotThisShop = 'notThisShop';
+
     public function label(): string
     {
         return match ($this) {
@@ -36,6 +42,7 @@ enum ConflictKind: string
             self::BranchEditNewer => 'Another shop edited it since',
             self::ImmutableChange => 'Change to a historic record',
             self::TenancyDelete => 'Shop, till or business deleted',
+            self::NotThisShop => 'Not sold in this shop',
         };
     }
 

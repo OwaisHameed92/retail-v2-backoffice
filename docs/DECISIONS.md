@@ -1592,3 +1592,12 @@ and 225 products added since went to every till. Choosing "Every shop" now asks 
 `tenant:keep-products-in-shop {company} [--portal-to=shop] [--shop-scope]` puts every product sold in every shop
 back in the shop whose till added it (portal-added ones to `--portal-to`, else left), and with `--shop-scope` sets the
 choice back to "Only the shop that added them" (dry run unless --yes).
+
+### A till changes only what its shop sells (2026-12-23; `ShopEdits`)
+
+Asian Supermarket, 2026-12-22: Vape Hub's till still showed three of Asian's categories (VEGETABLE, ONLY FRUIT, G/K;
+sent while new till products went to every shop) and archived them; the push archived them for the whole business.
+A department, category, product or a row about a product is one row for the business, so in a business that limits
+products (`product_shops`) a push changing an **existing** row the pushing shop does not see (ProductShops::soldIn,
+ShopGroups::visible) is not applied: a `notThisShop` sync conflict (acknowledge only) and a `D` to that till again
+(`sync_branch_departures`). New rows, rows the shop sees and businesses that never limit a product are unchanged.
