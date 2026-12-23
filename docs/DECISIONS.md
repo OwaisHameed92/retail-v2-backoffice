@@ -1601,3 +1601,10 @@ A department, category, product or a row about a product is one row for the busi
 products (`product_shops`) a push changing an **existing** row the pushing shop does not see (ProductShops::soldIn,
 ShopGroups::visible) is not applied: a `notThisShop` sync conflict (acknowledge only) and a `D` to that till again
 (`sync_branch_departures`). New rows, rows the shop sees and businesses that never limit a product are unchanged.
+
+### A till's cost with more than 4 decimals is rounded, not refused (2026-12-23)
+
+Contract §6 refuses a value the column cannot hold exactly. For costs (`cost` type: `costPrice` and the like) the owner
+chose rounding to 4 dp instead: tills up to 0.1.106 could store a longer cost, and one such product
+(`Product:01MA828GNK9W22DR9KYGHBBNT5`) stopped Asian Supermarket's whole push from 2026-12-22. Prices, totals,
+quantities, percents and rates are still refused (`row.invalid`). The till rounds costs itself from 0.1.107.

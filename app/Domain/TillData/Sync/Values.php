@@ -155,7 +155,9 @@ final class Values
 
             // Contract §6 (samples/error-reply.422.json): prices and totals have at most 2 dp, costs and quantities 4.
             // Trailing zeros are fine ("1.4500"); a value the column cannot hold exactly is refused, never rounded.
-            if (bccomp(Money::parse($value), $normalised, 12) !== 0) {
+            // Except a cost (owner 2026-12-23): rounded to 4 dp. Tills up to 0.1.106 can store a longer one (a cost
+            // worked out from a case price) and one such product stopped Asian Supermarket's whole push for days.
+            if ($type !== 'cost' && bccomp(Money::parse($value), $normalised, 12) !== 0) {
                 throw new InvalidValue("has more than {$scale} decimal places");
             }
         } else {
