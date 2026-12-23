@@ -3,6 +3,7 @@
 namespace App\Domain\TillData\Sync;
 
 use App\Domain\Catalogue\Support\ProductShops;
+use App\Domain\Catalogue\Support\ShopEdits;
 use App\Domain\DryCleaning\Support\DryCleanRequestFields;
 use App\Domain\Salon\Support\SalonBookingFields;
 use App\Domain\TillData\Registry\EntityDefinition;
@@ -49,6 +50,9 @@ final class EntityWriter
         $pending = [];
         $tombstones = [];
         $salvaged = [];
+        $known = array_keys(array_filter($before, fn (array $row) => $row['company_id'] === $this->context->companyId));
+        $notThisShop = ShopEdits::notThisShop($def, $this->context->companyId, $this->context->branchId, array_map('strval', $known));
+        $sendBack = [];
 
         foreach ($changes as $mapped) {
             $change = $mapped->change;
@@ -76,6 +80,15 @@ final class EntityWriter
 
             if ($current !== null && ! $this->isNewer($def, $change->version, $mapped->row['updated_at'] ?? null, $current)) {
                 $outcomes[$change->index] = ChangeOutcome::Stale;
+
+                continue;
+            }
+
+            // Products per shop: a row this shop does not see is not its to change (ShopEdits); it leaves the till again.
+            if ($current !== null && isset($notThisShop[$id])) {
+                $this->conflicts->add($mapped, ConflictKind::NotThisShop, (int) $current['row_version'], "This shop does not sell this {$def->entity}, so its change was not applied for the other shops. The till gets it removed at its next sync.");
+                $outcomes[$change->index] = ChangeOutcome::Conflict;
+                $sendBack[$id] = true;
 
                 continue;
             }
@@ -127,6 +140,7 @@ final class EntityWriter
             $outcomes[$change->index] = ChangeOutcome::Applied;
         }
 
+        ShopEdits::sendBack($def, $this->context->companyId, $this->context->branchId, array_map('strval', array_keys($sendBack)));
         $this->upsert($def, array_values($pending));
         BranchDepartures::fromPush($def, $this->context, $before, $pending);
         ProductShops::fromPush($def, $this->context, $before, $pending);   // a `shop` business: a new product stays in its shop

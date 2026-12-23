@@ -12,6 +12,7 @@ const kindTones: Record<ConflictKind, StatusTone> = {
     branchEditNewer: 'violet',
     immutableChange: 'info',
     tenancyDelete: 'danger',
+    notThisShop: 'warning',
 };
 
 /** What each kind means, in the owner's words. */
@@ -22,6 +23,8 @@ export const kindHelp: Record<ConflictKind, string> = {
     immutableChange:
         'The shop tried to change a finished record (a completed sale, a journal or an audit entry). Finished records never change; only what is allowed was applied.',
     tenancyDelete: 'The till deleted its own business, shop or till record. These are managed on the portal and were not deleted.',
+    notThisShop:
+        "The till changed a product, department or category its shop doesn't sell. It was not applied, so the other shops keep it, and it leaves this till at its next sync.",
 };
 
 export function KindPill({ kind, label }: { kind: ConflictKind; label: string }) {

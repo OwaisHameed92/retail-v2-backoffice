@@ -33,7 +33,7 @@ enum ConflictResolution: string
     {
         return match ($kind) {
             ConflictKind::HubEditNewer, ConflictKind::HubVersionNewer, ConflictKind::BranchEditNewer => [self::KeepPortal, self::UseTill],
-            ConflictKind::ImmutableChange, ConflictKind::TenancyDelete => [self::Acknowledged],
+            ConflictKind::ImmutableChange, ConflictKind::TenancyDelete, ConflictKind::NotThisShop => [self::Acknowledged],
         };
     }
 }
