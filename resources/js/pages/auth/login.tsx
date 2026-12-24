@@ -4,6 +4,7 @@ import { FormEventHandler } from 'react';
 
 import { AuthDivider, AuthSubmit, IconInput, PasswordInput } from '@/components/auth/auth-fields';
 import { FormField } from '@/components/shared/form-section';
+import { InstallAppButton } from '@/components/shell/install-app-menu';
 import TextLink from '@/components/text-link';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -112,6 +113,8 @@ export default function Login({ status, canResetPassword }: LoginProps) {
                     <ArrowRight className="size-3.5" aria-hidden />
                 </Link>
             </p>
+
+            <InstallAppButton />
         </AuthLayout>
     );
 }
