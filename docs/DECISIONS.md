@@ -1608,3 +1608,11 @@ Contract §6 refuses a value the column cannot hold exactly. For costs (`cost` t
 chose rounding to 4 dp instead: tills up to 0.1.106 could store a longer cost, and one such product
 (`Product:01MA828GNK9W22DR9KYGHBBNT5`) stopped Asian Supermarket's whole push from 2026-12-22. Prices, totals,
 quantities, percents and rates are still refused (`row.invalid`). The till rounds costs itself from 0.1.107.
+
+### The portal installs as an app (2026-12-24)
+
+Owner: customers keep the portal on their phone like an app instead of opening the browser each time. `/manifest.webmanifest`
+(WebManifestController, the instance's APP_NAME, starts at `/`) and `public/sw.js` make it installable; the account menu
+has "Install app" (the browser's prompt on Android/desktop, the Share → Add to Home Screen steps on iPhone). The service
+worker caches only `offline.html` and its icon: pages are a signed-in business's data, always from the server, never
+left in a cache on a shared phone. The salon booking and online store pages (a shop's own customers) link no manifest.

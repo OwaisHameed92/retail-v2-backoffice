@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { route as routeFn } from 'ziggy-js';
 import { initializeTheme } from './hooks/use-appearance';
 import { setCountry } from './lib/country';
+import { registerInstallApp } from './lib/install-app';
 import { type CountryProfile } from './types';
 
 declare global {
@@ -32,3 +33,6 @@ createInertiaApp({
 
 // This will set light / dark mode on load...
 initializeTheme();
+
+// Installable as an app: catch the browser's install offer and register the service worker.
+registerInstallApp();

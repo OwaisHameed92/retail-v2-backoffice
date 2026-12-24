@@ -57,6 +57,10 @@ test('the page shows the till\'s page in the shop\'s name: services, options, ad
     expect((string) $this->get($this->s->url())->getContent())->not->toContain('c2FtcGxl');
 });
 
+test('a shop\'s booking page is not offered as an app to install; only the portal is', function () {
+    expect((string) $this->get($this->s->url())->assertOk()->getContent())->not->toContain('rel="manifest"');
+});
+
 test('free times for a basket come from the published ranges', function () {
     $days = $this->getJson($this->s->url('times').'?options[]='.S::CUT.'&addOns[]='.S::BEARD.'&stylist='.S::BEN)->assertOk()->json('days');
 
