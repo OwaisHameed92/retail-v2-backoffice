@@ -1,3 +1,4 @@
+import { InstallAppMenuItem } from '@/components/shell/install-app-menu';
 import { ThemeSubmenu } from '@/components/shell/theme-menu';
 import {
     DropdownMenuGroup,
@@ -57,6 +58,7 @@ export function UserMenuContent({ user }: UserMenuContentProps) {
                     </Link>
                 </DropdownMenuItem>
                 <ThemeSubmenu />
+                <InstallAppMenuItem />
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>

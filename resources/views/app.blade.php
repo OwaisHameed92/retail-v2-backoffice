@@ -12,7 +12,15 @@
         <link rel="icon" href="/favicon.ico" sizes="any">
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-        <meta name="theme-color" content="#f5f8fa">
+        <meta name="theme-color" content="{{ \App\Http\Controllers\WebManifestController::COLOUR }}">
+        {{-- Installable as an app (owner 2026-12-24); not on the public pages a shop's own customers open. --}}
+        @unless (str_starts_with($page['component'], 'salon-public/') || str_starts_with($page['component'], 'store/'))
+            <link rel="manifest" href="/manifest.webmanifest">
+            <meta name="mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-capable" content="yes">
+            <meta name="apple-mobile-web-app-title" content="{{ config('app.name') }}">
+            <meta name="apple-mobile-web-app-status-bar-style" content="default">
+        @endunless
 
         {{-- Light is the default; apply a saved dark choice before first paint (see resources/js/hooks/use-appearance.tsx). --}}
         <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
