@@ -1613,6 +1613,8 @@ quantities, percents and rates are still refused (`row.invalid`). The till round
 
 Owner: customers keep the portal on their phone like an app instead of opening the browser each time. `/manifest.webmanifest`
 (WebManifestController, the instance's APP_NAME, starts at `/`) and `public/sw.js` make it installable; the account menu
-has "Install app" (the browser's prompt on Android/desktop, the Share → Add to Home Screen steps on iPhone). The service
+has "Install app": the browser's own prompt once it offers one (Chrome waits until the visitor has spent a while on the
+site and tapped something), otherwise, on every phone, a window with the steps (Chrome's ⋮ menu on Android, Share → Add
+to Home Screen on iPhone in any browser). On a computer it shows only with the browser's prompt. The service
 worker caches only `offline.html` and its icon: pages are a signed-in business's data, always from the server, never
 left in a cache on a shared phone. The salon booking and online store pages (a shop's own customers) link no manifest.

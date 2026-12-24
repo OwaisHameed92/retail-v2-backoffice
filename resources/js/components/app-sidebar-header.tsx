@@ -1,13 +1,14 @@
 import { AssistantPanel } from '@/components/app/assistant/assistant-panel';
 import { AppNotificationsMenu } from '@/components/app/notifications/app-notifications-menu';
+import { InstallAppHelp } from '@/components/shell/install-app-menu';
 import { AccountTrigger, HelpMenu, SearchTrigger, Topbar, TopbarDivider } from '@/components/shell/topbar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { UserMenuContent } from '@/components/user-menu-content';
+import { localPlaces } from '@/lib/country-text';
 import { type SharedData } from '@/types';
 import { usePage } from '@inertiajs/react';
 import { Sparkles } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { localPlaces } from '@/lib/country-text';
 
 /** Business portal top bar (light, mint wash): menu button, "Ask anything" (the portal assistant, module 6.2, for users with `ai.use`; ⌘K opens it), help, notifications, account menu. */
 export function AppSidebarHeader() {
@@ -64,6 +65,7 @@ export function AppSidebarHeader() {
                 }
             />
             {canAsk && <AssistantPanel open={assistantOpen} onOpenChange={setAssistantOpen} />}
+            <InstallAppHelp />
         </>
     );
 }
