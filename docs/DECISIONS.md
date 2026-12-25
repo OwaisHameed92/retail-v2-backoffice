@@ -1602,6 +1602,16 @@ products (`product_shops`) a push changing an **existing** row the pushing shop 
 ShopGroups::visible) is not applied: a `notThisShop` sync conflict (acknowledge only) and a `D` to that till again
 (`sync_branch_departures`). New rows, rows the shop sees and businesses that never limit a product are unchanged.
 
+### A shop's till does not archive a department or category other shops still use (2026-12-25)
+
+Asian Supermarket, 2026-12-24: 1st STOP sells one product of Asian's VEGETABLE (A1 CURRY LEAF), so ShopEdits let its
+till change that category; it archived it and the push archived it for Asian too, again after every unarchive (Vape
+Hub likewise for ONLY FRUIT through LULU). In a business that limits products, a till's archive (`isActive` off, a soft
+delete or a `D`) of an existing department or category that another shop still sells a product in (limited to that
+shop, or sold in every shop; `ShopEdits::usedByOtherShops`) is not applied: a `usedByOtherShops` sync conflict
+(acknowledge only). Only that till keeps it archived; to archive it for every shop, archive it on the portal. Other
+changes (a rename) and an archive of a group only the pushing shop sells in, or one with no products, apply as before.
+
 ### A till's cost with more than 4 decimals is rounded, not refused (2026-12-23)
 
 Contract §6 refuses a value the column cannot hold exactly. For costs (`cost` type: `costPrice` and the like) the owner

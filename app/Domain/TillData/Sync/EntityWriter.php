@@ -4,6 +4,7 @@ namespace App\Domain\TillData\Sync;
 
 use App\Domain\Catalogue\Support\ProductShops;
 use App\Domain\Catalogue\Support\ShopEdits;
+use App\Domain\Catalogue\Support\ShopGroups;
 use App\Domain\DryCleaning\Support\DryCleanRequestFields;
 use App\Domain\Salon\Support\SalonBookingFields;
 use App\Domain\TillData\Registry\EntityDefinition;
@@ -53,6 +54,7 @@ final class EntityWriter
         $known = array_keys(array_filter($before, fn (array $row) => $row['company_id'] === $this->context->companyId));
         $notThisShop = ShopEdits::notThisShop($def, $this->context->companyId, $this->context->branchId, array_map('strval', $known));
         $sendBack = [];
+        $usedElsewhere = ShopEdits::usedByOtherShops($def, $this->context->companyId, $this->context->branchId, array_map('strval', $known));
 
         foreach ($changes as $mapped) {
             $change = $mapped->change;
@@ -89,6 +91,14 @@ final class EntityWriter
                 $this->conflicts->add($mapped, ConflictKind::NotThisShop, (int) $current['row_version'], "This shop does not sell this {$def->entity}, so its change was not applied for the other shops. The till gets it removed at its next sync.");
                 $outcomes[$change->index] = ChangeOutcome::Conflict;
                 $sendBack[$id] = true;
+
+                continue;
+            }
+
+            // A department or category other shops still sell products in is not archived or deleted for them.
+            if ($current !== null && isset($usedElsewhere[$id]) && $this->archives($mapped, $current)) {
+                $this->conflicts->add($mapped, ConflictKind::UsedByOtherShops, (int) $current['row_version'], "Other shops still sell products in this {$def->entity}, so this till's archive or delete was not applied for them. Archive it on the portal to take it away from every shop.");
+                $outcomes[$change->index] = ChangeOutcome::Conflict;
 
                 continue;
             }
@@ -152,6 +162,23 @@ final class EntityWriter
         $this->written = array_keys($pending);
 
         return $outcomes;
+    }
+
+    /**
+     * The change takes an active, stored row away: a delete, a soft delete or `isActive` turned off.
+     *
+     * @param  array<string, mixed>  $current
+     */
+    private function archives(MappedChange $mapped, array $current): bool
+    {
+        if (($current['deleted_at'] ?? null) !== null) {
+            return false;
+        }
+
+        $row = $mapped->row;
+
+        return $row === null || ($row['deleted_at'] ?? null) !== null
+            || (array_key_exists('is_active', $row) && ! $row['is_active'] && (bool) ($current['is_active'] ?? true));
     }
 
     /**
@@ -265,6 +292,10 @@ final class EntityWriter
 
         if ($def->isHubOwned()) {
             array_push($columns, 'hub_edited_at', 'deleted_at', ...EntityDefinition::HUB_COLUMNS, ...(BranchDepartures::applies($def) ? ['branch_id'] : []), ...TillOwnedFields::columns($def));
+        }
+
+        if (isset(ShopGroups::ENTITIES[$def->entity])) {
+            $columns[] = 'is_active';   // archives(): a department or category other shops still use
         }
 
         $columns = $def->immutable !== null ? ['*'] : $columns;

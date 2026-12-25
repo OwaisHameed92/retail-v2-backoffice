@@ -4,6 +4,7 @@ namespace App\Domain\Catalogue\Support;
 
 use App\Domain\TillData\Registry\EntityDefinition;
 use App\Domain\TillData\Sync\BranchDepartures;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -39,6 +40,46 @@ final class ShopEdits
         $seen = array_flip($sees->pluck('id')->map(fn ($id) => (string) $id)->all());
 
         return array_fill_keys(array_values(array_filter($ids, fn (string $id) => ! isset($seen[$id]))), true);
+    }
+
+    /**
+     * Departments or categories another shop also sells products in (a product of it limited to another shop, or
+     * sold in every shop). One shop's till may not archive or delete these for the business.
+     *
+     * Asian Supermarket, 2026-12-24: 1st STOP sells one product of Asian's VEGETABLE (A1 CURRY LEAF), so it sees
+     * that category; its till archived it and the push archived it for Asian too, again and again.
+     *
+     * @param  list<string>  $ids  ids already stored for the company
+     * @return array<string, true>
+     */
+    public static function usedByOtherShops(EntityDefinition $def, string $companyId, string $branchId, array $ids): array
+    {
+        if ($ids === [] || ! isset(ShopGroups::ENTITIES[$def->entity]) || ! ShopGroups::used($companyId)) {
+            return [];
+        }
+
+        $columns = $def->entity === 'Department' ? ['department_id'] : ['category_id', 'sub_category_id'];
+        $shared = [];
+
+        foreach (array_chunk($ids, 500) as $chunk) {
+            $products = DB::table('products')->where('company_id', $companyId)->whereNull('deleted_at')
+                ->where(function (Builder $q) use ($columns, $chunk) {
+                    foreach ($columns as $column) {
+                        $q->orWhereIn($column, $chunk);
+                    }
+                })
+                ->where(fn (Builder $q) => $q
+                    ->whereNotExists(fn (Builder $s) => $s->selectRaw('1')->from(ProductShops::TABLE)->whereColumn(ProductShops::TABLE.'.product_id', 'products.id'))
+                    ->orWhereExists(fn (Builder $s) => $s->selectRaw('1')->from(ProductShops::TABLE)->whereColumn(ProductShops::TABLE.'.product_id', 'products.id')->where(ProductShops::TABLE.'.branch_id', '!=', $branchId)));
+
+            foreach ($products->get($columns) as $row) {
+                foreach ($columns as $column) {
+                    $shared[(string) $row->{$column}] = true;
+                }
+            }
+        }
+
+        return array_intersect_key($shared, array_flip($ids));
     }
 
     /**

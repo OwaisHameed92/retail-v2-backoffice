@@ -34,6 +34,12 @@ enum ConflictKind: string
      */
     case NotThisShop = 'notThisShop';
 
+    /**
+     * Products per shop: a till archived or deleted a department or category other shops still sell products in
+     * (ShopEdits::usedByOtherShops). Not applied, so it stays for them; only that till has it archived.
+     */
+    case UsedByOtherShops = 'usedByOtherShops';
+
     public function label(): string
     {
         return match ($this) {
@@ -43,6 +49,7 @@ enum ConflictKind: string
             self::ImmutableChange => 'Change to a historic record',
             self::TenancyDelete => 'Shop, till or business deleted',
             self::NotThisShop => 'Not sold in this shop',
+            self::UsedByOtherShops => 'Other shops still use it',
         };
     }
 
