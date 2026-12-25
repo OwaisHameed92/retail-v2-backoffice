@@ -60,3 +60,60 @@ test('a business that never limits a product is not affected', function () {
 
     expect(($this->active)('categories', $this->cat))->toBeFalse()->and(($this->conflicts)())->toBe([]);
 });
+
+/*
+ * Asian Supermarket 2026-12-24: 1st STOP sells one product of Asian's VEGETABLE (A1 CURRY LEAF), so its till sees the
+ * category; it archived it and the push archived it for Asian again. A department or category other shops still sell
+ * products in is not archived or deleted by one shop's till (ShopEdits::usedByOtherShops).
+ */
+test("a shop's till cannot archive or delete a category or department other shops still sell products in", function () {
+    $leaf = '01K5T0Q8C40000000000SE0P02';
+    Pull::portalCreate($this->company, 'Product', [...TillFixtures::sample('entities/Product.json'), 'id' => $leaf, 'name' => 'Curry leaf', 'sku' => 'LEAF1', 'departmentId' => $this->dept, 'categoryId' => $this->cat, 'subCategoryId' => null]);
+    app(SetProductShops::class)->handle(Product::withoutCompanyScope()->findOrFail($this->veg), [$this->sync->leeds->id]);
+    app(SetProductShops::class)->handle(Product::withoutCompanyScope()->findOrFail($leaf), [$this->sync->leeds->id, $this->sync->bradford->id]);
+
+    ($this->archive)('Category', $this->cat, ['departmentId' => $this->dept, 'name' => 'VEGETABLE'], true, 1);
+    ($this->archive)('Department', $this->dept, ['name' => 'Fresh'], true, 2);
+    $gone = [...TillFixtures::sample('entities/Category.json'), 'id' => $this->cat, 'departmentId' => $this->dept, 'name' => 'VEGETABLE', 'rowVersion' => 6, 'updatedAt' => '2026-12-22T11:05:00Z'];
+    $this->sync->push([TillFixtures::envelope('Category', $gone, 3, ['op' => 'D', 'payload' => null, 'branchId' => TillFixtures::BRADFORD])], bradford: true)->assertOk();
+
+    expect(($this->active)('categories', $this->cat))->toBeTrue()
+        ->and(DB::table('categories')->where('id', $this->cat)->value('deleted_at'))->toBeNull()
+        ->and(($this->active)('departments', $this->dept))->toBeTrue()
+        ->and(DB::table('sync_conflicts')->where('kind', 'usedByOtherShops')->pluck('entity')->sort()->values()->all())->toBe(['Category', 'Category', 'Department'])
+        ->and(DB::table('sync_branch_departures')->where('branch_id', $this->sync->bradford->id)->whereIn('entity_id', [$this->cat, $this->dept])->count())->toBe(0);
+
+    // The shop that sells most of it cannot archive it for the other shop either; the portal can.
+    ($this->archive)('Category', $this->cat, ['departmentId' => $this->dept, 'name' => 'VEGETABLE'], false, 1);
+    expect(($this->active)('categories', $this->cat))->toBeTrue();
+});
+
+test('a category with a product sold in every shop is not archived by one shop; its other changes still apply', function () {
+    $rice = '01K5T0Q8C40000000000SE0P03';
+    Pull::portalCreate($this->company, 'Category', [...TillFixtures::sample('entities/Category.json'), 'id' => '01K5T0Q8C40000000000SE0CA3', 'departmentId' => $this->dept, 'name' => 'RICE']);
+    Pull::portalCreate($this->company, 'Product', [...TillFixtures::sample('entities/Product.json'), 'id' => $rice, 'name' => 'Rice', 'sku' => 'RICE1', 'departmentId' => $this->dept, 'categoryId' => '01K5T0Q8C40000000000SE0CA3', 'subCategoryId' => null]);
+    app(SetProductShops::class)->handle(Product::withoutCompanyScope()->findOrFail($rice), [$this->sync->leeds->id]);   // the business limits products; Okra stays in every shop
+
+    ($this->archive)('Category', $this->cat, ['departmentId' => $this->dept, 'name' => 'VEGETABLE'], true, 1);
+    expect(($this->active)('categories', $this->cat))->toBeTrue();
+
+    $renamed = [...TillFixtures::sample('entities/Category.json'), 'id' => $this->cat, 'departmentId' => $this->dept, 'name' => 'VEG & HERBS', 'isActive' => true, 'rowVersion' => 6, 'updatedAt' => '2026-12-22T11:10:00Z'];
+    $this->sync->push([TillFixtures::envelope('Category', $renamed, 2, ['op' => 'U', 'branchId' => TillFixtures::BRADFORD])], bradford: true)->assertOk();
+
+    expect(DB::table('categories')->where('id', $this->cat)->value('name'))->toBe('VEG & HERBS')
+        ->and(($this->active)('categories', $this->cat))->toBeTrue();
+});
+
+test('a category with no products, or only this shop\'s, can still be archived by its till', function () {
+    $empty = '01K5T0Q8C40000000000SE0CA2';
+    Pull::portalCreate($this->company, 'Category', [...TillFixtures::sample('entities/Category.json'), 'id' => $empty, 'departmentId' => $this->dept, 'name' => 'ALL WEIGHT VEG']);
+    app(SetProductShops::class)->handle(Product::withoutCompanyScope()->findOrFail($this->veg), [$this->sync->bradford->id]);
+    $this->travel(1)->hours();
+
+    ($this->archive)('Category', $empty, ['departmentId' => $this->dept, 'name' => 'ALL WEIGHT VEG'], true, 1);
+    ($this->archive)('Category', $this->cat, ['departmentId' => $this->dept, 'name' => 'VEGETABLE'], true, 2);
+
+    expect(($this->active)('categories', $empty))->toBeFalse()
+        ->and(($this->active)('categories', $this->cat))->toBeFalse()
+        ->and(DB::table('sync_conflicts')->count())->toBe(0);
+});
